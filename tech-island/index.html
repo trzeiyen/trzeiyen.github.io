@@ -258,7 +258,7 @@ body.big .rule{font-size:22px}
     <div class="err" id="err"></div>
     <button class="btn" id="start">開始經營小島 ⛵</button>
     <button class="btn ghost" id="resume" hidden>繼續上次的進度</button>
-    <div class="credit">由 Zeiyen老師 製作</div>
+    <div class="credit">由 Zeiyen老師 製作・<a href="../island/" style="color:inherit">⛵ 時光社會島</a></div>
   </div>
 </section>
 
@@ -1269,6 +1269,7 @@ function showResult(){
    <div class="card"><h2 style="font-size:22px;margin:0 0 6px">🏆 ${S.mode==='team'?S.cls+' 班排行榜':'班級對抗排行榜'}</h2><div id="rank">讀取中…</div>
    <p style="text-align:center;color:var(--ink2);font-weight:700">${GAS_URL?'✅ 成績和反思單已經傳給老師了。':'請把這個畫面拿給老師看。'}</p>
    <button class="btn ghost" id="again">回到首頁</button>
+   <a class="btn ghost" href="../island/" style="display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box">⛵ 回到時光社會島</a>
    <div class="credit">由 Zeiyen老師 製作</div></div>`;
   $('#again').onclick=()=>{ lsSet(null); location.reload(); };
   loadRank(sc.total);
