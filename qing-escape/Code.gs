@@ -9,6 +9,8 @@
  * 同一個後台也收〈漢人文化成為主流〉三關探究（han-culture）的成績，
  * 存在「漢人文化-成績」「漢人文化-即時」兩張工作表，不會和清帝國大逃脫混在一起。
  * 也收〈讀懂選舉公報：南園里政見探究〉（nanyuan）的作答，存在「南園里-成績」「南園里-即時」。
+ * 也收〈打造科技島〉（tech-island）的成績與反思單，存在「科技島-成績」「科技島-即時」；
+ * 學生端排行榜用 ?game=tech-island&a=rank 讀取（不需密碼，只回傳組別／班級、分數和稱號）。
  * 更新本檔後：部署 → 管理部署作業 → 編輯（鉛筆）→ 版本選「新版本」→ 部署，網址不變。
  */
 const SHEET = 'records';
@@ -59,6 +61,7 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     if (d.game === 'han-culture') return hanPost_(d);
     if (d.game === 'nanyuan') return nyPost_(d);
+    if (d.game === 'tech-island') return tiPost_(d);
     if (d.game !== 'qing-escape') return json_({ ok: false });
     const cls = String(d.cls || '').replace(/\D/g, '').slice(0, 3);
     const seat = Math.max(0, Math.min(99, parseInt(d.seat, 10) || 0));
@@ -83,10 +86,12 @@ function doPost(e) {
 // 教師端：?key=密碼&cls=501&ch=1（cls、ch 可省略）
 function doGet(e) {
   const q = e.parameter || {};
+  if (q.game === 'tech-island' && q.a === 'rank') return tiRank_(q);  // 公開排行榜，不需密碼
   const k = key_();
   if (!k || q.key !== k) return json_({ ok: false, error: 'key' });
   if (q.game === 'han-culture') return hanGet_(q);
   if (q.game === 'nanyuan') return nyGet_(q);
+  if (q.game === 'tech-island') return tiGet_(q);
   const rows = sheet_().getDataRange().getValues().slice(1);
   const out = rows
     .filter(r => (!q.cls || String(r[2]) === String(q.cls)) && (!q.ch || String(r[16]) === String(q.ch)))
@@ -232,4 +237,73 @@ function nyGet_(q) {
     .map(r => ({ sid: String(r[0]), t: r[1].getTime(), cls: String(r[2]), seat: Number(r[3]) || 0, role: String(r[4] || ''), lv: Number(r[5]) || 1, status: String(r[6]),
       mates: String(r[7] || '').split(',').map(Number).filter(n => n), ed: String(r[8] || 'li') }));
   return json_({ ok: true, rows: rows, live: live });
+}
+
+/* ===================== 打造科技島（tech-island） ===================== */
+const TI = '科技島-成績';
+const TI_HEAD = ['時間','sid','班級','模式','組別','座號','完成','提早交卷','總分','發展分','平衡加分','知識分','一次答對','經濟','環境','居民權益','稱號','用時秒','錯誤','各題錯誤(JSON)','決策(JSON)','反思1 量表','反思2 灣寶','反思3 三方','自評星數'];
+const TI_LIVE = '科技島-即時';
+const TI_LIVE_HEAD = ['sid','最後更新','班級','模式','組別','座號','所在關卡','步驟','總步驟','狀態'];
+function tiSeats_(a) { return (Array.isArray(a) ? a : []).slice(0, 6).map(n => Math.max(0, Math.min(99, parseInt(n, 10) || 0))).filter(n => n).join(','); }
+function tiPost_(d) {
+  const cls = String(d.cls || '').replace(/\D/g, '').slice(0, 3);
+  const mode = d.mode === 'class' ? 'class' : 'team';
+  const team = mode === 'team' ? Math.max(0, Math.min(8, parseInt(d.team, 10) || 0)) : 0;
+  const seats = tiSeats_(d.seats);
+  const sid = String(d.sid || '').replace(/[^a-z0-9]/gi, '').slice(0, 20);
+  const lv = Math.max(1, Math.min(5, Number(d.lv) || 1));
+  const status = d.done ? (d.early ? '提早交卷' : '全部完成') : '作答中';
+  if (sid) {
+    const sh = hanSheet_(TI_LIVE, TI_LIVE_HEAD), n = sh.getLastRow();
+    const ids = n > 1 ? sh.getRange(2, 1, n - 1, 1).getValues() : [];
+    let row = -1;
+    for (let i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === sid) { row = i + 2; break; }
+    const v = [sid, new Date(), cls, mode === 'class' ? '全班' : '小組', team, seats, lv, Number(d.step) || 0, Number(d.total) || 0, status];
+    if (row > 0) sh.getRange(row, 1, 1, v.length).setValues([v]); else sh.appendRow(v);
+  }
+  if (d.type === 'live') return json_({ ok: true });
+  const r = d.refl || {}, m = n => Math.max(0, Math.min(100, Number(n) || 0));
+  const picks = {};
+  if (d.picks && typeof d.picks === 'object') Object.keys(d.picks).slice(0, 20).forEach(k => { picks[String(k).slice(0, 8)] = String(d.picks[k]).slice(0, 30); });
+  hanSheet_(TI, TI_HEAD).appendRow([new Date(), sid, cls, mode === 'class' ? '全班' : '小組', team, seats,
+    d.done ? 'Y' : '', d.early ? 'Y' : '', Math.max(0, Math.min(1000, Number(d.score) || 0)),
+    Number(d.dev) || 0, Number(d.bal) || 0, Number(d.quiz) || 0, Number(d.first) || 0,
+    m(d.eco), m(d.env), m(d.res), txt_(d.title, 30), Number(d.secs) || 0, Number(d.errors) || 0,
+    JSON.stringify(d.wrongBy || {}).slice(0, 2000), "'" + JSON.stringify(picks).slice(0, 1000),
+    txt_(r.r1, 200), txt_(r.r2, 200), txt_(r.r3, 200), Math.max(0, Math.min(5, Number(r.star) || 0))]);
+  return json_({ ok: true });
+}
+function tiRows_() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TI);
+  return sh && sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, TI_HEAD.length).getValues() : [];
+}
+// 學生端排行榜：小組模式＝同班各組最高分（14 天內）；全班模式＝各班最高分（30 天內）
+function tiRank_(q) {
+  const mode = q.mode === 'class' ? '全班' : '小組', cls = String(q.cls || '').replace(/\D/g, '').slice(0, 3);
+  const since = Date.now() - (mode === '全班' ? 30 : 14) * 86400000, best = {};
+  tiRows_().forEach(r => {
+    if (!(r[0] instanceof Date) || r[0].getTime() < since || r[3] !== mode) return;
+    if (mode === '小組' && String(r[2]) !== cls) return;
+    const k = mode === '小組' ? String(r[4]) : String(r[2]);
+    const o = { sid: String(r[1]), cls: String(r[2]), team: Number(r[4]) || 0, score: Number(r[8]) || 0, title: String(r[16] || '').replace(/^'/, '') };
+    if (!best[k] || o.score > best[k].score) best[k] = o;
+  });
+  const list = Object.keys(best).map(k => best[k]).sort((a, b) => b.score - a.score).slice(0, 10);
+  return json_({ ok: true, list: list });
+}
+function tiGet_(q) {
+  const un = v => String(v || '').replace(/^'/, '');
+  const rows = tiRows_().filter(r => !q.cls || String(r[2]) === String(q.cls)).map(r => ({
+    ts: new Date(r[0]).getTime(), sid: String(r[1]), cls: String(r[2]), mode: String(r[3]), team: Number(r[4]) || 0,
+    seats: String(r[5] || '').split(',').map(Number).filter(n => n), done: r[6] === 'Y', early: r[7] === 'Y',
+    score: Number(r[8]) || 0, dev: Number(r[9]) || 0, bal: Number(r[10]) || 0, quiz: Number(r[11]) || 0, first: Number(r[12]) || 0,
+    eco: Number(r[13]) || 0, env: Number(r[14]) || 0, res: Number(r[15]) || 0, title: un(r[16]), secs: Number(r[17]) || 0,
+    errors: Number(r[18]) || 0, wrongBy: safe_(r[19]), picks: safe_(un(r[20])), r1: un(r[21]), r2: un(r[22]), r3: un(r[23]), star: Number(r[24]) || 0 }));
+  const lsh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TI_LIVE), since = Date.now() - 12 * 3600 * 1000;
+  const live = (lsh && lsh.getLastRow() > 1 ? lsh.getRange(2, 1, lsh.getLastRow() - 1, TI_LIVE_HEAD.length).getValues() : [])
+    .filter(r => r[1] instanceof Date && r[1].getTime() > since)
+    .filter(r => !q.cls || String(r[2]) === String(q.cls))
+    .map(r => ({ sid: String(r[0]), t: r[1].getTime(), cls: String(r[2]), mode: String(r[3]), team: Number(r[4]) || 0,
+      seats: String(r[5] || '').split(',').map(Number).filter(n => n), lv: Number(r[6]) || 1, step: Number(r[7]) || 0, total: Number(r[8]) || 0, status: String(r[9]) }));
+  return json_({ ok: true, ti: 1, rows: rows, live: live });
 }

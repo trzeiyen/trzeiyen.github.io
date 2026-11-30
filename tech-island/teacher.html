@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>打造科技島｜教師後台</title>
+<style>
+body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:#eef6fb;color:#1d2b3a;margin:0;padding:18px;font-size:16px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{color:#5b5bd6;margin:0 0 12px;font-size:28px}
+h2{font-size:21px;margin:0 0 8px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:#fff;border:2px solid #d5e3ee;border-radius:12px;padding:12px}
+label{font-weight:700;font-size:14px}
+input,select{display:block;height:42px;font-size:17px;padding:0 10px;border:2px solid #1d2b3a;border-radius:8px;background:#fff;margin-top:3px}
+button{height:42px;padding:0 18px;border:0;border-radius:8px;background:#5b5bd6;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+button.g{background:#2f8a4a}
+.auto{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;height:42px}
+.auto input{display:inline;height:auto;width:auto;margin:0}
+#msg{margin:10px 2px;font-weight:700;color:#c23b3b;min-height:1.5em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 14px}
+.cards div{background:#fff;border:2px solid #d5e3ee;border-radius:10px;padding:10px;text-align:center}
+.cards b{display:block;font-size:28px}
+.box{background:#fff;border:2px solid #d5e3ee;border-radius:12px;padding:12px;margin:12px 0}
+.note{color:#566577;font-size:14px;margin-bottom:8px}
+.live{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.live>div{background:#eeeeff;border-radius:10px;padding:8px 10px}
+.live>div.stale{opacity:.5}
+.live .tr{background:#d6d6fa;border-radius:6px;height:9px;overflow:hidden;margin:5px 0 3px}
+.live .tr i{display:block;height:100%;background:#5b5bd6}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:7px 8px;border-bottom:1px solid #e3ecf3;text-align:center;font-variant-numeric:tabular-nums}
+th{background:#1d2b3a;color:#fff;font-size:14px;position:sticky;top:0}
+.mini{display:inline-block;width:46px;height:8px;background:#e8eef3;border-radius:4px;overflow:hidden;vertical-align:middle;margin-left:4px}
+.mini i{display:block;height:100%}
+.refl{display:grid;gap:10px}
+.refl>div{border:1px solid #d5e3ee;border-radius:10px;padding:10px 12px}
+.refl b{color:#5b5bd6}
+.refl p{margin:4px 0}
+.refl small{color:#566577}
+.miss div{display:flex;gap:10px;align-items:center;padding:4px 0}
+.miss span{width:320px}
+.miss i{height:14px;background:#c23b3b;border-radius:7px;display:block}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#2f8a4a;margin-right:6px;animation:bl 1.4s infinite}
+@keyframes bl{50%{opacity:.3}}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.pick>div{border:1px solid #d5e3ee;border-radius:10px;padding:8px 12px}
+.pick .r{display:flex;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.pick .r span{flex:1}
+.pick .r i{height:10px;background:#5b5bd6;border-radius:5px;display:block}
+</style>
+</head>
+<body><div class="wrap">
+<h1>🏝️ 打造科技島｜教師後台</h1>
+<div class="bar">
+  <label>後台密碼<input id="key" type="password" autocomplete="off"></label>
+  <label>班級<input id="cls" inputmode="numeric" maxlength="3" placeholder="全部" style="width:110px"></label>
+  <label>模式<select id="mode"><option value="">全部</option><option value="小組">小組平板</option><option value="全班">大螢幕全班</option></select></label>
+  <label>日期<input id="day" type="date"></label>
+  <button id="go">讀取成績</button>
+  <span class="auto"><input type="checkbox" id="auto" checked>每 20 秒自動更新</span>
+  <button id="csv" class="g">下載 CSV（含反思）</button>
+</div>
+<div class="note" style="margin-top:6px">後台密碼和「穿越清帝國大逃脫」相同（試算表「設定」工作表 B1）。日期留空＝全部日期。</div>
+<div id="msg"></div>
+<div class="cards" id="cards"></div>
+<div class="box"><h2><span class="dot"></span>即時作答</h2>
+  <div class="note">進入遊戲、每過一關、每 90 秒更新。超過 5 分鐘沒更新會變淡。</div>
+  <div class="live" id="live"></div></div>
+<div class="box"><h2>成績總表</h2><div class="tbl"><table id="tb"></table></div></div>
+<div class="box"><h2>📝 反思單</h2><div class="note">同一組玩了好幾次時，只列最新的一份。</div><div class="refl" id="refl"></div></div>
+<div class="box"><h2>🧭 島長決策統計</h2><div class="note">每個決策各組選了什麼，可以拿來帶全班討論。</div><div class="pick" id="pick"></div></div>
+<div class="box"><h2>最常答錯的題目</h2><div class="miss" id="miss"></div></div>
+</div>
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzqfvkWjqjGsLnnDsFNqlfvwluKJmvKC1KPbZjzwebmnk8PfmVhxOeSMGQUrRAP2fkVAg/exec';
+const Q = {q1:'第一座科學園區（民國69年新竹）',q2:'失去競爭優勢的原因',q3:'產學合作的好處',q4:'園區的負面影響',s1:'代工／自我品牌分類',q5:'MIT 的意思',q6:'園區多設在西部的原因',q7:'增設中南部園區的目的',q8:'灣寶事件反映的價值',q9:'智慧家電的風險',q10:'李國鼎與張忠謀',L1:'🔐 年表密碼（主題年表）',L2:'🔐 空照圖年份（園區空照圖）',L3:'🔐 自行車品牌',L4:'🔐 灣寶日期（灣寶反徵收）',L5:'🔐 台積電英文縮寫（李國鼎與張忠謀）'};
+const C = {
+  c1:['訂單流失怎麼辦',['壓低工人薪水','發展高科技產業','回去種田']],
+  site:['科學園區地點',['東部山區','西部新竹','外海離島','海邊稻田']],
+  c2:['人口移入、房價交通',['蓋大眾運輸與平價住宅','不用管','不准外地人搬來']],
+  c3:['球鞋代工訂單',['接代工','先研發自己的品牌']],
+  c4:['投資晶圓代工',['投資','不投資']],
+  c5:['電腦與自行車下一步',['建立自我品牌','繼續只做代工']],
+  c6:['增設中南部園區',['增設中南部','全部集中新竹']],
+  c7:['員工加班過長',['規定工時、給加班費','加班沒關係']],
+  c8:['灣寶的西瓜田',['強制徵收','暫停並溝通、另找土地','以後不蓋任何園區']],
+  c9:['智慧攝影機被駭',['推廣強密碼、更新','不理它']],
+  c10:['熬夜看影片',['科技使用約定','不用管']]};
+const P1 = {home:'智慧家庭',med:'智慧醫療',traffic:'智慧交通'};
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const who = r=>r.mode==='全班' ? r.cls+' 班（全班）' : r.cls+' 班 第'+r.team+'組';
+let ROWS=[], LIVE=[], VIEW=[];
+$('#go').onclick = async ()=>{
+  $('#msg').textContent='讀取中…';
+  try{
+    const j = await (await fetch(GAS_URL+'?game=tech-island&key='+encodeURIComponent($('#key').value)+'&cls='+encodeURIComponent($('#cls').value.trim())+'&_='+Date.now())).json();
+    if(!j.ok){ $('#msg').textContent = j.error==='key' ? '密碼不正確。' : '讀取失敗，請稍後再試。'; return; }
+    try{ localStorage.setItem('tech-teacher-key',$('#key').value); }catch(e){}
+    if(j.ti){ ROWS=j.rows||[]; LIVE=j.live||[]; render(); $('#msg').textContent = '更新於 '+new Date().toLocaleTimeString('zh-TW',{hour12:false}); return; }
+    // 雲端 Apps Script 還是舊版：改讀備援通道（存在「漢人文化-成績」，ending 以 TI: 開頭）
+    const d2 = await (await fetch(GAS_URL+'?game=han-culture&key='+encodeURIComponent($('#key').value)+'&_='+Date.now())).json();
+    const un = v=>String(v||'');
+    ROWS = (d2.rows||[]).filter(r=>/^TI:/.test(r.ending||'')).filter(r=>!$('#cls').value.trim()||r.cls===$('#cls').value.trim()).map(r=>{
+      const [,md,tm] = String(r.ending).split(':'), k = r.think||{}; let picks={}; try{ picks=JSON.parse(k.picks||'{}'); }catch(e){}
+      return {ts:r.ts, sid:r.sid, cls:r.cls, mode:md==='class'?'全班':'小組', team:+tm||0, seats:un(k.seats).split(',').map(Number).filter(n=>n),
+        done:r.done, early:k.early==='1', score:r.score, dev:+k.dev||0, bal:+k.bal||0, quiz:+k.quiz||0, first:+k.first||0,
+        eco:r.s1, env:r.s2, res:r.s3, title:r.cmp, secs:r.secs, errors:r.errors, wrongBy:r.wrongBy||{}, picks, r1:r.sentence, r2:un(k.r2), r3:un(k.r3), star:+k.star||0}; });
+    LIVE = (d2.live||[]).filter(l=>/^6/.test(String(l.cls))).map(l=>({sid:l.sid, t:l.t, cls:l.cls, mode:'小組', team:0, seats:[l.seat].concat(l.mates||[]).filter(n=>n), lv:l.lv, step:0, total:0, status:l.status}));
+    render();
+    $('#msg').textContent = '⚠ 雲端的 Apps Script 還是舊版，目前用備援通道顯示（資料暫存在「漢人文化-成績」工作表，排行榜暫時不會出現）。更新 Code.gs 後就會自動改讀正式資料。更新時間 '+new Date().toLocaleTimeString('zh-TW',{hour12:false});
+  }catch(e){ $('#msg').textContent='讀取失敗，請確認網路或 Apps Script 部署（存取權需為「所有人」）。'; }
+};
+$('#mode').onchange = $('#day').onchange = ()=>render();
+setInterval(()=>{ if($('#auto').checked && $('#key').value) $('#go').click(); },20000);
+try{ const k=localStorage.getItem('tech-teacher-key'); if(k){ $('#key').value=k; $('#go').click(); } }catch(e){}
+
+function inDay(t){ const d=$('#day').value; if(!d) return true; const x=new Date(t); return x.toISOString&&(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'))===d; }
+function render(){
+  const md=$('#mode').value;
+  VIEW = ROWS.filter(r=>(!md||r.mode===md)&&inDay(r.ts)).sort((a,b)=>a.cls.localeCompare(b.cls)||a.team-b.team||b.ts-a.ts);
+  const latest = {}; VIEW.forEach(r=>{ const k=r.cls+'-'+r.mode+'-'+r.team; if(!latest[k]||r.ts>latest[k].ts) latest[k]=r; });
+  const L = Object.values(latest);
+  const avg = k=>L.length?Math.round(L.reduce((s,r)=>s+r[k],0)/L.length):'—';
+  const now=Date.now(), ing=LIVE.filter(l=>l.status==='作答中'&&now-l.t<2*3600e3&&(!md||l.mode===md));
+  $('#cards').innerHTML=`<div><b>${ing.length}</b>作答中</div><div><b>${L.length}</b>已交卷（組／班）</div><div><b>${avg('score')}</b>平均綜合分</div><div><b>${avg('eco')}</b>平均經濟</div><div><b>${avg('env')}</b>平均環境</div><div><b>${avg('res')}</b>平均居民權益</div>`;
+  $('#live').innerHTML = ing.length ? ing.sort((a,b)=>a.cls.localeCompare(b.cls)||a.team-b.team).map(l=>`<div class="${now-l.t>5*60e3?'stale':''}"><b>${who(l)}</b>${l.seats.length?'<br><small>座號 '+l.seats.join('、')+'</small>':''}
+    <div class="tr"><i style="width:${l.total?Math.min(100,l.step/l.total*100):Math.min(100,l.lv/5*100)}%"></i></div><small>第 ${l.lv} 關${l.total?'・'+l.step+'/'+l.total+' 步':''}・${Math.round((now-l.t)/60000)} 分鐘前</small></div>`).join('') : '<div style="background:none;color:#566577">目前沒有正在作答的組。</div>';
+  const bar=(v,c)=>`${v}<span class="mini"><i style="width:${v}%;background:${c}"></i></span>`;
+  $('#tb').innerHTML='<tr><th>班級／組別</th><th>座號</th><th>稱號</th><th>綜合分</th><th>💰 經濟</th><th>🌳 環境</th><th>🏠 居民</th><th>知識分</th><th>一次答對</th><th>錯誤</th><th>用時</th><th>交卷時間</th></tr>'+
+    VIEW.map(r=>`<tr><td>${who(r)}</td><td>${r.seats.join('、')||'—'}</td><td>${esc(r.title)}${r.early?'<br><small>提早交卷</small>':''}</td><td><b>${r.score}</b></td><td>${bar(r.eco,'#e3a21a')}</td><td>${bar(r.env,'#3d9a52')}</td><td>${bar(r.res,'#d9576b')}</td><td>${r.quiz}</td><td>${r.first}/14</td><td>${r.errors}</td><td>${fmt(r.secs)}</td><td>${new Date(r.ts).toLocaleString('zh-TW',{hour12:false})}</td></tr>`).join('');
+  $('#refl').innerHTML = L.length ? L.map(r=>`<div><b>${who(r)}</b> <small>座號 ${r.seats.join('、')||'—'}・自評 ${'⭐'.repeat(r.star)||'—'}・灣寶決定：${(C.c8[1][r.picks.c8])||'—'}</small>
+    <p>1. 量表：${esc(r.r1)||'<small>（未填）</small>'}</p><p>2. 灣寶：${esc(r.r2)||'<small>（未填）</small>'}</p><p>3. 三方：${esc(r.r3)||'<small>（未填）</small>'}</p></div>`).join('') : '<div>還沒有反思單。</div>';
+  // 決策統計
+  const cnt={}; L.forEach(r=>Object.entries(r.picks||{}).forEach(([k,v])=>{ if(k==='p1'){ String(v).split(',').forEach(x=>{ cnt.p1=cnt.p1||{}; cnt.p1[x]=(cnt.p1[x]||0)+1; }); return; }
+    if(!C[k]) return; cnt[k]=cnt[k]||{}; cnt[k][v]=(cnt[k][v]||0)+1; }));
+  const blk=(name,labels,o)=>{ const tot=Object.values(o||{}).reduce((a,b)=>a+b,0)||1;
+    return `<div><b>${name}</b>${labels.map(([id,t])=>`<div class="r"><span>${t}</span><i style="width:${Math.round(110*((o||{})[id]||0)/tot)}px"></i>${(o||{})[id]||0}</div>`).join('')}</div>`; };
+  $('#pick').innerHTML = L.length ? Object.entries(C).map(([k,[n,opts]])=>blk(n,opts.map((t,i)=>[String(i),t]),cnt[k])).join('')+blk('智慧科技（選兩項）',Object.entries(P1),cnt.p1) : '<div>還沒有資料。</div>';
+  const miss={}; L.forEach(r=>Object.entries(r.wrongBy||{}).forEach(([k,v])=>miss[k]=(miss[k]||0)+v));
+  const ml=Object.entries(miss).sort((a,b)=>b[1]-a[1]), mx=ml.length?ml[0][1]:1;
+  $('#miss').innerHTML = ml.length ? ml.map(([k,v])=>`<div><span>${Q[k]||k}</span><i style="width:${Math.round(240*v/mx)}px"></i><b>${v}</b></div>`).join('') : '<div>還沒有錯誤紀錄。</div>';
+}
+$('#csv').onclick=()=>{
+  if(!VIEW.length){ $('#msg').textContent='請先讀取成績。'; return; }
+  const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  const head=['班級','模式','組別','座號','稱號','綜合分','經濟','環境','居民權益','知識分','一次答對','錯誤','用時秒','提早交卷','灣寶決定','反思1','反思2','反思3','自評','交卷時間'];
+  const body=VIEW.map(r=>[r.cls,r.mode,r.team,q(r.seats.join('、')),q(r.title),r.score,r.eco,r.env,r.res,r.quiz,r.first,r.errors,r.secs,r.early?'Y':'',q(C.c8[1][r.picks.c8]||''),q(r.r1),q(r.r2),q(r.r3),r.star,q(new Date(r.ts).toLocaleString('zh-TW',{hour12:false}))].join(','));
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+head.join(',')+'\n'+body.join('\n')],{type:'text/csv'})); a.download='打造科技島成績與反思.csv'; a.click();
+};
+</script>
+</body>
+</html>
