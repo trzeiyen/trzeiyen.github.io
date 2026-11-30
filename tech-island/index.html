@@ -21,6 +21,8 @@ button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}
 .bub{position:absolute;left:0;top:0;transform:translate(-50%,-100%);max-width:240px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:6px 12px;font-size:14px;font-weight:700;line-height:1.45;box-shadow:0 4px 0 var(--ink);white-space:normal}
 .bub:after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--ink);border-bottom:0}
 .no3d #stage{background:linear-gradient(#9fd4f5,#3aa0d8)}
+.no3d #stage canvas{display:none}
+@media(max-width:820px){.no3d #stage{height:0}.no3d .panel{margin-top:calc(var(--top) + 130px)}}
 /* ===== 登入 ===== */
 .screen{display:none;position:relative;z-index:5}.screen.on{display:block}
 #login.on{display:grid;place-items:center;min-height:100vh;padding:22px}
@@ -293,12 +295,13 @@ body.big .rule{font-size:22px}
 const W = (()=>{
   const T = window.THREE;
   const cv = document.getElementById('cv'), LB = document.getElementById('labels');
-  const api = {ok:false, sync(){}, era(){}, focus(){}, grid(){}, npcs(){}, say(){}, pins(){}, frame(){}};
+  const api = {ok:false, sync(){}, era(){}, focus(){}, grid(){}, gridDone(){}, npcs(){}, say(){}, pins(){}, frame(){}, orbit(){}, resize(){}, start(){}};
   if(!T) { document.body.classList.add('no3d'); return api; }
   let R;
-  try{ R = new T.WebGLRenderer({canvas:cv, antialias:true}); }catch(e){ document.body.classList.add('no3d'); return api; }
+  try{ R = new T.WebGLRenderer({canvas:cv, antialias:true, powerPreference:'default'}); }
+  catch(e){ try{ R = new T.WebGLRenderer({canvas:cv, antialias:false}); }catch(e2){ document.body.classList.add('no3d'); return api; } }
   api.ok = true;
-  R.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  R.setPixelRatio(Math.min(window.devicePixelRatio||1, 1.5));
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene();
   const cam = new T.PerspectiveCamera(42, 1, 0.5, 600);
@@ -772,7 +775,7 @@ let MODE = 'team';
     $('#seatWrap').hidden = m==='class'; };
   $('#mTeam').onclick = ()=>setMode('team'); $('#mClass').onclick = ()=>setMode('class');
   const old = lsGet();
-  if(old && !old.done && old.v===4){ $('#resume').hidden=false;
+  if(old && !old.done && old.v===4 && STEPS[old.i]){ $('#resume').hidden=false;
     $('#resume').textContent = `繼續上次的進度（${old.cls} 班${old.mode==='team'?' '+(old.seats||[]).join('、')+' 號':' 全班'}・第 ${STEPS[old.i].lv+1} 關）`;
     $('#resume').onclick = ()=>{ S=old; enterGame(); }; }
   $('#start').onclick = ()=>{
