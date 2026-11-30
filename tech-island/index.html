@@ -29,7 +29,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}
 .lg h1 span{color:var(--tech)}
 .lg .sub{margin:8px 0 0;font-weight:700;color:var(--ink2);font-size:15px}
 .lg .pg{display:inline-block;margin:8px 0 12px;font-size:14px;font-weight:800;background:#ffe08a;padding:2px 12px;border-radius:99px}
-.lg p.intro{margin:0 0 12px;color:var(--ink2)}
+.lg p.intro{margin:0 0 12px;color:var(--ink);font-size:18px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .modes button{border:3px solid var(--line);background:#f7fbff;border-radius:16px;padding:12px;text-align:left;line-height:1.35}
 .modes button b{display:block;font-size:19px}
@@ -90,7 +90,10 @@ body.big .mt{font-size:17px}
 .tag.c{background:#e3f4e7;color:var(--ok)}
 .panel h2{margin:0 0 8px;font-size:clamp(22px,2.6vw,29px);line-height:1.3}
 body.big .panel h2{font-size:clamp(24px,2.8vw,33px)}
-.story{white-space:pre-line}
+.story{white-space:pre-line;font-size:19px;line-height:1.75}
+body.big .story{font-size:23px}
+.subtxt{font-size:18px;color:var(--ink);background:#fff8e0;border-radius:10px;padding:6px 12px;margin-top:4px}
+body.big .subtxt{font-size:22px}
 .advisor{display:flex;gap:10px;align-items:flex-start;background:#f3f3ff;border-radius:14px;padding:10px 12px;margin:10px 0}
 .advisor .av{flex:none;font-size:34px;line-height:1}
 .advisor b{color:var(--tech)}
@@ -104,11 +107,12 @@ body.big .opt small{font-size:17px}
 .opt.wrong{border-color:var(--bad);background:#fdeceb;opacity:.7}
 .opt.pick{border-color:var(--tech);background:#eeeeff}
 .opt.dim{opacity:.4;pointer-events:none}
-.fb{margin-top:12px;border-radius:14px;padding:12px 14px;background:#f1f7fb;border-left:6px solid #3aa0d8;white-space:pre-line}
+.fb{margin-top:12px;border-radius:14px;padding:12px 16px;background:#f1f7fb;border-left:6px solid #3aa0d8;white-space:pre-line;font-size:19px;line-height:1.7}
+body.big .fb{font-size:23px}
 .fb.ok{border-color:var(--ok);background:#eef8f1}
 .fb.no{border-color:var(--bad);background:#fdf0ef}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.chips span{font-size:14px;font-weight:800;padding:1px 10px;border-radius:99px;background:#fff;border:1px solid var(--line)}
+.chips span{font-size:16px;font-weight:800;padding:1px 10px;border-radius:99px;background:#fff;border:1px solid var(--line)}
 .next{margin-top:14px}
 .timer{display:inline-flex;align-items:center;gap:6px;margin-top:8px;border:2px dashed var(--tech);background:#fff;border-radius:99px;padding:4px 14px;font-weight:800;color:var(--tech)}
 /* 反思單引導 */
@@ -124,16 +128,16 @@ i.up{background:#e3f4e7;color:var(--ok)} i.dn{background:#fdeceb;color:var(--bad
 .mline span{background:#f3f6f9;border-radius:99px;padding:1px 12px}
 .mline .hi{background:#e3f4e7;color:var(--ok)} .mline .lo{background:#fdeceb;color:var(--bad)}
 .ask{margin:6px 0}
-.frame{background:#fff8e0;border:1px dashed #e3a21a;border-radius:10px;padding:6px 10px;font-weight:700;font-size:15px}
+.frame{background:#fff8e0;border:1px dashed #e3a21a;border-radius:10px;padding:8px 12px;font-weight:700;font-size:18px}
 body.big .frame{font-size:18px}
-.sub{font-size:14px;font-weight:700;color:var(--ink2);margin-top:8px}
+.sub{font-size:16px;font-weight:700;color:var(--ink2);margin-top:8px}
 .insbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .ins{border:2px solid var(--line);background:#f7fbff;border-radius:99px;padding:3px 12px;font-weight:700;font-size:14px;min-height:36px}
 .ins.feel{background:#fff6f0}
 .ins.used{border-color:var(--tech);background:#eeeeff}
 .usefr{margin-top:10px;border:0;background:#ffe08a;border-radius:99px;padding:5px 14px;font-weight:800;min-height:38px}
 .q textarea{display:block;width:100%;min-height:84px;margin-top:8px;font:inherit;font-size:17px;padding:10px;border:2px solid var(--ink);border-radius:12px;resize:vertical}
-.hint{margin-top:6px;font-size:14px;color:var(--ink2)}
+.hint{margin-top:6px;font-size:17px;color:var(--ink)}
 .hint summary{cursor:pointer;font-weight:800;color:var(--tech)}
 .role{margin-top:10px}
 .rt{font-weight:800}
@@ -141,7 +145,7 @@ body.big .frame{font-size:18px}
 .sdesc{font-weight:700;color:var(--ink2);margin-top:4px;min-height:1.6em}
 .cnt{font-size:13px;color:var(--ink2);text-align:right}
 /* 密碼鎖 */
-.bring{background:#fff2cc;border:2px dashed #e3a21a;border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:15px}
+.bring{background:#fff2cc;border:2px dashed #e3a21a;border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:17px}
 .tag.lk{background:#2b2f45;color:#ffe08a}
 .lockbox{margin-top:10px;background:linear-gradient(#3a3f5c,#262a40);color:#fff;border-radius:20px;padding:16px;text-align:center;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
 .lockbox.shake{animation:sh .45s}
@@ -149,9 +153,10 @@ body.big .frame{font-size:18px}
 .padlock{font-size:54px;line-height:1.1;display:inline-block}
 .padlock.open{animation:pop .6s}
 @keyframes pop{40%{transform:scale(1.35) rotate(-10deg)}}
-.clue{background:#fffdf5;color:var(--ink);border-radius:14px;padding:10px 12px;text-align:left;margin:8px 0;line-height:1.65}
+.clue{background:#fffdf5;color:var(--ink);border-radius:14px;padding:12px 14px;text-align:left;margin:8px 0;line-height:1.7;font-size:20px}
+body.big .clue{font-size:24px}
 .pgtag{display:inline-block;background:#e3a21a;color:#fff;font-weight:900;border-radius:99px;padding:0 10px;margin-right:6px;font-size:14px}
-.fmt{font-size:14px;font-weight:700;color:#ffe08a}
+.fmt{font-size:17px;font-weight:800;color:#ffe08a}
 .slots{display:flex;justify-content:center;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
 .slots input{width:52px;height:64px;border-radius:12px;border:3px solid #ffe08a;background:#14172a;color:#ffe08a;text-align:center;font:900 32px/1 ui-monospace,Menlo,monospace;text-transform:uppercase;padding:0}
 .slots input:focus{outline:none;border-color:#fff;box-shadow:0 0 0 4px rgba(255,224,138,.4)}
@@ -171,8 +176,8 @@ body.big .cell small{font-size:14px}
 .pc{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 11px;font-weight:800;font-size:16px;min-height:50px}
 .pc.sel{border-color:var(--tech);box-shadow:0 0 0 3px #c9c9f7}
 .pc.used{opacity:.3;pointer-events:none}
-.rule{font-size:14px;color:var(--ink2);background:#f3f3ff;border-radius:10px;padding:8px 12px;margin-top:6px}
-body.big .rule{font-size:17px}
+.rule{font-size:18px;line-height:1.65;font-weight:600;color:var(--ink);background:#eef0ff;border-left:6px solid var(--tech);border-radius:10px;padding:10px 14px;margin-top:8px}
+body.big .rule{font-size:22px}
 /* 分類 */
 .bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .bin{border:3px dashed var(--line);border-radius:16px;padding:10px;min-height:140px;background:#fbfdff}
@@ -856,7 +861,7 @@ function rStory(st,P){
   nextBtn(P);
 }
 function rChoice(st,P){
-  if(st.sub) P.insertAdjacentHTML('beforeend',`<div style="color:var(--ink2)">${st.sub}</div>`);
+  if(st.sub) P.insertAdjacentHTML('beforeend',`<div class="subtxt">💡 ${st.sub}</div>`);
   discussTimer(P);
   const box=document.createElement('div'); box.className='opts'; P.appendChild(box);
   const prev = S.picks[st.id];
@@ -963,7 +968,7 @@ function rGrid(st,P){
   const done = S.flags.grid;
   const cells = done ? done.cells : GRID.map(t=>t==='uni'?'uni':null);
   let sel = done ? -1 : 0; const used = done ? PIECES.map(()=>true) : PIECES.map(()=>false);
-  P.insertAdjacentHTML('beforeend',`<div>${st.text}</div>
+  P.insertAdjacentHTML('beforeend',`<div class="story">${st.text}</div>
    <div class="rule">💡 規則：工廠緊鄰<b>大學或研究中心</b>＝產學合作（經濟 +4）；工廠緊鄰<b>另一座工廠</b>＝產業聚集（經濟 +2）。<br>🌾 放在<b>農田</b>上會讓環境 −4。宿舍讓員工住得近（居民 +5）。</div>
    <div class="tray" id="tray"></div><div class="grid" id="grid"></div><div id="gfb"></div>`);
   const tray=$('#tray'), grid=$('#grid');
@@ -1013,7 +1018,7 @@ function rSort(st,P){
   const items = st.items.map((x,i)=>i); seedShuffle(items, st.id+S.sid);
   const placed = {}; let sel=-1, miss=0;
   if(done!==undefined) st.items.forEach((x,i)=>placed[i]=x[1]);
-  P.insertAdjacentHTML('beforeend',`<div>點一下下面的公司或工廠，再點它屬於的籃子。全部第一次就放對得 20 分，有放錯得 10 分。</div>
+  P.insertAdjacentHTML('beforeend',`<div class="rule">點一下下面的公司或工廠，再點它屬於的籃子。全部第一次就放對得 20 分，有放錯得 10 分。</div>
     <div class="items" id="items"></div><div class="bins" id="bins"></div><div id="sfb"></div>`);
   function draw(){
     $('#items').innerHTML = items.filter(i=>placed[i]===undefined).map(i=>`<button data-i="${i}" class="${sel===i?'sel':''}">${st.items[i][0]}</button>`).join('') || '<span style="color:var(--ok);font-weight:800">全部分好了！</span>';
@@ -1037,7 +1042,7 @@ function rSort(st,P){
 
 /* 第4關：三方說法 */
 function rVoices(st,P){
-  P.insertAdjacentHTML('beforeend',`<div>${st.text}</div>`);
+  P.insertAdjacentHTML('beforeend',`<div class="story">${st.text}</div>`);
   const read = S.flags.voices || [false,false,false];
   const box=document.createElement('div'); P.appendChild(box);
   let btn;
