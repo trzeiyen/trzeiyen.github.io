@@ -284,8 +284,8 @@ function tiRank_(q) {
   tiRows_().forEach(r => {
     if (!(r[0] instanceof Date) || r[0].getTime() < since || r[3] !== mode) return;
     if (mode === '小組' && String(r[2]) !== cls) return;
-    const k = mode === '小組' ? String(r[4]) : String(r[2]);
-    const o = { sid: String(r[1]), cls: String(r[2]), team: Number(r[4]) || 0, score: Number(r[8]) || 0, title: String(r[16] || '').replace(/^'/, '') };
+    const k = mode === '小組' ? String(r[5]) : String(r[2]);   // 平板：同一組座號算一筆；全班：一班一筆
+    const o = { sid: String(r[1]), cls: String(r[2]), team: Number(r[4]) || 0, seats: String(r[5] || ''), score: Number(r[8]) || 0, title: String(r[16] || '').replace(/^'/, '') };
     if (!best[k] || o.score > best[k].score) best[k] = o;
   });
   const list = Object.keys(best).map(k => best[k]).sort((a, b) => b.score - a.score).slice(0, 10);

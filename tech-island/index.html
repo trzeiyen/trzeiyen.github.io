@@ -38,7 +38,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row label{flex:1 1 120px;font-weight:700;font-size:15px}
 .row input,.row select{display:block;width:100%;height:52px;margin-top:4px;font-size:22px;text-align:center;border:2px solid var(--ink);border-radius:12px;background:#fff}
-.seats{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:4px}
+.seats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
 .seats input{height:46px;font-size:19px;text-align:center;border:2px solid var(--ink);border-radius:10px;width:100%}
 .seats input:not(:first-child){border-style:dashed}
 .lbl{font-weight:700;font-size:15px;margin-top:10px}
@@ -238,15 +238,14 @@ body.big .rule{font-size:17px}
     <p class="intro">你是一座小島的島長。島上已經有糖廠和加工出口區，但工人薪水上漲、訂單一直流失……你能把它打造成<b>科技島</b>，又同時照顧好<b>環境</b>和<b>居民</b>嗎？</p>
     <div class="bring">📖 <b>請把課本翻開放在旁邊！</b>遊戲中有<b>密碼鎖</b>，線索都藏在課本裡。</div>
     <div class="modes">
-      <button id="mTeam" class="on"><b>📱 小組平板</b><small>一組一台平板，組員一起討論做決定</small></button>
+      <button id="mTeam" class="on"><b>📱 平板</b><small>1～3 人共用一台平板，一起討論做決定</small></button>
       <button id="mClass"><b>🖥️ 大螢幕全班</b><small>全班一起看大螢幕，舉手表決，老師點選</small></button>
     </div>
     <div class="row">
       <label>班級<input id="cls" inputmode="numeric" maxlength="3" placeholder="609" autocomplete="off"></label>
-      <label id="teamWrap">組別<select id="team"></select></label>
     </div>
     <div id="seatWrap">
-      <div class="lbl">組員座號 <small>（第 1 格必填，其他有幾人填幾格）</small></div>
+      <div class="lbl">座號 <small>（1～3 人一起玩：第 1 格必填，第 2、3 格有同伴才填）</small></div>
       <div class="seats" id="seats"></div>
     </div>
     <div class="err" id="err"></div>
@@ -754,7 +753,7 @@ const QUIZ_N = STEPS.filter(s => s.type === 'quiz' || s.type === 'sort' || s.typ
 /* ============ 狀態 ============ */
 let S = null;
 function fresh(mode, cls, team, seats){
-  return {v:3, mode, cls, team, seats, sid: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+  return {v:4, mode, cls, team, seats, sid: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
     i:0, m:{eco:30,env:80,res:70}, builds:['sugar','port','road'], flags:{}, picks:{},
     quiz:{pts:0,first:0,done:{}}, wrongBy:{}, errors:0, t0:Date.now(), secs:0, done:false, early:false, refl:null};
 }
@@ -763,14 +762,13 @@ function save(){ if(S) lsSet(S); }
 /* ============ 登入 ============ */
 let MODE = 'team';
 (function initLogin(){
-  $('#team').innerHTML = [1,2,3,4,5,6,7,8].map(n=>`<option value="${n}">第 ${n} 組</option>`).join('');
-  $('#seats').innerHTML = [0,1,2,3,4,5].map(i=>`<input inputmode="numeric" maxlength="2" placeholder="${i?'':'座號'}">`).join('');
+  $('#seats').innerHTML = [0,1,2].map(i=>`<input inputmode="numeric" maxlength="2" placeholder="${i?'第'+(i+1)+'位（可空）':'座號'}">`).join('');
   const setMode = m => { MODE=m; $('#mTeam').classList.toggle('on',m==='team'); $('#mClass').classList.toggle('on',m==='class');
-    $('#teamWrap').hidden = $('#seatWrap').hidden = m==='class'; };
+    $('#seatWrap').hidden = m==='class'; };
   $('#mTeam').onclick = ()=>setMode('team'); $('#mClass').onclick = ()=>setMode('class');
   const old = lsGet();
-  if(old && !old.done && old.v===3){ $('#resume').hidden=false;
-    $('#resume').textContent = `繼續上次的進度（${old.cls} 班${old.mode==='team'?' 第'+old.team+'組':' 全班'}・第 ${STEPS[old.i].lv+1} 關）`;
+  if(old && !old.done && old.v===4){ $('#resume').hidden=false;
+    $('#resume').textContent = `繼續上次的進度（${old.cls} 班${old.mode==='team'?' '+(old.seats||[]).join('、')+' 號':' 全班'}・第 ${STEPS[old.i].lv+1} 關）`;
     $('#resume').onclick = ()=>{ S=old; enterGame(); }; }
   $('#start').onclick = ()=>{
     const cls = $('#cls').value.trim();
@@ -780,16 +778,16 @@ let MODE = 'team';
       seats = [...document.querySelectorAll('#seats input')].map(x=>x.value.trim()).filter(x=>x);
       if(!seats.length){ $('#err').textContent='請至少填一位組員的座號。'; return; }
       if(seats.some(x=>!/^\d{1,2}$/.test(x)||+x<1||+x>45)){ $('#err').textContent='座號請填 1～45 的數字。'; return; }
-      seats = [...new Set(seats.map(Number))];
+      seats = [...new Set(seats.map(Number))].sort((a,b)=>a-b);  // 同一組不管輸入順序都算同一組
     }
-    S = fresh(MODE, cls, MODE==='team'?+$('#team').value:0, seats);
+    S = fresh(MODE, cls, 0, seats);
     save(); enterGame();
   };
 })();
 
 function enterGame(){
   document.body.classList.toggle('big', S.mode==='class');
-  $('#who').textContent = S.cls+' 班 '+(S.mode==='team' ? '第'+S.team+'組' : '全班');
+  $('#who').textContent = S.cls+' 班 '+(S.mode==='team' ? S.seats.join('、')+' 號' : '全班');
   if(S.refl===null && S.early){ return goReflect(); }
   show('game'); W.orbit(false); W.sync(S); renderStep(); live(true);
   clearInterval(window._lt); window._lt = setInterval(()=>live(false), 90000);
@@ -1251,7 +1249,7 @@ function showResult(){
   show('result');
   const sc=scoreOf(), [t,tt]=titleOf(), m=S.m, mm=String(Math.floor(S.secs/60)).padStart(2,'0')+':'+String(S.secs%60).padStart(2,'0');
   W.npcs(false); W.pins(false, S); W.focus('all'); W.orbit(true); W.era(4);
-  $('#resBox').innerHTML = `<div class="card"><div class="title">${t}<small>${S.cls} 班 ${S.mode==='team'?'第'+S.team+'組（座號 '+S.seats.join('、')+'）':'全班'}・${tt}</small></div>
+  $('#resBox').innerHTML = `<div class="card"><div class="title">${t}<small>${S.cls} 班 ${S.mode==='team'?'座號 '+S.seats.join('、'):'全班'}・${tt}</small></div>
    <div class="scorebox">
      <div class="tot"><b>${sc.total}</b>綜合分數（滿分 ${sc.max}）</div>
      <div><b>${sc.dev}</b>島嶼發展分<br><small>經濟 ${m.eco}＋環境 ${m.env}＋居民 ${m.res}</small></div>
@@ -1260,7 +1258,7 @@ function showResult(){
      <div><b>${mm}</b>用時${S.early?'<br><small>提早交卷</small>':''}</div>
    </div>
    <p style="text-align:center;color:var(--ink2);font-weight:700;margin:4px 0 0">👈 左邊就是你們打造的小島，可以拖曳轉一轉</p></div>
-   <div class="card"><h2 style="font-size:22px;margin:0 0 6px">🏆 ${S.mode==='team'?S.cls+' 班小組排行榜':'班級對抗排行榜'}</h2><div id="rank">讀取中…</div>
+   <div class="card"><h2 style="font-size:22px;margin:0 0 6px">🏆 ${S.mode==='team'?S.cls+' 班排行榜':'班級對抗排行榜'}</h2><div id="rank">讀取中…</div>
    <p style="text-align:center;color:var(--ink2);font-weight:700">${GAS_URL?'✅ 成績和反思單已經傳給老師了。':'請把這個畫面拿給老師看。'}</p>
    <button class="btn ghost" id="again">回到首頁</button>
    <div class="credit">由 Zeiyen老師 製作</div></div>`;
@@ -1276,11 +1274,11 @@ async function loadRank(my){
       if(!j.ok) throw 0;
       let list=j.list||[];
       // 剛交的成績可能還沒寫進去，先補上自己
-      if(!list.some(r=>r.sid===S.sid)){ list.push({sid:S.sid,cls:S.cls,team:S.team,seats:S.seats.join('、'),score:my,title:titleOf()[0]}); }
+      if(!list.some(r=>r.sid===S.sid)){ list.push({sid:S.sid,cls:S.cls,team:0,seats:S.seats.join(','),score:my,title:titleOf()[0]}); }
       list.sort((a,b)=>b.score-a.score); list=list.slice(0,10);
-      el.innerHTML = `<table class="rank"><tr><th>名次</th><th>${S.mode==='team'?'組別':'班級'}</th><th>稱號</th><th>分數</th></tr>`+
-        list.map((r,i)=>`<tr class="${r.sid===S.sid?'me':''}"><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${S.mode==='team'?'第'+r.team+'組':r.cls+' 班'}</td><td style="font-size:14px">${esc(r.title||'')}</td><td><b>${r.score}</b></td></tr>`).join('')+'</table>'+
-        `<div style="font-size:13px;color:var(--ink2);margin-top:6px">${S.mode==='team'?'同一組只列最高分，近 14 天內的成績。':'每班只列最高分，近 30 天內的成績。'}</div>`;
+      el.innerHTML = `<table class="rank"><tr><th>名次</th><th>${S.mode==='team'?'座號':'班級'}</th><th>稱號</th><th>分數</th></tr>`+
+        list.map((r,i)=>`<tr class="${r.sid===S.sid?'me':''}"><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${S.mode==='team'?esc(String(r.seats||'').split(',').join('、'))+' 號':r.cls+' 班'}</td><td style="font-size:14px">${esc(r.title||'')}</td><td><b>${r.score}</b></td></tr>`).join('')+'</table>'+
+        `<div style="font-size:13px;color:var(--ink2);margin-top:6px">${S.mode==='team'?'同一組座號只列最高分，近 14 天內的成績。':'每班只列最高分，近 30 天內的成績。'}</div>`;
     }catch(e){ if(n>0) setTimeout(()=>tryLoad(n-1),2500); else el.textContent='排行榜暫時讀不到（老師更新後台後就會出現），成績已經傳給老師了。'; }
   };
   setTimeout(()=>tryLoad(2),1500);

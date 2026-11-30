@@ -55,7 +55,7 @@ th{background:#1d2b3a;color:#fff;font-size:14px;position:sticky;top:0}
 <div class="bar">
   <label>後台密碼<input id="key" type="password" autocomplete="off"></label>
   <label>班級<input id="cls" inputmode="numeric" maxlength="3" placeholder="全部" style="width:110px"></label>
-  <label>模式<select id="mode"><option value="">全部</option><option value="小組">小組平板</option><option value="全班">大螢幕全班</option></select></label>
+  <label>模式<select id="mode"><option value="">全部</option><option value="小組">平板</option><option value="全班">大螢幕全班</option></select></label>
   <label>日期<input id="day" type="date"></label>
   <button id="go">讀取成績</button>
   <span class="auto"><input type="checkbox" id="auto" checked>每 20 秒自動更新</span>
@@ -91,7 +91,7 @@ const P1 = {home:'智慧家庭',med:'智慧醫療',traffic:'智慧交通'};
 const $ = s=>document.querySelector(s);
 const esc = s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-const who = r=>r.mode==='全班' ? r.cls+' 班（全班）' : r.cls+' 班 第'+r.team+'組';
+const who = r=>r.mode==='全班' ? r.cls+' 班（全班）' : r.cls+' 班 '+((r.seats||[]).join('、')||'?')+' 號';
 let ROWS=[], LIVE=[], VIEW=[];
 $('#go').onclick = async ()=>{
   $('#msg').textContent='讀取中…';
@@ -121,7 +121,7 @@ function inDay(t){ const d=$('#day').value; if(!d) return true; const x=new Date
 function render(){
   const md=$('#mode').value;
   VIEW = ROWS.filter(r=>(!md||r.mode===md)&&inDay(r.ts)).sort((a,b)=>a.cls.localeCompare(b.cls)||a.team-b.team||b.ts-a.ts);
-  const latest = {}; VIEW.forEach(r=>{ const k=r.cls+'-'+r.mode+'-'+r.team; if(!latest[k]||r.ts>latest[k].ts) latest[k]=r; });
+  const latest = {}; VIEW.forEach(r=>{ const k=r.cls+'-'+r.mode+'-'+(r.mode==='全班'?'':(r.seats||[]).join(',')); if(!latest[k]||r.ts>latest[k].ts) latest[k]=r; });
   const L = Object.values(latest);
   const avg = k=>L.length?Math.round(L.reduce((s,r)=>s+r[k],0)/L.length):'—';
   const now=Date.now(), ing=LIVE.filter(l=>l.status==='作答中'&&now-l.t<2*3600e3&&(!md||l.mode===md));
@@ -146,7 +146,7 @@ function render(){
 $('#csv').onclick=()=>{
   if(!VIEW.length){ $('#msg').textContent='請先讀取成績。'; return; }
   const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
-  const head=['班級','模式','組別','座號','稱號','綜合分','經濟','環境','居民權益','知識分','一次答對','錯誤','用時秒','提早交卷','灣寶決定','反思1','反思2','反思3','自評','交卷時間'];
+  const head=['班級','模式','組別(舊版)','座號','稱號','綜合分','經濟','環境','居民權益','知識分','一次答對','錯誤','用時秒','提早交卷','灣寶決定','反思1','反思2','反思3','自評','交卷時間'];
   const body=VIEW.map(r=>[r.cls,r.mode,r.team,q(r.seats.join('、')),q(r.title),r.score,r.eco,r.env,r.res,r.quiz,r.first,r.errors,r.secs,r.early?'Y':'',q(C.c8[1][r.picks.c8]||''),q(r.r1),q(r.r2),q(r.r3),r.star,q(new Date(r.ts).toLocaleString('zh-TW',{hour12:false}))].join(','));
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+head.join(',')+'\n'+body.join('\n')],{type:'text/csv'})); a.download='打造科技島成績與反思.csv'; a.click();
 };
