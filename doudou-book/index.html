@@ -50,6 +50,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 "LXGW WenKai T
 .dots i{width:9px;height:9px;border-radius:50%;background:light-dark(#c3cfdd,#3c4766)}
 .dots i.on{background:var(--coral)}
 @media(max-width:600px){.bar button{min-width:92px}.dots{display:none}}
+.pic{position:relative}
+.side{position:absolute;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.82);color:#b4513f;font:700 28px/1 sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 10px rgba(40,30,30,.22);z-index:2}
+.side.l{left:12px}.side.r{right:12px}
+.side:hover{background:#fff}
+.side:focus-visible{outline:3px solid #2d6cdf;outline-offset:3px}
+@media(max-width:600px){.side{width:46px;height:46px;font-size:24px}.side.l{left:8px}.side.r{right:8px}}
 @media(prefers-reduced-motion:reduce){.book{scroll-behavior:auto}}
 </style>
 </head>
@@ -162,6 +168,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 "LXGW WenKai T
   marks.forEach((m,i)=>m.classList.toggle('on',i===cur));
   prev.disabled=cur<=0;next.disabled=cur>=pages.length-1;};
  const go=i=>{i=Math.max(0,Math.min(pages.length-1,i));pages[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest',inline:'start'});};
+ pages.forEach((pg,i)=>{const pic=pg.querySelector('.pic');if(!pic)return;
+  if(i>0){const b=document.createElement('button');b.type='button';b.className='side l';b.setAttribute('aria-label','上一頁');b.textContent='‹';b.addEventListener('click',()=>go(i-1));pic.appendChild(b);}
+  if(i<pages.length-1){const b=document.createElement('button');b.type='button';b.className='side r';b.setAttribute('aria-label','下一頁');b.textContent='›';b.addEventListener('click',()=>go(i+1));pic.appendChild(b);}});
  prev.addEventListener('click',()=>go(cur-1));
  next.addEventListener('click',()=>go(cur+1));
  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
