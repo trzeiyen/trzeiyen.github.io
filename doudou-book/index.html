@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>豆豆住在我心裡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, slow, read aloud by a grown-up beside a seven-year-old
+   IDEA: a real picture book — one spread per screen, turned with big buttons or a swipe
+   PICTURE: watercolour illustrations (supplied) of of a little rabbit, her mum, baby brother and the dog 豆豆
+   COLOUR and TYPE: paper white pages, sky blue / night indigo scenes, warm coral hearts; LXGW WenKai TC
+   LAYOUT: picture over text on phones and portrait tablets; picture beside text on wide screens */
+:root{color-scheme:light dark;--bg:light-dark(#e9f2fb,#141a2e);--paper:#fffdf8;--ink:#3a2e2a;--soft:#6b5c55;--coral:#f0786a;--sky:#cfe8ff;--night:#2d3a6b;--grass:#bfe3b0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 "LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+.book{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}
+.book::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;padding:clamp(10px,2.5vw,28px);display:flex;align-items:center;justify-content:center}
+.sheet{width:100%;max-width:1180px;max-height:100%;background:var(--paper);border-radius:22px;box-shadow:0 10px 30px rgba(20,30,60,.18);overflow:hidden;display:grid;grid-template-rows:auto auto}
+.pic{background:var(--sky);line-height:0}
+.pic img{width:100%;height:auto;max-height:58vh;object-fit:cover;display:block}
+.txt{padding:clamp(18px,3vw,36px) clamp(20px,4vw,48px);font-size:clamp(21px,2.6vw,28px);line-height:1.75;color:var(--ink);overflow-y:auto}
+.txt p{margin:0 0 .5em}
+.txt .say{color:#b4513f}
+.num{display:block;font-size:14px;color:var(--soft);margin-top:.4em;text-align:right}
+@media(min-width:900px) and (min-aspect-ratio:4/3){
+ .sheet{grid-template-columns:1.35fr 1fr;grid-template-rows:none;align-items:stretch}
+ .pic{display:flex;align-items:center}
+ .pic img{max-height:78vh}
+ .txt{display:flex;flex-direction:column;justify-content:center}
+}
+.cover .txt{text-align:center}
+.cover h1{font-size:clamp(34px,5vw,52px);line-height:1.1;margin:0 0 .3em;font-weight:700;text-wrap:balance}
+.cover .sub{color:var(--soft);font-size:clamp(18px,2.2vw,22px)}
+.guide .txt{font-size:17px;line-height:1.7}
+.guide h2{font-size:clamp(26px,3vw,32px);line-height:1.1;margin:0 0 .6em}
+.guide h3{font-size:19px;margin:1em 0 .3em}
+.guide ul{margin:0;padding-left:1.2em}
+.guide li{margin:.25em 0}
+.bar{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 16px 16px}
+.bar button{font:inherit;font-size:18px;min-width:120px;min-height:48px;border-radius:999px;border:0;background:var(--coral);color:#fff;cursor:pointer;box-shadow:0 3px 0 #c95a4e}
+.bar button:disabled{background:#c9c2bd;box-shadow:none;cursor:default}
+.bar button:focus-visible{outline:3px solid #2d6cdf;outline-offset:3px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:40vw}
+.dots i{width:9px;height:9px;border-radius:50%;background:light-dark(#c3cfdd,#3c4766)}
+.dots i.on{background:var(--coral)}
+@media(max-width:600px){.bar button{min-width:92px}.dots{display:none}}
+@media(prefers-reduced-motion:reduce){.book{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<main class="book" id="book" tabindex="0" aria-label="繪本《豆豆住在我心裡》，用左右鍵翻頁">
+
+<section class="page cover"><div class="sheet">
+ <div class="pic"><img src="img/p00.jpg" alt="小兔子小米抱著一顆大愛心，愛心裡有小狗豆豆" decoding="async"></div>
+ <div class="txt"><h1>豆豆住在我心裡</h1><div class="sub">小兔子小米的想念故事</div></div>
+</div></section>
+
+<section class="page"><div class="sheet">
+ <div class="pic"><img src="img/p01.jpg" alt="草地上有兔子媽媽、小米、小弟弟和小狗豆豆" loading="lazy" decoding="async"></div>
+ <div class="txt"><p>小米是一隻愛畫畫的小兔子。</p><p>她的家裡有媽媽、常常哭哭的小弟弟，還有一隻棕色小狗──豆豆。</p><p>豆豆最喜歡追著小米跑，尾巴搖得像電風扇。</p><span class="num">1</span></div>
+</div></section>
+
+<section class="page"><div class="sheet">
+ <div class="pic"><img src="img/p02.jpg" alt="夜裡豆豆躺在墊子上睡著了，小米在旁邊流眼淚" loading="lazy" decoding="async"></div>
+ <div class="txt"><p>豆豆慢慢變老了。</p><p>有一天，牠睡著以後，就再也沒有醒來。</p><p>小米哭了好久好久。</p><span class="num">2</span></div>
+</div></section>
+
+<section class="page"><div class="sheet">
+ <div class="pic"><img src="img/p03.jpg" alt="小米在床上看著星星，想著豆豆" loading="lazy" decoding="async"></div>
+ <div class="txt"><p>晚上，小米小小聲地說：</p><p class="say">「豆豆是不是在天上等我？如果我也去，就可以跟牠玩，也不用寫生字了。」</p><span class="num">3</span></div>
+</div></section>
+
+<section class="page"><div class="sheet">
+ <div class="pic"><img src="img/p04.jpg" alt="媽媽把小米抱在懷裡" loading="lazy" decoding="async"></div>
+ <div class="txt"><p>媽媽把小米抱進懷裡，慢慢地說：</p><p class="say">「死掉，就是身體停下來，再也不會動了。死掉的人和動物不會再回來──不能聊天、不能抱抱，也不能再吃最愛的草莓。」</p><span class="num">4</span></div>
+</div></section>
+
+<section class="page"><div class="sheet">
+ <div class="pic"><img src="img/p05.jpg" alt="小米貼著媽媽，聽見咚咚的心跳" loading="lazy" decoding="async"></div>
+ <div class="txt"><p class="say">「如果小米不見了，媽媽會非常非常難過，每天每天都想你。」</p><p>小米把臉貼在媽媽身上，聽見咚、咚、咚的心跳聲。</p><span class="num">5</span></div>
+</div></section>
+
+<section class="page"><div class="sheet">
+ <div class="pic"><img src="img/p06.jpg" alt="小米想起豆豆搖尾巴的樣子，露出微笑" loading="lazy" decoding="async"></div>
+ <div class="txt"><p class="say">「那豆豆去哪裡了？」</p><p>媽媽說：<span class="say">「豆豆住在我們的回憶裡。每次你想起牠搖尾巴的樣子，就是牠在陪你。」</span></p><span class="num">6</span></div>
+</div></section>
+
+<section class="page"><div class="sheet">
+ <div class="pic"><img src="img/p07.jpg" alt="媽媽牽著小米走在陽光下的小路上" loading="lazy" decoding="async"></div>
+ <div class="txt"><p>小米又問：<span class="say">「媽媽是家裡最大的，你也會很快不見嗎？」</span></p><p>媽媽笑著說：<span class="say">「媽媽會好好吃飯、好好睡覺、好好照顧身體。我要陪你長大，陪你很久很久。」</span></p><span class="num">7</span></div>
+</div></section>
+
+<section class="page"><div class="sheet">
+ <div class="pic"><img src="img/p08.jpg" alt="小米坐在書桌前寫生字，旁邊有休息時鐘和星星貼紙" loading="lazy" decoding="async"></div>
+ <div class="txt"><p>生字好多，甲本、乙本好難，小米覺得好累好累。</p><p>媽媽說：<span class="say">「累了可以說出來。我們寫一行，休息一下，再寫一行。老師也會一起幫你想辦法。」</span></p><span class="num">8</span></div>
+</div></section>
+
+<section class="page"><div class="sheet">
+ <div class="pic"><img src="img/p09.jpg" alt="小米拿著乳液和軟軟球，媽媽張開手臂" loading="lazy" decoding="async"></div>
+ <div class="txt"><p>小米的手臂癢癢的，她好想去摳。</p><p>媽媽說：<span class="say">「身體是你最好的朋友，受傷了，要讓它慢慢長好。想摳的時候，我們可以擦擦乳液、捏捏軟軟球，或是來找媽媽抱一下。」</span></p><span class="num">9</span></div>
+</div></section>
+
+<section class="page"><div class="sheet">
+ <div class="pic"><img src="img/p10.jpg" alt="一個想念盒，裡面有豆豆的照片、畫和紙條" loading="lazy" decoding="async"></div>
+ <div class="txt"><p>小米做了一個「想念盒」。</p><p>她放進豆豆的照片、自己畫的豆豆，還有一張紙條：<span class="say">「豆豆，我好想你。」</span></p><span class="num">10</span></div>
+</div></section>
+
+<section class="page"><div class="sheet">
+ <div class="pic"><img src="img/p11.jpg" alt="小米在草地上畫畫，弟弟在笑，媽媽在旁邊，天上的雲裡有豆豆" loading="lazy" decoding="async"></div>
+ <div class="txt"><p>想念豆豆的時候，小米就打開盒子看一看。</p><p>活著真好：可以畫畫、可以抱媽媽、可以逗弟弟笑，也可以一直一直記得豆豆。</p><span class="num">11</span></div>
+</div></section>
+
+<section class="page cover"><div class="sheet">
+ <div class="pic"><img src="img/p12.jpg" alt="小米抱著愛心，愛心裡有豆豆" loading="lazy" decoding="async"></div>
+ <div class="txt"><p class="say" style="font-size:1.1em">「我會好好照顧自己。<br>豆豆，住在我的心裡。」</p><p style="color:var(--soft)">── 完 ──</p></div>
+</div></section>
+
+<section class="page guide"><div class="sheet" style="grid-template-columns:1fr;grid-template-rows:auto">
+ <div class="txt">
+  <h2>給陪讀大人</h2>
+  <p>這本書想和孩子說三件事：死亡是永久的、難過和想念都可以說出來、活著可以用很多方式記得心愛的人和動物。請用平常說話的速度慢慢讀，不用急著講道理。</p>
+  <h3>讀完可以聊聊</h3>
+  <ul>
+   <li>小米為什麼想去天上找豆豆？你有過一樣的想法嗎？</li>
+   <li>媽媽說死掉會怎麼樣？如果小米不見了，誰會難過？</li>
+   <li>你想念一個人或一隻動物的時候，可以做什麼？</li>
+   <li>寫功課好累的時候，你希望大人怎麼幫你？</li>
+   <li>身體癢癢、想摳的時候，你想試試哪一個方法？</li>
+  </ul>
+  <h3>小提醒</h3>
+  <ul>
+   <li>孩子如果說出「想死掉」「想去找誰」，先平靜接住：「謝謝你告訴我。」再問：「是什麼事讓你好累？」</li>
+   <li>可以和孩子一起做一個真的想念盒，把照片和畫放進去。</li>
+   <li>孩子說了特別的話，記下來告訴老師或輔導老師，我們一起陪伴。</li>
+  </ul>
+ </div>
+</div></section>
+
+</main>
+<nav class="bar" aria-label="翻頁">
+ <button id="prev" type="button">← 上一頁</button>
+ <div class="dots" id="dots" aria-hidden="true"></div>
+ <button id="next" type="button">下一頁 →</button>
+</nav>
+<script>
+{
+ const book=document.getElementById('book');
+ const pages=[...book.querySelectorAll('.page')];
+ const dots=document.getElementById('dots');
+ const prev=document.getElementById('prev'),next=document.getElementById('next');
+ dots.innerHTML=pages.map(()=>'<i></i>').join('');
+ const marks=[...dots.children];
+ let cur=0;
+ const show=()=>{cur=Math.round(book.scrollLeft/Math.max(1,book.clientWidth));
+  marks.forEach((m,i)=>m.classList.toggle('on',i===cur));
+  prev.disabled=cur<=0;next.disabled=cur>=pages.length-1;};
+ const go=i=>{i=Math.max(0,Math.min(pages.length-1,i));pages[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest',inline:'start'});};
+ prev.addEventListener('click',()=>go(cur-1));
+ next.addEventListener('click',()=>go(cur+1));
+ document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+ book.addEventListener('scroll',()=>requestAnimationFrame(show),{passive:true});
+ const ro=new ResizeObserver(()=>{book.scrollLeft=cur*book.clientWidth;show()});ro.observe(book);
+ show();
+}
+</script>
+</body>
+</html>
