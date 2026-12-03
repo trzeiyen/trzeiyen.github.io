@@ -1364,7 +1364,7 @@ function miniBonus(){ return (S && S.mini ? S.mini.badges.length : 0) * 10; }
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function miniSync(){
   const sc = scoreOf();
-  post(Object.assign(base(),{type:'bonus', badges:mini().badges, bonus:miniBonus(), score:sc.total}));
+  post(Object.assign(base(),{type:'bonus', done:true, early:!!S.early, lv:5, step:STEPS.length, total:STEPS.length, badges:mini().badges, bonus:miniBonus(), score:sc.total}));  // 帶上完成狀態，即時名單才不會被改回「作答中」
 }
 function getBadge(id){
   const m = mini(); if(m.badges.includes(id)) return false;
