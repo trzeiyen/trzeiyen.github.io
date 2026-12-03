@@ -134,6 +134,8 @@ i.up{background:#e3f4e7;color:var(--ok)} i.dn{background:#fdeceb;color:var(--bad
 body.big .frame{font-size:18px}
 .sub{font-size:16px;font-weight:700;color:var(--ink2);margin-top:8px}
 .insbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#redoSrc,#redoWhy{width:100%;box-sizing:border-box;min-height:44px;font-size:17px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;margin-top:4px;background:#fff}
+.ins i.up{color:var(--ok);font-style:normal;font-weight:900}.ins i.dn{color:var(--bad);font-style:normal;font-weight:900}
 .ins{border:2px solid var(--line);background:#f7fbff;border-radius:99px;padding:3px 12px;font-weight:700;font-size:14px;min-height:36px}
 .ins.feel{background:#fff6f0}
 .ins.used{border-color:var(--tech);background:#eeeeff}
@@ -237,6 +239,9 @@ body.big .rule{font-size:22px}
 .cert .cb{font-size:34px;letter-spacing:4px;margin:6px 0}
 .cert .cs{font-weight:800}
 .cert .cd{font-size:14px;color:var(--ink2);margin-top:8px}
+.news{border:2px solid #f0c36a;background:#fff8e6;border-radius:14px;padding:10px 14px;margin:10px 0;font-size:18px;line-height:1.6}
+.news .nh{font-weight:900;font-size:21px;margin-bottom:2px}
+.news .why{margin-top:6px;font-weight:800;color:#8a6414}
 .mask{position:fixed;inset:0;background:rgba(20,30,45,.55);display:none;place-items:center;z-index:50;padding:20px}
 .mask.on{display:grid}
 .mask .box{background:#fff;border-radius:20px;padding:20px;width:min(460px,100%)}
@@ -516,7 +521,7 @@ const W = (()=>{
     if(builds.includes('park')){ for(let i=0;i<12;i++) want.add('tbase'+i); want.add('uni'); }
     const cells = liveCells || (S && S.flags.grid && S.flags.grid.cells);
     if(cells) cells.forEach((c,i)=>{ if(c && c!=='uni') want.add('tile'+i+':'+c); });
-    const m = S ? S.m : {eco:30,env:80,res:70};
+    const m = S ? S.m : {eco:30,env:90,res:35};
     const nf = Math.round(m.env/100*FARMS.length); for(let i=0;i<nf;i++) want.add('farm'+i);
     const nt = Math.round(m.env/100*PTREES.length); for(let i=0;i<nt;i++) want.add('ptree'+i);
     if(m.res < 35) want.add('protest');
@@ -647,16 +652,16 @@ const STEPS = [
   advisor:['👴','李國鼎顧問','點子要新，行動要快！看看右邊三個量表，好的島長不能只顧著賺錢喔。']},
  {lv:0,type:'choice',id:'c1',title:'訂單一直流失，你打算怎麼辦？',
   opts:[
-   {ic:'✂️',t:'壓低工人薪水，把訂單留下來',d:{eco:5,res:-15},fb:'訂單暫時留住了，但工人生活變辛苦。而且別的國家工資更低，這招撐不了多久。'},
-   {ic:'🚀',t:'發展高科技產業，讓產業升級',d:{eco:8},fb:'有遠見！這正是當年政府和民間企業的選擇：推動科技產業興起與升級，讓臺灣朝向科技島發展。'},
-   {ic:'🌾',t:'不做工業了，大家回去種田',d:{eco:-10,env:5},fb:'環境保住了，但很多人失去工廠的工作，收入下降。'}]},
+   {ic:'✂️',t:'壓低工人薪水，把訂單留下來',d:{eco:6,res:-12},fb:'訂單暫時留住了，但工人生活變辛苦。而且別的國家工資更低，這招撐不了多久。'},
+   {ic:'🚀',t:'發展高科技產業，讓產業升級',d:{eco:10,env:-5},fb:'有遠見！這正是當年政府和民間企業的選擇：推動科技產業興起與升級，讓臺灣朝向科技島發展。\n不過，蓋新工廠要用很多水和電，環境也付出了一些代價。'},
+   {ic:'🌾',t:'不做工業了，大家回去種田',d:{eco:-8,env:6,res:-4},fb:'環境保住了，但很多人失去工廠的工作，收入下降。'}]},
  {lv:0,type:'choice',id:'site',title:'要發展科技產業，先蓋一座「科學園區」！要蓋在哪裡？',
   sub:'看看每個地點的條件再決定。',
   opts:[
-   {ic:'🏔️',t:'東部山區',s:'山多平地少、離大城市遠、交通要花很久',d:{eco:3,env:-10},fb:'山坡地要大量開挖，工程困難又破壞環境，人才也不太願意搬來。'},
-   {ic:'🏙️',t:'西部的新竹',s:'地勢平坦、附近有大學和人才、有高速公路和港口，交通方便',d:{eco:20},fb:'好選擇！有平地、有交通、附近大學能提供人才。\n真實歷史：民國69年，新竹成立臺灣第一座科學園區。'},
-   {ic:'🏝️',t:'外海的小離島',s:'風景漂亮，但要靠船運，缺水也缺人才',d:{eco:4},fb:'交通和水電都不方便，科技工廠很難在這裡生產。'},
-   {ic:'🌾',t:'西部海邊一大片稻田',s:'是平地，但附近人才較少，要徵收很多農地',d:{eco:10,env:-10,res:-5},fb:'平地好蓋廠房，但要拿走許多農民的田，人才也要從外地找。'}],
+   {ic:'🏔️',t:'東部山區',s:'山多平地少、離大城市遠、交通要花很久',d:{eco:3,env:-12},fb:'山坡地要大量開挖，工程困難又破壞環境，人才也不太願意搬來。'},
+   {ic:'🏙️',t:'西部的新竹',s:'地勢平坦、附近有大學和人才、有高速公路和港口，交通方便',d:{eco:16,env:-6,res:-4},fb:'好選擇！有平地、有交通、附近大學能提供人才。不過園區要用掉一些農地，附近居民的生活也跟著改變。\n真實歷史：民國69年，新竹成立臺灣第一座科學園區。'},
+   {ic:'🏝️',t:'外海的小離島',s:'風景漂亮，但要靠船運，缺水也缺人才',d:{eco:4,env:-6},fb:'交通和水電都不方便，科技工廠很難在這裡生產。'},
+   {ic:'🌾',t:'西部海邊一大片稻田',s:'是平地，但附近人才較少，要徵收很多農地',d:{eco:12,env:-10,res:-8},fb:'平地好蓋廠房，但要拿走許多農民的田，人才也要從外地找。'}],
   after:S=>{ build('park'); }},
  {lv:0,type:'quiz',id:'q1',title:'臺灣第一座科學園區在哪一年、哪裡成立？',
   opts:['民國69年，新竹','民國55年，高雄','民國69年，臺南','民國76年，新竹'],ans:0,
@@ -671,12 +676,13 @@ const STEPS = [
  {lv:1,type:'story',title:'園區愈來愈熱鬧……',
   text:'科學園區一次次擴建，許多農地變成一棟棟廠房，當地的地貌和景觀都改變了。\n\n工廠帶來很多工作機會，大量人口搬進來，住宅和商店也愈蓋愈多。',
   chips:['🌳 環境 −8（農地變廠房）'],
-  enter:S=>{ if(!S.flags.expand){ S.flags.expand=1; change({env:-8}); build('house'); build('house'); } }},
+  enter:S=>{ if(!S.flags.expand){ S.flags.expand=1; change({env:-8},'園區擴建，許多農地變成廠房'); build('house'); build('house'); } }},
  {lv:1,type:'choice',id:'c2',title:'搬來的人太多，房價、房租一直漲，上下班時間大塞車！',
   opts:[
-   {ic:'🚇',t:'政府花錢蓋大眾運輸和平價住宅',d:{eco:-4,res:12},fb:'政府要花一筆錢，但居民和員工的生活品質提升了。',b:'metro'},
-   {ic:'🤷',t:'不用管，房價和交通會自己慢慢變好',d:{eco:3,res:-12},fb:'居民得承擔愈來愈高的居住成本，塞車也沒有改善，很多人開始抱怨。'},
-   {ic:'🚫',t:'規定外地人不准搬進來',d:{eco:-10,res:-3},fb:'園區找不到足夠的人才，工廠沒辦法擴大生產。而且限制人民遷徙也不公平。'}]},
+   {ic:'🚇',t:'政府花錢蓋大眾運輸和平價住宅',d:{eco:-6,env:4,res:10},fb:'政府要花一大筆錢，但居民和員工的生活品質提升了，開車的人變少，空氣也比較乾淨。',b:'metro'},
+   {ic:'🤷',t:'不用管，房價和交通會自己慢慢變好',d:{eco:4,env:-4,res:-12},fb:'居民得承擔愈來愈高的居住成本，塞車也沒有改善，很多人開始抱怨。'},
+   {ic:'🚫',t:'規定外地人不准搬進來',d:{eco:-10,res:-6},fb:'園區找不到足夠的人才，工廠沒辦法擴大生產。而且限制人民遷徙也不公平。'},
+   {ic:'🛣️',t:'拓寬道路、多蓋停車場',d:{eco:2,env:-8,res:6},fb:'上下班暫時順了一些，又不用花太多錢。可是車子愈來愈多，廢氣和噪音也跟著增加。'}]},
  {lv:1,type:'quiz',id:'q3',title:'政府支持科學園區附近的大學和企業合作，最主要的好處是什麼？',
   opts:['共同研發產品、提升人才技術','讓大學可以收更多學費','讓工廠不用繳稅','讓學生不用上課'],ans:0,
   exp:'大學和企業合作，共同研發產品、提升人才技術，形成良好的合作模式。'},
@@ -689,17 +695,18 @@ const STEPS = [
   text:'代工是指臺灣工廠依照客戶的訂單生產產品，再交給客戶自己去賣。例如很多知名品牌的球鞋，其實是臺灣工廠做的。\n\n有些公司則開始建立「自我品牌」，用自己的名字把產品賣到全世界。'},
  {lv:2,type:'choice',id:'c3',title:'一家國外運動品牌想請你的工廠幫忙做球鞋。',
   opts:[
-   {ic:'👟',t:'接下訂單，做專業代工',d:{eco:8},fb:'訂單穩定，工人有工作和收入！臺灣的代工品質好，很多國際大品牌選擇長期合作。'},
-   {ic:'💡',t:'先不接，把錢拿去研發自己的品牌',d:{eco:-3},fb:'短期少賺一些，但研發的實力累積起來了，之後建立品牌會更順利。',flag:'brand'}]},
+   {ic:'👟',t:'接下訂單，做專業代工',d:{eco:8,env:-3,res:4},fb:'訂單穩定，工人有工作和收入！臺灣的代工品質好，很多國際大品牌選擇長期合作。'},
+   {ic:'💡',t:'先不接，把錢拿去研發自己的品牌',d:{eco:-4},fb:'短期少賺一些，但研發的實力累積起來了，之後建立品牌會更順利。',flag:'brand'}]},
  {lv:2,type:'choice',id:'c4',title:'民國76年，有人想成立一家「專門幫別人製造晶片」的公司。要投資嗎？',
   sub:'晶片就像科技產品的大腦，手機、電腦、機器人、自動駕駛汽車都需要它。',
   opts:[
-   {ic:'💾',t:'投資！專心把晶圓代工做到世界第一',d:{eco:16},fb:'這就是台積電走的路。它成為全球最大的晶圓代工廠，被稱為「護國神山」！',b:'chip'},
-   {ic:'🙅',t:'太冒險了，不投資',d:{eco:0},fb:'錯過了一個大機會……真實歷史中，政府支持投資，台積電成為臺灣在全球科技產業的競爭優勢。'}]},
+   {ic:'💾',t:'投資！專心把晶圓代工做到世界第一',d:{eco:16,env:-8,res:-2},fb:'這就是台積電走的路。它成為全球最大的晶圓代工廠，被稱為「護國神山」！\n不過晶圓廠要用大量的水和電，對環境的負擔不小。',b:'chip'},
+   {ic:'🙅',t:'太冒險了，不投資',d:{eco:0},fb:'錯過了一個大機會……真實歷史中，政府支持投資，台積電成為臺灣在全球科技產業的競爭優勢。'},
+   {ic:'♻️',t:'投資，但要求廢水回收、使用綠電',s:'要多花錢蓋回收設備，賺得比較少',d:{eco:10,env:-2},fb:'晶圓廠還是蓋起來了！多花錢做廢水回收和綠電，賺得少一點，但河川和空氣保護得比較好。',b:'chip'}]},
  {lv:2,type:'choice',id:'c5',title:'你的電腦和自行車工廠已經很會製造了，下一步呢？',
   opts:[
-   {ic:'🚲',t:'建立自我品牌，推向國際舞臺',d:{eco:6,res:2},fb:'像華碩、宏碁、捷安特、美利達一樣，用自己的品牌在國際市場闖出名聲！',b:'brand',bonus:'brand'},
-   {ic:'📦',t:'繼續只幫別人代工就好',d:{eco:4},fb:'訂單穩定，不過大部分的品牌價值還是在客戶手上。'}]},
+   {ic:'🚲',t:'建立自我品牌，推向國際舞臺',s:'要花大錢研發和打廣告',d:{eco:3,res:2},fb:'像華碩、宏碁、捷安特、美利達一樣，用自己的品牌在國際市場闖出名聲！',b:'brand',bonus:'brand'},
+   {ic:'📦',t:'繼續只幫別人代工就好',d:{eco:6},fb:'訂單穩定，不過大部分的品牌價值還是在客戶手上。'}]},
  {lv:2,type:'sort',id:'s1',title:'分一分：這是「代工」還是「自我品牌」？',
   bins:['🏭 代工','🏷️ 自我品牌'],
   items:[['台積電（晶圓專業代工）',0],['幫國外品牌做球鞋的工廠',0],['幫國外品牌組裝自行車的車廠',0],['華碩 ASUS',1],['宏碁 Acer',1],['捷安特',1]]},
@@ -710,12 +717,13 @@ const STEPS = [
  // ---------- 第4關 開發的代價 p.80–81 ----------
  {lv:3,type:'choice',id:'c6',title:'新竹園區很成功，人和工廠都擠在北部。接下來怎麼做？',
   opts:[
-   {ic:'🗺️',t:'在中部、南部也增設科學園區',d:{eco:8,res:5},fb:'區域之間平衡發展，中南部的居民也有更多工作機會。',b:'more'},
-   {ic:'📍',t:'全部集中在新竹就好',d:{eco:3,res:-8},fb:'北部愈來愈擠，房價更高；其他地方的年輕人只好離開家鄉找工作。'}]},
+   {ic:'🗺️',t:'在中部、南部也增設科學園區',d:{eco:8,env:-8,res:6},fb:'區域之間平衡發展，中南部的居民也有更多工作機會。不過又要開發一大片土地，環境付出代價。',b:'more'},
+   {ic:'📍',t:'全部集中在新竹就好',d:{eco:4,res:-8},fb:'北部愈來愈擠，房價更高；其他地方的年輕人只好離開家鄉找工作。'}]},
  {lv:3,type:'choice',id:'c7',title:'訂單太多，園區很多員工天天加班到半夜。',
   opts:[
-   {ic:'⏰',t:'規定工時上限，加班要給加班費',d:{eco:-3,res:10},fb:'員工能休息、照顧家人，工作效率反而更好。'},
-   {ic:'📈',t:'訂單要緊，加班沒關係',d:{eco:5,res:-12},fb:'短期賺比較多，但勞工工時過長，身體和家庭都受影響。'}]},
+   {ic:'⏰',t:'規定工時上限，加班要給加班費',d:{eco:-5,res:10},fb:'員工能休息、照顧家人，工作效率反而更好。'},
+   {ic:'📈',t:'訂單要緊，加班沒關係',d:{eco:6,res:-12},fb:'短期賺比較多，但勞工工時過長，身體和家庭都受影響。'},
+   {ic:'👥',t:'多請一些員工，改成輪班',d:{eco:-2,res:5},fb:'要多付一些薪水，但大家不用天天熬夜，也多了工作機會。'}]},
  {lv:3,type:'voices',id:'v1',title:'灣寶的西瓜田',enter:S=>{ if(!S.builds.includes('dig')) build('melon'); },
   text:'縣政府打算把灣寶社區的農地畫進新的科技園區。先聽聽三方的想法（三個都要點開）：',
   voices:[['🏛️','縣政府','開發科技園區能帶來工作機會和稅收，地方會更繁榮。'],
@@ -723,9 +731,9 @@ const STEPS = [
           ['👩‍🌾','灣寶居民','「沒有了田地，我們要靠什麼活下去？」這裡是優質的農地，我們要西瓜，不要開發！']]},
  {lv:3,type:'choice',id:'c8',title:'聽完三方的說法，島長你決定……',
   opts:[
-   {ic:'🚜',t:'強制徵收，馬上開發',d:{eco:12,env:-20,res:-20},fb:'園區蓋得很快，但居民失去了家園和農地，抗議不斷。',b:'dig'},
-   {ic:'🤝',t:'暫停計畫，和居民溝通，改找其他適合的土地',d:{eco:3,env:5,res:10},fb:'花了比較多時間，但找到兼顧各方權益的方案。',b:'melon'},
-   {ic:'⛔',t:'以後再也不蓋任何園區',d:{eco:-8,env:8,res:2},fb:'農地保住了，但其他需要工作的人失去機會，經濟也停下來了。',b:'melon'}]},
+   {ic:'🚜',t:'強制徵收，馬上開發',d:{eco:12,env:-15,res:-20},fb:'園區蓋得很快，但居民失去了家園和農地，抗議不斷。',b:'dig'},
+   {ic:'🤝',t:'暫停計畫，和居民溝通，改找其他適合的土地',d:{eco:-4,env:3,res:10},fb:'花了比較多時間，園區晚一點才蓋好，經濟少賺一些；但找到兼顧各方權益的方案。',b:'melon'},
+   {ic:'⛔',t:'以後再也不蓋任何園區',d:{eco:-10,env:8,res:2},fb:'農地保住了，但其他需要工作的人失去機會，經濟也停下來了。',b:'melon'}]},
  {lv:3,type:'story',title:'真實歷史：守護灣寶',
   text:'民國98年，苗栗縣後龍鎮灣寶社區的居民發現自己的土地被畫進科技園區。居民團結起來，組成自救會，蒐集證據、多次北上陳情。\n\n民國100年4月，內政部駁回了這個開發案。\n\n這個事件成為政府與居民在土地開發中對話與妥協的例子，也反映人們愈來愈重視環境永續、保護人民權利與土地正義。'},
  {lv:3,type:'quiz',id:'q6',title:'臺灣的科學園區大多設在西部，最可能的原因是什麼？',
@@ -746,8 +754,9 @@ const STEPS = [
    {ic:'🚦',k:'traffic',t:'智慧交通',s:'用即時數據調整紅綠燈和公車，減少塞車和廢氣',d:{res:5,env:4}}]},
  {lv:4,type:'choice',id:'c9',title:'糟糕！有島民家裡的智慧攝影機被駭客入侵了。',
   opts:[
-   {ic:'🔐',t:'推廣設定高強度密碼、定期更新軟體',d:{res:6},fb:'科技很方便，但要做好防範：小心資訊外洩，保護個人隱私。'},
-   {ic:'😴',t:'太麻煩了，不用理它',d:{res:-12},fb:'更多人的隱私被窺探，大家開始不敢使用智慧家電。'}]},
+   {ic:'🔐',t:'推廣設定高強度密碼、定期更新軟體',d:{eco:-1,res:6},fb:'科技很方便，但要做好防範：小心資訊外洩，保護個人隱私。'},
+   {ic:'😴',t:'太麻煩了，不用理它',d:{res:-12},fb:'更多人的隱私被窺探，大家開始不敢使用智慧家電。'},
+   {ic:'⚖️',t:'立法規定廠商要做好資安',d:{eco:-4,res:8},fb:'廠商要多花錢做好防護，產品貴一點，但大家的隱私更有保障。'}]},
  {lv:4,type:'choice',id:'c10',title:'影片隨選隨播好方便，可是很多島民熬夜看到半夜，作息都亂了。',
   opts:[
    {ic:'📵',t:'推動「科技使用約定」和數位素養課',d:{res:6,eco:-1},fb:'謹慎使用科技，才能享受便利又不被科技綁住。'},
@@ -762,6 +771,20 @@ const STEPS = [
 // 各步驟的鏡頭位置
 const CAMS0 = ['south','all','pins','park','all','grid','town','town','park','town','port','port','chip','brand','all','brand','all','park','melon','melon','melon','all','all','melon','city','city','city','city','chip'];
 STEPS.forEach((st,i)=>{ if(!st.cam) st.cam = CAMS0[i]; });
+/* 島民新聞快報：之前的決定，幾關之後才出現後果（插在第3、4、5關開頭） */
+const NEWS = {
+ n1:{lv:2, cam:'town', items:[
+   {if:S=>S.picks.c1===0, ic:'🧳', t:'工人紛紛跳槽', x:'薪水被壓得太低，很多熟練的工人跑去別的工廠，甚至出國工作，工廠留不住人。', src:'c1', d:{eco:-4}},
+   {if:S=>S.picks.c2===1||S.picks.c2===3, ic:'🌫️', t:'空氣變差、塞車更嚴重', x:'車子愈來愈多，上下班塞在路上，廢氣讓空氣品質變差。', src:'c2', d:{env:-5}}]},
+ n2:{lv:3, cam:'chip', items:[
+   {if:S=>S.picks.c4===0, ic:'💧', t:'乾旱時，晶圓廠和農民搶水', x:'晶圓廠每天要用大量的水。遇到乾旱，農田只好休耕，河川的水也變少了。', src:'c4', d:{env:-6,res:-4}},
+   {if:S=>S.picks.c4===2, ic:'🏞️', t:'河川依然清澈', x:'晶圓廠做好廢水回收、使用綠電，附近的河川和空氣保護得很好。', src:'c4', d:{env:3}}]},
+ n3:{lv:4, cam:'park', items:[
+   {if:S=>S.picks.c7===1, ic:'😫', t:'員工過勞離職，工廠缺人', x:'長期加班讓很多員工累倒、離職，工廠找不到人，訂單反而做不完。', src:'c7', d:{eco:-6}}]}};
+[['n1','什麼是「代工」？'],['n2','新竹園區很成功，人和工廠都擠在北部。接下來怎麼做？'],['n3','科技讓生活更方便！選兩項你想在島上推動的智慧科技']].forEach(([id,before])=>{
+  const at = STEPS.findIndex(x=>x.title===before);
+  if(at>=0) STEPS.splice(at, 0, {lv:NEWS[id].lv, type:'news', id, cam:NEWS[id].cam, title:'📰 島民新聞快報'});
+});
 // 密碼鎖：每一關的最後一步，要翻課本才找得到答案
 const LOCKS = [
  ['q2',{lv:0,type:'lock',id:'L1',cam:'all',title:'第一道門：年表密碼鎖',kind:'num',ans:'1980',page:'主題年表〈臺灣的經濟發展〉',
@@ -779,8 +802,8 @@ const QUIZ_N = STEPS.filter(s => s.type === 'quiz' || s.type === 'sort' || s.typ
 /* ============ 狀態 ============ */
 let S = null;
 function fresh(mode, cls, team, seats){
-  return {v:4, mode, cls, team, seats, sid: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
-    i:0, m:{eco:30,env:80,res:70}, builds:['sugar','port','road'], flags:{}, picks:{},
+  return {v:5, log:[], mode, cls, team, seats, sid: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    i:0, m:{eco:30,env:90,res:35}, builds:['sugar','port','road'], flags:{}, picks:{},
     quiz:{pts:0,first:0,done:{}}, wrongBy:{}, errors:0, t0:Date.now(), secs:0, done:false, early:false, refl:null};
 }
 function save(){ if(S) lsSet(S); }
@@ -793,10 +816,10 @@ let MODE = 'team';
     $('#seatWrap').hidden = m==='class'; };
   $('#mTeam').onclick = ()=>setMode('team'); $('#mClass').onclick = ()=>setMode('class');
   const old = lsGet();
-  if(old && !old.done && old.v===4 && STEPS[old.i]){ $('#resume').hidden=false;
+  if(old && !old.done && old.v===5 && STEPS[old.i]){ $('#resume').hidden=false;
     $('#resume').textContent = `繼續上次的進度（${old.cls} 班${old.mode==='team'?' '+(old.seats||[]).join('、')+' 號':' 全班'}・第 ${STEPS[old.i].lv+1} 關）`;
     $('#resume').onclick = ()=>{ S=old; enterGame(); }; }
-  else if(old && old.done && old.v===4 && old.refl){ $('#resume').hidden=false;
+  else if(old && old.done && old.v>=4 && old.refl){ $('#resume').hidden=false;
     $('#resume').textContent = `回到小島探索（${old.cls} 班${old.mode==='team'?' '+(old.seats||[]).join('、')+' 號':' 全班'}・徽章 ${(old.mini&&old.mini.badges.length)||0} / 7）`;
     $('#resume').onclick = ()=>{ S=old; document.body.classList.toggle('big', S.mode==='class'); W.sync(S); showResult(); exploreHome(); }; }
   $('#start').onclick = ()=>{
@@ -837,9 +860,11 @@ function drawMeters(delta){
   const low = [['eco','經濟'],['env','環境'],['res','居民權益']].filter(([k])=>S.m[k]<30).map(x=>x[1]);
   $('#warn').textContent = low.length ? '⚠️ '+low.join('、')+'快撐不住了！' : '';
 }
-function change(d){
+// why：這次變化的原因（記進施政紀錄，反思單用來找「真正的原因」）；src/k：哪個決策、選了第幾個
+function change(d, why, src, k){
   const real = {};
   Object.keys(d).forEach(k=>{ const before=S.m[k]; S.m[k]=clamp(S.m[k]+d[k]); real[k]=S.m[k]-before; });
+  if(why){ if(!S.log) S.log=[]; S.log.push({w:why, src:src||'', k:k===undefined?-1:k, d:real}); }
   drawMeters(real); drawMap(); save();
 }
 const dChips = d => Object.entries(d||{}).filter(([,v])=>v).map(([k,v])=>`<span>${{eco:'💰 經濟',env:'🌳 環境',res:'🏠 居民'}[k]} ${v>0?'+':''}${v}</span>`).join('');
@@ -857,9 +882,9 @@ function renderStep(){
   drawMap(); drawMeters();
   const P = $('#panel'); P.scrollTop = 0;
   const tag = {story:'<span class="tag">故事</span>',choice:'<span class="tag c">島長決策</span>',quiz:'<span class="tag q">知識挑戰 +20</span>',
-    grid:'<span class="tag c">園區規畫</span>',lock:'<span class="tag lk">🔐 密碼鎖 +20</span>',sort:'<span class="tag q">知識挑戰 +20</span>',voices:'<span class="tag c">聽聽大家怎麼說</span>',pick2:'<span class="tag c">島長決策</span>'}[st.type];
+    grid:'<span class="tag c">園區規畫</span>',lock:'<span class="tag lk">🔐 密碼鎖 +20</span>',sort:'<span class="tag q">知識挑戰 +20</span>',voices:'<span class="tag c">聽聽大家怎麼說</span>',pick2:'<span class="tag c">島長決策</span>',news:'<span class="tag lk">新聞快報</span>'}[st.type];
   P.innerHTML = tag + `<h2>${st.title}</h2>`;
-  ({story:rStory,choice:rChoice,quiz:rQuiz,grid:rGrid,sort:rSort,voices:rVoices,pick2:rPick2,lock:rLock})[st.type](st,P);
+  ({story:rStory,choice:rChoice,quiz:rQuiz,grid:rGrid,sort:rSort,voices:rVoices,pick2:rPick2,lock:rLock,news:rNews})[st.type](st,P);
   if(window.innerWidth<=820) window.scrollTo({top:0,behavior:'smooth'}); else P.scrollTop = 0;
 }
 function nextBtn(P,label){
@@ -884,6 +909,16 @@ function rStory(st,P){
     (st.chips?`<div class="chips">${st.chips.map(c=>`<span>${c}</span>`).join('')}</div>`:''));
   nextBtn(P);
 }
+function rNews(st,P){
+  const N = NEWS[st.id], hit = N.items.filter(it=>it.if(S));
+  if(!S.flags['news_'+st.id]){ S.flags['news_'+st.id]=1; hit.forEach(it=>{ const c=STEPS.find(x=>x.id===it.src), k=S.picks[it.src];
+    change(it.d, '📰 '+it.t+'（因為之前選了「'+c.opts[k].t+'」）', it.src, k); }); }
+  P.insertAdjacentHTML('beforeend', hit.length ? hit.map(it=>{ const c=STEPS.find(x=>x.id===it.src);
+    return `<div class="news"><div class="nh">${it.ic} ${it.t}</div><div>${it.x}</div>
+      <div class="why">🔍 原因：之前你們選了「${esc(c.opts[S.picks[it.src]].t)}」</div><div class="chips">${dChips(it.d)}</div></div>`; }).join('')
+    : `<div class="story">島上一切平安，沒有特別的新聞。之前的決定，目前沒有帶來意外的後果。👍</div>`);
+  nextBtn(P);
+}
 function rChoice(st,P){
   if(st.sub) P.insertAdjacentHTML('beforeend',`<div class="subtxt">💡 ${st.sub}</div>`);
   discussTimer(P);
@@ -902,14 +937,14 @@ function rChoice(st,P){
       if(st.id==='site') S.picks.siteName = ({0:'東部園區',1:'新竹科學園區',2:'離島園區',3:'海邊園區'})[i];
       let d = Object.assign({}, o.d);
       if(o.flag) S.flags[o.flag]=1;
-      if(o.bonus==='brand' && S.flags.brand) d.eco=(d.eco||0)+6;
+      if(o.bonus==='brand' && S.flags.brand) d.eco=(d.eco||0)+8;
       if(o.b) build(o.b);
       if(st.id==='site'){ W.pins(false, S); setTimeout(()=>W.focus('park'), 900); }
       if(st.after) st.after(S);
-      change(d); o._d=d;
+      change(d, o.t, st.id, i); o._d=d;
     }
     const d = o._d || o.d;
-    P.insertAdjacentHTML('beforeend',`<div class="fb">${o.fb}${st.id==='site'&&i!==1?'\n（真實歷史：民國69年，政府選在新竹成立第一座科學園區。我們的小島也照歷史，把園區蓋在新竹。）':''}${o.bonus==='brand'&&S.flags.brand?'\n✨ 你之前投入研發，品牌推得更順利：經濟再 +6！':''}<div class="chips">${dChips(d)}</div></div>`);
+    P.insertAdjacentHTML('beforeend',`<div class="fb">${o.fb}${st.id==='site'&&i!==1?'\n（真實歷史：民國69年，政府選在新竹成立第一座科學園區。我們的小島也照歷史，把園區蓋在新竹。）':''}${o.bonus==='brand'&&S.flags.brand?'\n✨ 你之前投入研發，品牌推得更順利：經濟再 +8！':''}<div class="chips">${dChips(d)}</div></div>`);
     nextBtn(P);
   }
   if(prev!==undefined) pick(prev,true);
@@ -1025,7 +1060,7 @@ function rGrid(st,P){
       if(c==='fab'){ const n=nb(i).map(j=>cells[j]); if(n.includes('uni')||n.includes('lab')) coop++; if(n.includes('fab')) clus++; } });
     const d={eco:coop*4+clus*2, env:-farm*4, res:home*5};
     S.flags.grid={cells:cells.slice(), coop, clus, farm}; W.gridDone();
-    change(d); fin.remove(); draw(); result(d);
+    change(d, '園區規畫的配置（'+[coop?'產學合作':'',clus?'工廠聚集':'',farm?'占用農田':'',home?'蓋住宅':''].filter(x=>x).join('、')+'）', 'g1'); fin.remove(); draw(); result(d);
   };
   function result(d){
     const g=S.flags.grid;
@@ -1100,7 +1135,7 @@ function rPick2(st,P){
   P.appendChild(ok);
   ok.onclick=()=>{ S.picks[st.id]=[...on]; const d={};
     st.opts.filter(o=>on.has(o.k)).forEach(o=>{ build(o.k); Object.entries(o.d).forEach(([k,v])=>d[k]=(d[k]||0)+v); });
-    change(d); ok.remove(); draw(); after(d); };
+    change(d, '推動'+st.opts.filter(o=>on.has(o.k)).map(o=>o.t).join('和'), 'p1'); ok.remove(); draw(); after(d); };
   function after(d){
     P.insertAdjacentHTML('beforeend',`<div class="fb ok">科技的進步讓生活更舒適、便捷！不過，過度依賴科技也可能帶來風險，要做好防範、謹慎使用。${d?`<div class="chips">${dChips(d)}</div>`:''}</div>`);
     nextBtn(P);
@@ -1151,7 +1186,7 @@ function myDecisions(){
 function rankM(){ const ks=['eco','env','res'].sort((x,y)=>S.m[y]-S.m[x]); return {hi:ks[0], lo:ks[2]}; }
 function frames(){
   const {hi,lo} = rankM(), c8 = STEPS.find(x=>x.id==='c8'), k8 = S.picks.c8;
-  return { r1:`我們的小島「${MNAME[hi]}」最高，因為我們選擇了＿＿＿＿；「${MNAME[lo]}」最低，因為＿＿＿＿。`,
+  return { r1:`「${MNAME[hi]}」最高，主要因為＿＿＿＿；「${MNAME[lo]}」最低，主要因為＿＿＿＿。如果重來，我們會把＿＿＿＿改成＿＿＿＿，因為＿＿＿＿。`,
            r2:`我們選擇了「${k8!==undefined?c8.opts[k8].t:'＿＿＿＿'}」。如果我是灣寶的居民，我會覺得＿＿＿＿，因為＿＿＿＿。` };
 }
 function goReflect(){
@@ -1160,22 +1195,38 @@ function goReflect(){
   const dec = myDecisions(), c8 = dec.find(x=>x[0]==='c8');
   // 跟量表最高、最低有關的決定（依影響大小排）
   const related = k => dec.filter(x=>x[3][k]).sort((x,y)=>Math.abs(y[3][k])-Math.abs(x[3][k])).slice(0,4);
+  // 施政紀錄裡，真的讓某個量表上升（dir=1）或下降（dir=-1）的前三名原因
+  const LOG = (S.log||[]).filter(x=>x.d);
+  const causes = (k,dir)=>LOG.filter(x=>dir*(x.d[k]||0)>0).sort((a,b)=>dir*((b.d[k]||0)-(a.d[k]||0))).slice(0,3);
+  const short = w=>String(w).replace(/^📰 /,'新聞：').replace(/（因為之前選了.*$/,'');
+  const causeChip = (x,k,j)=>`<button class="ins" data-j="${j}">${esc(short(x.w))} <i class="${x.d[k]>0?'up':'dn'}">${MICON[k]}${x.d[k]>0?'+':''}${x.d[k]}</i></button>`;
+  const CH = ['c1','site','c2','c3','c4','c5','c6','c7','c8','c9','c10'];
+  // 可以重來的決定：先列出讓最低量表下降的
+  const nomEff = (id,k)=>{ const st=STEPS.find(x=>x.id===id), d=Object.assign({},st.opts[k].d||{});
+    Object.values(NEWS).forEach(N=>N.items.forEach(it=>{ if(it.src===id && it.if({picks:{[id]:k}})) Object.entries(it.d).forEach(([m,v])=>d[m]=(d[m]||0)+v); }));
+    return d; };
+  const redoList = ()=>CH.filter(id=>S.picks[id]!==undefined).map(id=>{ const st=STEPS.find(x=>x.id===id), k=S.picks[id];
+      return {id, k, ic:st.opts[k].ic, t:st.opts[k].t, e:nomEff(id,k)[lo]||0}; }).sort((a,b)=>a.e-b.e);
+  const sel = {hi:null, lo:null, src:'', alt:-1};
   const chip = (x,k)=>`<button class="ins" data-t="${esc(x[2])}">${x[1]} ${esc(x[2])} <i class="${x[3][k]>0?'up':'dn'}">${MICON[k]}${x[3][k]>0?'+':''}${x[3][k]}</i></button>`;
   P.innerHTML = `<span class="tag">最後一步</span><h2>📝 島長反思單</h2>
    <div class="rule">${isClass?'🖥️ 全班一起討論，老師可以把全班的結論打在這裡（可留空），也可以列印紙本反思單讓每位同學寫。':'組員一起討論。每一題都有<b>句型</b>和<b>提示</b>可以幫忙，把＿＿＿換成你們自己的想法。'}</div>
-   <details class="log"><summary>📜 打開你們的施政紀錄（共 ${dec.length} 個決定）</summary>
-     <ul>${dec.map(x=>`<li>${x[1]} ${esc(x[2])} ${Object.entries(x[3]).filter(([,v])=>v).map(([k,v])=>`<i class="${v>0?'up':'dn'}">${MICON[k]}${v>0?'+':''}${v}</i>`).join('')}</li>`).join('')}</ul></details>
+   <details class="log"><summary>📜 打開你們的施政紀錄（量表的每一次變化，共 ${LOG.length} 筆）</summary>
+     <ul>${LOG.map(x=>`<li>${esc(x.w)} ${Object.entries(x.d).filter(([,v])=>v).map(([k,v])=>`<i class="${v>0?'up':'dn'}">${MICON[k]}${v>0?'+':''}${v}</i>`).join('')}</li>`).join('')}</ul></details>
 
-   <div class="q"><div class="qh"><b>1</b>小島的三個量表</div>
+   <div class="q"><div class="qh"><b>1</b>小島的三個量表：是什麼造成的？</div>
      <div class="mline"><span class="hi">最高 ${MICON[hi]} ${MNAME[hi]} ${m[hi]}</span><span class="lo">最低 ${MICON[lo]} ${MNAME[lo]} ${m[lo]}</span></div>
-     <div class="ask">哪一個量表最高？哪一個最低？是<b>哪些決定</b>造成的？</div>
-     <div class="frame">句型：${esc(F.r1)}</div>
-     <div class="sub">👇 跟「${MNAME[hi]}」上升最有關的決定（點一下放進答案）</div>
-     <div class="insbar">${related(hi).filter(x=>x[3][hi]>0).map(x=>chip(x,hi)).join('')||'<small>（沒有特別相關的決定）</small>'}</div>
-     <div class="sub">👇 讓「${MNAME[lo]}」下降的決定</div>
-     <div class="insbar">${related(lo).filter(x=>x[3][lo]<0).map(x=>chip(x,lo)).join('')||'<small>（沒有讓它下降的決定，可以想想它為什麼沒有更高）</small>'}</div>
-     <button class="usefr" data-for="r1">✏️ 套用句型開始寫</button>
-     <textarea id="r1" maxlength="200" placeholder="${isClass?'全班討論結論（可留空）':'寫下你們的想法…'}">${esc(r.r1||'')}</textarea><div class="cnt" id="r1c"></div></div>
+     <div class="ask">從你們的<b>施政紀錄</b>找出真正的原因：下面只列出<b>真的</b>讓量表上升或下降的事，數字是影響了幾分。<br><small>💡 別忘了起點：小島一開始是 💰經濟 30、🌳環境 90、🏠居民 35。</small></div>
+     <div class="sub">① 「${MNAME[hi]}」最高，主要是因為……（選一個）</div>
+     <div class="insbar cause" id="cHi">${causes(hi,1).map((x,j)=>causeChip(x,hi,j)).join('')||'<small>（沒有特別讓它上升的事）</small>'}</div>
+     <div class="sub">② 「${MNAME[lo]}」最低，主要是因為……（選一個）</div>
+     <div class="insbar cause" id="cLo">${causes(lo,-1).map((x,j)=>causeChip(x,lo,j)).join('')||`<button class="ins" data-j="0">比較少選到照顧「${MNAME[lo]}」的決定</button>`}</div>
+     <div class="sub">③ 如果重來一次，你們會改哪一個決定？</div>
+     <select id="redoSrc"><option value="">選一個你們做過的決定…</option>${redoList().map(x=>`<option value="${x.id}">${x.ic} ${esc(x.t)}</option>`).join('')}</select>
+     <div class="insbar" id="redoOpts"></div>
+     <div class="sub">④ 為什麼要這樣改？</div>
+     <input id="redoWhy" maxlength="60" placeholder="${isClass?'可留空':'因為……（至少 5 個字）'}" value="${esc(r.why||'')}">
+     <div class="frame" id="r1prev" style="margin-top:10px"></div></div>
 
    <div class="q"><div class="qh"><b>2</b>換位思考：灣寶的西瓜田</div>
      <div class="mline"><span>你們的決定：${c8?c8[1]+' '+esc(c8[2]):'（沒有做到這一關）'}</span></div>
@@ -1203,7 +1254,7 @@ function goReflect(){
   let star = r.star||0;
   const ds=()=>{ $('#stars').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.n<=star)); $('#sdesc').textContent=STARS[star]; };
   $('#stars').querySelectorAll('button').forEach(b=>b.onclick=()=>{ star=+b.dataset.n; ds(); }); ds();
-  ['r1','r2'].forEach(k=>{ const t=$('#'+k), c=$('#'+k+'c'); const u=()=>c.textContent=t.value.trim().length+' / 200 字'; t.oninput=u; u(); });
+  ['r2'].forEach(k=>{ const t=$('#'+k), c=$('#'+k+'c'); const u=()=>c.textContent=t.value.trim().length+' / 200 字'; t.oninput=u; u(); });
   // 套用句型：放進空白的答案框；已經有字就不覆蓋
   P.querySelectorAll('.usefr').forEach(b=>b.onclick=()=>{ const t=$('#'+b.dataset.for); if(!t.value.trim()) t.value=F[b.dataset.for]; t.focus(); t.dispatchEvent(new Event('input'));
     const i=t.value.indexOf('＿'); if(i>=0) try{ t.setSelectionRange(i, i+4); }catch(e){} });
@@ -1212,15 +1263,47 @@ function goReflect(){
     if(!t.value.trim()) t.value = F[t.id] || '';
     const w=b.dataset.t; t.value = /＿＿＿＿/.test(t.value) ? t.value.replace('＿＿＿＿', w) : t.value + w;
     t.dispatchEvent(new Event('input')); b.classList.add('used'); });
+  // 第1題：原因、重來的決定
+  const hiC = causes(hi,1), loC = causes(lo,-1);
+  const lab = (arr,j,k)=> arr[j] ? short(arr[j].w) : (k==='lo' ? '比較少選到照顧「'+MNAME[lo]+'」的決定' : '');
+  const pickIn = (box,key,arr)=>$(box).querySelectorAll('.ins').forEach(b=>b.onclick=()=>{
+    $(box).querySelectorAll('.ins').forEach(x=>x.classList.remove('used')); b.classList.add('used'); sel[key]=lab(arr,+b.dataset.j,key); prev(); });
+  pickIn('#cHi','hi',hiC); pickIn('#cLo','lo',loC);
+  const fx = d=>['eco','env','res'].filter(k=>d[k]).map(k=>`<i class="${d[k]>0?'up':'dn'}">${MICON[k]}${d[k]>0?'+':''}${d[k]}</i>`).join(' ')||'<small>差不多</small>';
+  $('#redoSrc').onchange = ()=>{
+    sel.src = $('#redoSrc').value; sel.alt = -1; const box=$('#redoOpts'); box.innerHTML='';
+    if(sel.src){ const st=STEPS.find(x=>x.id===sel.src), k=S.picks[sel.src], now=nomEff(sel.src,k);
+      box.innerHTML = '<div class="sub" style="width:100%;margin:2px 0">改成哪一個？（括號是跟原本比，量表大約會差多少）</div>'+
+        st.opts.map((o,j)=>{ if(j===k) return ''; const e=nomEff(sel.src,j), df={}; ['eco','env','res'].forEach(m=>df[m]=(e[m]||0)-(now[m]||0));
+          return `<button class="ins" data-j="${j}">${o.ic} ${esc(o.t)}（${fx(df)}）</button>`; }).join('');
+      box.querySelectorAll('.ins').forEach(b=>b.onclick=()=>{ box.querySelectorAll('.ins').forEach(x=>x.classList.remove('used')); b.classList.add('used'); sel.alt=+b.dataset.j; prev(); });
+    }
+    prev();
+  };
+  $('#redoWhy').oninput = ()=>prev();
+  function r1Text(){
+    const st = sel.src && STEPS.find(x=>x.id===sel.src), cut=(t,n)=>String(t).length>n?String(t).slice(0,n)+'…':t;
+    const redo = st && sel.alt>=0 ? `如果重來，我們會把「${cut(st.opts[S.picks[sel.src]].t,18)}」改成「${cut(st.opts[sel.alt].t,18)}」` : '';
+    const why = $('#redoWhy').value.trim();
+    return [sel.hi?`${MNAME[hi]}最高，主要因為「${cut(sel.hi,22)}」`:'', sel.lo?`${MNAME[lo]}最低，主要因為「${cut(sel.lo,22)}」`:'',
+      redo ? redo+(why?'，因為'+why:'') : ''].filter(x=>x).join('；').slice(0,200);
+  }
+  function prev(){ const t=r1Text(); $('#r1prev').innerHTML = t ? '你們的答案：'+esc(t)+'。' : '依序完成 ①～④，這裡會組成你們的答案。'; }
+  prev();
   if(isClass) $('#rPrint').onclick=printSheet;
   $('#rSend').onclick=()=>{
-    const v={}; ['r1','r2'].forEach(k=>v[k]=$('#'+k).value.trim()); ROLES.forEach(([k])=>v[k]=$('#'+k).value.trim());
+    const v={}; v.r2=$('#r2').value.trim(); v.r1=r1Text(); v.why=$('#redoWhy').value.trim(); ROLES.forEach(([k])=>v[k]=$('#'+k).value.trim());
     if(!isClass){
       const bad = (k,n)=>{ $('#rerr').textContent=n; $('#'+k).focus(); $('#'+k).scrollIntoView({block:'center',behavior:'smooth'}); };
-      for(const k of ['r1','r2']){ const i=k==='r1'?1:2;
-        if(/＿/.test(v[k])) return bad(k,`第 ${i} 題的句型裡還有「＿＿＿」，請換成你們的想法。`);
-        if(v[k].length<15) return bad(k,`第 ${i} 題再多寫一點（至少 15 個字）。`);
-        if(v[k]===F[k]) return bad(k,`第 ${i} 題請把句型補完整。`); }
+      const q1 = (m,el)=>{ $('#rerr').textContent=m; $(el).scrollIntoView({block:'center',behavior:'smooth'}); };
+      if(hiC.length && !sel.hi) return q1('第 1 題①：請選出讓「'+MNAME[hi]+'」最高的原因。','#cHi');
+      if(!sel.lo) return q1('第 1 題②：請選出讓「'+MNAME[lo]+'」最低的原因。','#cLo');
+      if(!sel.src || sel.alt<0) return q1('第 1 題③：請選一個想重來的決定，再選要改成哪一個。','#redoSrc');
+      if(v.why.length<5) return bad('redoWhy','第 1 題④：為什麼要這樣改？至少寫 5 個字。');
+      { const k='r2';
+        if(/＿/.test(v[k])) return bad(k,`第 2 題的句型裡還有「＿＿＿」，請換成你們的想法。`);
+        if(v[k].length<15) return bad(k,`第 2 題再多寫一點（至少 15 個字）。`);
+        if(v[k]===F[k]) return bad(k,`第 2 題請把句型補完整。`); }
       for(const [k,t] of ROLES) if(v[k].length<5) return bad(k,`第 3 題「${t.replace(/^\S+ /,'').replace('…','')}」至少寫 5 個字。`);
       if(!star){ $('#rerr').textContent='請點星星完成第 4 題的自評。'; return; }
     }
