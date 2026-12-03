@@ -219,6 +219,24 @@ body.big .rule{font-size:22px}
 .rank td,.rank th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
 .rank th{font-size:14px;color:var(--ink2)}
 .rank tr.me td{background:#fff6cc;font-weight:900}
+.opt.mini{align-items:center}
+.opt.mini .bd{flex:none;font-size:14px;color:var(--ink2)}
+.opt.mini.got{border-color:#e0b400;background:#fff9e0}
+.opt.mini.got .bd{color:#8a6414}
+.minibar{background:#eeeeff;border-radius:12px;padding:8px 12px;font-weight:700;color:var(--tech)}
+.badgepop{margin-top:10px;background:#fff2cc;border:2px solid #e0b400;border-radius:14px;padding:10px 14px;font-weight:900;font-size:19px;text-align:center;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.seq{margin:8px 0;padding-left:1.6em;display:grid;gap:6px}
+.seq li{background:#f4f7fb;border-radius:10px;padding:8px 10px;font-weight:700}
+.seq li.ph{list-style:none;margin-left:-1.6em;color:var(--ink2);font-weight:600}
+.seq li.ok{background:#e9f7ed}.seq li.no{background:#fdeceb}
+.cert{border:6px double #c9a227;border-radius:16px;padding:18px;text-align:center;background:linear-gradient(#fffdf3,#fff6d6)}
+.cert .ct{font-size:30px;font-weight:900;color:#8a6414}
+.cert .cn{font-size:22px;font-weight:900;margin:6px 0}
+.cert p{font-size:16px;line-height:1.7;margin:6px 0}
+.cert .cb{font-size:34px;letter-spacing:4px;margin:6px 0}
+.cert .cs{font-weight:800}
+.cert .cd{font-size:14px;color:var(--ink2);margin-top:8px}
 .mask{position:fixed;inset:0;background:rgba(20,30,45,.55);display:none;place-items:center;z-index:50;padding:20px}
 .mask.on{display:grid}
 .mask .box{background:#fff;border-radius:20px;padding:20px;width:min(460px,100%)}
@@ -778,6 +796,9 @@ let MODE = 'team';
   if(old && !old.done && old.v===4 && STEPS[old.i]){ $('#resume').hidden=false;
     $('#resume').textContent = `繼續上次的進度（${old.cls} 班${old.mode==='team'?' '+(old.seats||[]).join('、')+' 號':' 全班'}・第 ${STEPS[old.i].lv+1} 關）`;
     $('#resume').onclick = ()=>{ S=old; enterGame(); }; }
+  else if(old && old.done && old.v===4 && old.refl){ $('#resume').hidden=false;
+    $('#resume').textContent = `回到小島探索（${old.cls} 班${old.mode==='team'?' '+(old.seats||[]).join('、')+' 號':' 全班'}・徽章 ${(old.mini&&old.mini.badges.length)||0} / 7）`;
+    $('#resume').onclick = ()=>{ S=old; document.body.classList.toggle('big', S.mode==='class'); W.sync(S); showResult(); exploreHome(); }; }
   $('#start').onclick = ()=>{
     const cls = $('#cls').value.trim();
     if(!/^[1-6]\d{2}$/.test(cls)){ $('#err').textContent='班級請輸入三位數，例如 609。'; return; }
@@ -1099,7 +1120,8 @@ $('#earlyBtn').onclick = ()=>{
 function scoreOf(){
   const m=S.m, dev=m.eco+m.env+m.res, mn=Math.min(m.eco,m.env,m.res);
   const bal = mn>=60?60 : mn>=45?30 : 0;
-  return {dev, bal, quiz:S.quiz.pts, total:dev+bal+S.quiz.pts, max:300+60+QUIZ_N*20};
+  const mb = miniBonus();
+  return {dev, bal, quiz:S.quiz.pts, mini:mb, total:dev+bal+S.quiz.pts+mb, max:300+60+QUIZ_N*20+MINI_N*10};
 }
 function titleOf(){
   const {eco,env,res}=S.m;
@@ -1264,14 +1286,17 @@ function showResult(){
      <div><b>+${sc.bal}</b>平衡加分<br><small>三項都 ≥60 加 60，≥45 加 30</small></div>
      <div><b>${sc.quiz}</b>知識分<br><small>一次答對 ${S.quiz.first} / ${QUIZ_N} 題</small></div>
      <div><b>${mm}</b>用時${S.early?'<br><small>提早交卷</small>':''}</div>
+     ${sc.mini?`<div><b>+${sc.mini}</b>小遊戲加分<br><small>徽章 ${mini().badges.length} / ${MINI_N} 枚</small></div>`:''}
    </div>
-   <p style="text-align:center;color:var(--ink2);font-weight:700;margin:4px 0 0">👈 左邊就是你們打造的小島，可以拖曳轉一轉</p></div>
+   <p style="text-align:center;color:var(--ink2);font-weight:700;margin:4px 0 0">👈 左邊就是你們打造的小島，可以拖曳轉一轉</p>
+   <button class="btn" id="explore">🏝️ 逛逛我的科技島（小遊戲，每枚徽章 +10 分）</button></div>
    <div class="card"><h2 style="font-size:22px;margin:0 0 6px">🏆 ${S.mode==='team'?S.cls+' 班排行榜':'班級對抗排行榜'}</h2><div id="rank">讀取中…</div>
    <p style="text-align:center;color:var(--ink2);font-weight:700">${GAS_URL?'✅ 成績和反思單已經傳給老師了。':'請把這個畫面拿給老師看。'}</p>
    <button class="btn ghost" id="again">回到首頁</button>
    <a class="btn ghost" href="../island/" style="display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box">⛵ 回到時光社會島</a>
    <div class="credit">由 Zeiyen老師 製作</div></div>`;
   $('#again').onclick=()=>{ lsSet(null); location.reload(); };
+  $('#explore').onclick=()=>exploreHome();
   loadRank(sc.total);
 }
 async function loadRank(my){
@@ -1291,6 +1316,145 @@ async function loadRank(my){
     }catch(e){ if(n>0) setTimeout(()=>tryLoad(n-1),2500); else el.textContent='排行榜暫時讀不到（老師更新後台後就會出現），成績已經傳給老師了。'; }
   };
   setTimeout(()=>tryLoad(2),1500);
+}
+
+/* ============ 小島探索：交出反思單後的小遊戲（每枚徽章 +10，算進綜合分數） ============ */
+const MINI = [
+ {id:'eng', who:'園區工程師阿哲', av:'👷', at:'科學園區', cam:'park', qs:[
+   {q:'新竹設置科學園區後，科技工廠聚在一起，有什麼好處？', a:'容易提升競爭力，促進產業發展', w:['讓農地愈來愈多','讓房租一直下降','以後都不需要培養人才'],
+    ex:'科技產業的各種工廠聚在一起，彼此合作、互相支援，就能提升競爭力，促進產業發展。（課本 P.74）'},
+   {q:'科學園區擴建後，當地的地貌出現什麼改變？', a:'許多農地變成工廠廠房', w:['森林面積愈來愈大','海岸線一直往外推','附近的山變得更高'],
+    ex:'園區擴建時，許多農地轉為工業使用，蓋成一棟棟廠房，改變了當地的自然環境和地貌。（課本 P.75）'}]},
+ {id:'gma', who:'竹北阿嬤', av:'👵', at:'住宅區', cam:'town', qs:[
+   {q:'很多人搬到科學園區附近後，當地居民可能遇到什麼問題？', a:'房價、租金上漲，居住成本變高', w:['工作機會變得更少','道路變得很空曠','附近的學校都關閉了'],
+    ex:'人口增加讓房屋價格、租金上漲，當地居民要負擔較高的居住成本，也可能出現交通問題。（課本 P.75）'},
+   {q:'對科學園區的員工來說，科技產業常見的辛苦是什麼？', a:'常要輪班、加班，影響作息和健康', w:['辦公室沒有冷氣','上班不能使用電腦','每天都要下田工作'],
+    ex:'科技產業常需要輪班、加班，可能影響員工的作息與健康。'}]},
+ {id:'shoe', who:'球鞋工廠廠長', av:'👟', at:'代工工廠', cam:'port', qs:[
+   {q:'「代工」是什麼意思？', a:'依照客戶的訂單生產產品，再交給客戶去銷售', w:['自己設計產品、自己賣','只幫別人賣東西，不生產','把工廠租給別人使用'],
+    ex:'代工是臺灣工廠根據客戶的訂單生產產品，再交由客戶銷售，例如很多國際品牌球鞋都是臺灣工廠做的。（課本 P.76）'},
+   {q:'臺灣的代工產業，最早是從哪裡開始的？', a:'高雄加工出口區', w:['新竹科學園區','臺北101','嘉南大圳'],
+    ex:'臺灣的代工產業開始於高雄加工出口區的設立，後來才擴散到區外的工廠。（課本 P.76）'}]},
+ {id:'bike', who:'自行車選手小安', av:'🚴', at:'品牌工廠', cam:'brand', qs:[
+   {q:'下面哪一個是臺灣成功推向國際的自有品牌？', a:'捷安特（GIANT）', w:['Nike','adidas','Apple'],
+    ex:'捷安特（GIANT）、美利達（MERIDA）都是臺灣的自行車品牌，很多國際選手比賽時也會使用。（課本 P.77）'},
+   {q:'華碩（ASUS）、宏碁（Acer）主要發展哪一類產品？', a:'電腦和數位產品', w:['球鞋','自行車','稻米'],
+    ex:'華碩、宏碁致力發展電腦及數位產品，在全球市場都有良好的聲譽。（課本 P.77）'}]},
+ {id:'melon', who:'灣寶西瓜農洪阿姨', av:'🍉', at:'西瓜田', cam:'melon', qs:[
+   {q:'灣寶居民用哪一句口號，表達對土地的愛護？', a:'「我要西瓜，不要開發」', w:['「科技第一」','「搬家最好」','「多蓋工廠」'],
+    ex:'灣寶居民團結起來，用「我要西瓜，不要開發」、「我要農地，不要科技」等口號守護家園。（課本 P.79）'},
+   {q:'民國 100 年，灣寶事件的結果是什麼？', a:'內政部駁回後龍科技園區的開發案', w:['西瓜田全部蓋成工廠','居民全部搬走了','開發案馬上就通過'],
+    ex:'民國 100 年 4 月，內政部駁回後龍科技園區開發案，灣寶的土地保住了。（課本 P.79）'}]},
+ {id:'bot', who:'智慧小管家', av:'🤖', at:'島長辦公室', cam:'city', qs:[
+   {q:'用手機遠端控制智慧家電時，要特別小心什麼？', a:'資訊外洩，或被駭客窺探隱私', w:['電費會變便宜','家電會變重','網路會變太快'],
+    ex:'智慧家電透過網路連線很方便，但要小心資訊外洩，或被駭客窺探個人隱私。（課本 P.80）'},
+   {q:'醫師使用人工智慧，可以帶來什麼好處？', a:'更快做出診斷，降低人為錯誤', w:['以後都不需要醫師','生病都不用吃藥','病人不用看病了'],
+    ex:'智慧醫療整合數據科技，能加速診斷與治療，降低人為錯誤的風險。（課本 P.80）'}]}
+];
+const SORT = [
+ {t:'高雄設立臺灣第一座加工出口區，發展代工產業',y:'民國50年代'},
+ {t:'新竹成立第一座科學園區',y:'民國69年'},
+ {t:'台灣積體電路公司（台積電）成立',y:'民國76年'},
+ {t:'灣寶社區的土地被畫入後龍科技園區',y:'民國98年'},
+ {t:'內政部駁回後龍科技園區開發案',y:'民國100年'},
+ {t:'張忠謀獲頒第一屆李國鼎獎',y:'民國112年'}];
+const MINI_N = MINI.length + 1;
+function mini(){ if(!S.mini) S.mini = {badges:[], tries:{}}; return S.mini; }
+function miniBonus(){ return (S && S.mini ? S.mini.badges.length : 0) * 10; }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function miniSync(){
+  const sc = scoreOf();
+  post(Object.assign(base(),{type:'bonus', badges:mini().badges, bonus:miniBonus(), score:sc.total}));
+}
+function getBadge(id){
+  const m = mini(); if(m.badges.includes(id)) return false;
+  m.badges.push(id); save(); miniSync(); return true;
+}
+function exploreHome(){
+  const m = mini(), n = m.badges.length;
+  W.focus('all'); W.orbit(true);
+  const row = (id, av, who, at) => `<button class="opt mini${m.badges.includes(id)?' got':''}" data-st="${id}"><span class="ic">${av}</span>
+     <span style="flex:1">${who}<small>📍 ${at}</small></span><span class="bd">${m.badges.includes(id)?'🏅 已得到':'未挑戰'}</span></button>`;
+  $('#resBox').innerHTML = `<div class="card"><div class="title">🏝️ 小島探索<small>${S.cls} 班 ${S.mode==='team'?'座號 '+S.seats.join('、'):'全班'}</small></div>
+   <p class="story" style="margin:4px 0 8px">點島上的島民，回答他的問題就能拿到徽章。每枚徽章 <b>+10 分</b>，集滿 ${MINI_N} 枚可以拿到「榮譽科技島長」證書！</p>
+   <div class="minibar"><b>${n} / ${MINI_N}</b> 枚徽章・小遊戲加分 <b>+${n*10}</b></div>
+   <div class="opts">${MINI.map(s=>row(s.id,s.av,s.who,s.at)).join('')}${row('sort','🕰️','時光鐘塔：時代排序','鐘塔廣場')}</div>
+   ${n>=MINI_N?'<button class="btn" id="cert">🏅 看我的榮譽島長證書</button>':''}
+   <button class="btn ghost" id="back">回到成績頁</button></div>`;
+  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const id=b.dataset.st; id==='sort'?sortGame():quizGame(id); });
+  $('#back').onclick = ()=>showResult();
+  if($('#cert')) $('#cert').onclick = ()=>certificate();
+  window.scrollTo(0,0);
+}
+function quizGame(id){
+  const st = MINI.find(s=>s.id===id), m = mini(), k = (m.tries[id]||0) % st.qs.length, Q = st.qs[k];
+  W.focus(st.cam); W.orbit(false);
+  const opts = shuffle([Q.a].concat(Q.w));
+  $('#resBox').innerHTML = `<div class="card"><span class="tag q">島民小問答</span>
+   <div class="advisor"><div class="av">${st.av}</div><div><b>${st.who}</b>（${st.at}）<br>${m.badges.includes(id)?'你已經拿到我的徽章了，再考考你！':'答對我的問題，就送你一枚徽章！'}</div></div>
+   <h2 style="font-size:24px;margin:6px 0">${esc(Q.q)}</h2>
+   <div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="ic">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+   <div id="fb"></div><button class="btn ghost" id="home">回到小島探索</button></div>`;
+  $('#home').onclick = exploreHome;
+  document.querySelectorAll('.opts .opt').forEach(b=>b.onclick=()=>{
+    const ok = opts[+b.dataset.i] === Q.a;
+    document.querySelectorAll('.opts .opt').forEach(x=>{ x.classList.add('dim'); if(opts[+x.dataset.i]===Q.a) x.classList.replace('dim','right'); });
+    if(!ok) b.classList.replace('dim','wrong');
+    m.tries[id] = (m.tries[id]||0) + 1; save();
+    const got = ok && getBadge(id);
+    $('#fb').innerHTML = `<div class="subtxt" style="margin-top:12px">${ok?'⭕ 答對了！':'❌ 差一點！'} ${esc(Q.ex)}</div>
+      ${got?`<div class="badgepop">🏅 得到「${st.who}」的徽章！綜合分數 +10</div>`:''}
+      ${ok?'':'<button class="btn" id="again2">換一題再試</button>'}`;
+    if($('#again2')) $('#again2').onclick = ()=>quizGame(id);
+    if(got && mini().badges.length>=MINI_N) setTimeout(certificate, 900);
+  });
+  window.scrollTo(0,0);
+}
+function sortGame(){
+  const m = mini(), cards = shuffle(SORT.map((c,i)=>Object.assign({i},c))), seq = [];
+  W.focus('all'); W.orbit(true);
+  $('#resBox').innerHTML = `<div class="card"><span class="tag q">時光鐘塔</span>
+   <h2 style="font-size:24px;margin:6px 0">🕰️ 時代排序：科技島是怎麼長大的？</h2>
+   <p class="story" style="margin:0 0 6px">依照<b>發生的先後</b>，從最早的開始，依序點選下面的卡片。點錯可以按「重排」。</p>
+   <ol class="seq" id="seq"></ol><div class="opts" id="pool"></div><div id="fb"></div>
+   <button class="btn ghost" id="reset">重排</button><button class="btn ghost" id="home">回到小島探索</button></div>`;
+  const draw = ()=>{
+    $('#seq').innerHTML = seq.map(c=>`<li>${esc(c.t)}</li>`).join('') || '<li class="ph">還沒選卡片</li>';
+    $('#pool').innerHTML = cards.filter(c=>!seq.includes(c)).map(c=>`<button class="opt" data-i="${c.i}"><span class="ic">🃏</span><span>${esc(c.t)}</span></button>`).join('');
+    document.querySelectorAll('#pool .opt').forEach(b=>b.onclick=()=>{ seq.push(cards.find(c=>c.i===+b.dataset.i)); draw(); if(seq.length===SORT.length) check(); });
+  };
+  const check = ()=>{
+    const ok = seq.every((c,i)=>c.i===i);
+    m.tries.sort = (m.tries.sort||0) + 1; save();
+    if(ok){
+      $('#seq').innerHTML = seq.map(c=>`<li class="ok"><b>${c.y}</b>　${esc(c.t)}</li>`).join('');
+      const got = getBadge('sort');
+      $('#fb').innerHTML = `<div class="subtxt" style="margin-top:12px">⭕ 全部排對了！從加工出口區的代工，到科學園區和台積電，臺灣一步步發展成科技島。</div>
+        ${got?'<div class="badgepop">🏅 得到「時光鐘塔」的徽章！綜合分數 +10</div>':''}`;
+      $('#reset').hidden = true;
+      if(got && mini().badges.length>=MINI_N) setTimeout(certificate, 900);
+    } else {
+      $('#seq').innerHTML = seq.map((c,i)=>`<li class="${c.i===i?'ok':'no'}">${c.i===i?'✔':'✘'}　${esc(c.t)}</li>`).join('');
+      const right = seq.filter((c,i)=>c.i===i).length;
+      $('#fb').innerHTML = `<div class="subtxt" style="margin-top:12px">❌ 排對了 ${right} 張。可以翻課本 P.82～83 的主題年表，再按「重排」試一次！</div>`;
+    }
+  };
+  $('#reset').onclick = ()=>{ seq.length = 0; $('#fb').innerHTML=''; draw(); };
+  $('#home').onclick = exploreHome;
+  draw(); window.scrollTo(0,0);
+}
+function certificate(){
+  const d = new Date(), sc = scoreOf();
+  $('#maskBox').innerHTML = `<div class="cert"><div class="ct">🏅 榮譽科技島長</div>
+   <div class="cn">${S.cls} 班　${S.mode==='team'?'座號 '+S.seats.join('、')+' 號':'全班'}</div>
+   <p>完成〈打造科技島〉主線挑戰，並且集滿小島上全部 ${MINI_N} 枚徽章，<br>特頒「榮譽科技島長」證書，以資鼓勵。</p>
+   <div class="cb">${MINI.map(s=>s.av).join('')}🕰️</div>
+   <div class="cs">綜合分數 <b>${sc.total}</b>（含小遊戲加分 +${miniBonus()}）</div>
+   <div class="cd">中華民國 ${d.getFullYear()-1911} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日・Zeiyen老師</div></div>
+   <p style="text-align:center;color:var(--ink2);font-weight:700;margin:8px 0">📸 可以截圖留念喔！</p>
+   <button class="btn" id="cClose">收起證書</button>`;
+  $('#mask').classList.add('on');
+  $('#cClose').onclick = ()=>{ $('#mask').classList.remove('on'); exploreHome(); };
 }
 
 window.addEventListener('pagehide',()=>{ if(S&&!S.done){ S.secs=Math.round((Date.now()-S.t0)/1000); save(); } });

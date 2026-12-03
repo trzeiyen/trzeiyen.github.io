@@ -48,6 +48,23 @@ th{background:#1d2b3a;color:#fff;font-size:14px;position:sticky;top:0}
 .pick .r{display:flex;gap:8px;align-items:center;font-size:14px;margin:3px 0}
 .pick .r span{flex:1}
 .pick .r i{height:10px;background:#5b5bd6;border-radius:5px;display:block}
+.top{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+@media(max-width:800px){.top{grid-template-columns:1fr}}
+.top5>div{display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 14px;margin:6px 0;background:#f4f7fb}
+.top5 .m{font-size:30px;width:44px;text-align:center;flex:none}
+.top5 .n{flex:1;font-weight:800;font-size:19px}
+.top5 .n small{display:block;font-weight:600;font-size:13px;color:#566577}
+.top5 .s{font-size:28px;font-weight:900;color:#5b5bd6}
+.top5>div:nth-child(1){background:#fff4cc}.top5>div:nth-child(2){background:#eef1f5}.top5>div:nth-child(3){background:#fbe9dc}
+.aw{display:grid;gap:8px}
+.aw>div{border:2px solid #d5e3ee;border-radius:12px;padding:10px 12px}
+.aw b{font-size:18px}.aw .v{float:right;font-weight:900;color:#5b5bd6}
+.aw small{display:block;color:#566577;margin-top:2px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+#topBox:fullscreen{background:#fff;padding:30px 40px;overflow:auto;font-size:20px}
+#topBox:fullscreen .top5 .n{font-size:28px}#topBox:fullscreen .top5 .s{font-size:40px}#topBox:fullscreen .top5 .m{font-size:42px;width:60px}
+#topBox:fullscreen .aw b{font-size:24px}#topBox:fullscreen h2{font-size:34px}
+#topBox:fullscreen .tools button,#topBox:fullscreen .tools label{display:none}
 </style>
 </head>
 <body><div class="wrap">
@@ -67,6 +84,10 @@ th{background:#1d2b3a;color:#fff;font-size:14px;position:sticky;top:0}
 <div class="box"><h2><span class="dot"></span>即時作答</h2>
   <div class="note">進入遊戲、每過一關、每 90 秒更新。超過 5 分鐘沒更新會變淡。</div>
   <div class="live" id="live"></div></div>
+<div class="box" id="topBox"><h2>🏆 前五名＋特別獎</h2>
+  <div class="tools"><span class="auto"><input type="checkbox" id="withMini">含小遊戲加分</span><button id="fs">⛶ 投影全螢幕</button>
+  <span class="note" id="topNote" style="margin:0"></span></div>
+  <div class="top"><div><div class="top5" id="top5"></div></div><div class="aw" id="awards"></div></div></div>
 <div class="box"><h2>成績總表</h2><div class="tbl"><table id="tb"></table></div></div>
 <div class="box"><h2>📝 反思單</h2><div class="note">同一組玩了好幾次時，只列最新的一份。</div><div class="refl" id="refl"></div></div>
 <div class="box"><h2>🧭 島長決策統計</h2><div class="note">每個決策各組選了什麼，可以拿來帶全班討論。</div><div class="pick" id="pick"></div></div>
@@ -113,7 +134,8 @@ $('#go').onclick = async ()=>{
     $('#msg').textContent = '⚠ 雲端的 Apps Script 還是舊版，目前用備援通道顯示（資料暫存在「漢人文化-成績」工作表，排行榜暫時不會出現）。更新 Code.gs 後就會自動改讀正式資料。更新時間 '+new Date().toLocaleTimeString('zh-TW',{hour12:false});
   }catch(e){ $('#msg').textContent='讀取失敗，請確認網路或 Apps Script 部署（存取權需為「所有人」）。'; }
 };
-$('#mode').onchange = $('#day').onchange = ()=>render();
+$('#mode').onchange = $('#day').onchange = $('#withMini').onchange = ()=>render();
+$('#fs').onclick=()=>{ const b=$('#topBox'); (b.requestFullscreen||b.webkitRequestFullscreen||(()=>{})).call(b); };
 setInterval(()=>{ if($('#auto').checked && $('#key').value) $('#go').click(); },20000);
 try{ const k=localStorage.getItem('tech-teacher-key'); if(k){ $('#key').value=k; $('#go').click(); } }catch(e){}
 
@@ -129,8 +151,8 @@ function render(){
   $('#live').innerHTML = ing.length ? ing.sort((a,b)=>a.cls.localeCompare(b.cls)||a.team-b.team).map(l=>`<div class="${now-l.t>5*60e3?'stale':''}"><b>${who(l)}</b>${l.seats.length?'<br><small>座號 '+l.seats.join('、')+'</small>':''}
     <div class="tr"><i style="width:${l.total?Math.min(100,l.step/l.total*100):Math.min(100,l.lv/5*100)}%"></i></div><small>第 ${l.lv} 關${l.total?'・'+l.step+'/'+l.total+' 步':''}・${Math.round((now-l.t)/60000)} 分鐘前</small></div>`).join('') : '<div style="background:none;color:#566577">目前沒有正在作答的組。</div>';
   const bar=(v,c)=>`${v}<span class="mini"><i style="width:${v}%;background:${c}"></i></span>`;
-  $('#tb').innerHTML='<tr><th>班級／組別</th><th>座號</th><th>稱號</th><th>綜合分</th><th>💰 經濟</th><th>🌳 環境</th><th>🏠 居民</th><th>知識分</th><th>一次答對</th><th>錯誤</th><th>用時</th><th>交卷時間</th></tr>'+
-    VIEW.map(r=>`<tr><td>${who(r)}</td><td>${r.seats.join('、')||'—'}</td><td>${esc(r.title)}${r.early?'<br><small>提早交卷</small>':''}</td><td><b>${r.score}</b></td><td>${bar(r.eco,'#e3a21a')}</td><td>${bar(r.env,'#3d9a52')}</td><td>${bar(r.res,'#d9576b')}</td><td>${r.quiz}</td><td>${r.first}/14</td><td>${r.errors}</td><td>${fmt(r.secs)}</td><td>${new Date(r.ts).toLocaleString('zh-TW',{hour12:false})}</td></tr>`).join('');
+  $('#tb').innerHTML='<tr><th>班級／組別</th><th>座號</th><th>稱號</th><th>綜合分</th><th>💰 經濟</th><th>🌳 環境</th><th>🏠 居民</th><th>知識分</th><th>一次答對</th><th>錯誤</th><th>小遊戲</th><th>用時</th><th>交卷時間</th></tr>'+
+    VIEW.map(r=>`<tr><td>${who(r)}</td><td>${r.seats.join('、')||'—'}</td><td>${esc(r.title)}${r.early?'<br><small>提早交卷</small>':''}</td><td><b>${r.score}</b></td><td>${bar(r.eco,'#e3a21a')}</td><td>${bar(r.env,'#3d9a52')}</td><td>${bar(r.res,'#d9576b')}</td><td>${r.quiz}</td><td>${r.first}/14</td><td>${r.errors}</td><td>${(r.badges||[]).length?'🏅 '+r.badges.length+'/7<br><small>+'+(r.bonus||0)+'</small>':'—'}</td><td>${fmt(r.secs)}</td><td>${new Date(r.ts).toLocaleString('zh-TW',{hour12:false})}</td></tr>`).join('');
   $('#refl').innerHTML = L.length ? L.map(r=>`<div><b>${who(r)}</b> <small>座號 ${r.seats.join('、')||'—'}・自評 ${'⭐'.repeat(r.star)||'—'}・灣寶決定：${(C.c8[1][r.picks.c8])||'—'}</small>
     <p>1. 量表：${esc(r.r1)||'<small>（未填）</small>'}</p><p>2. 灣寶：${esc(r.r2)||'<small>（未填）</small>'}</p><p>3. 三方：${esc(r.r3)||'<small>（未填）</small>'}</p></div>`).join('') : '<div>還沒有反思單。</div>';
   // 決策統計
@@ -139,15 +161,31 @@ function render(){
   const blk=(name,labels,o)=>{ const tot=Object.values(o||{}).reduce((a,b)=>a+b,0)||1;
     return `<div><b>${name}</b>${labels.map(([id,t])=>`<div class="r"><span>${t}</span><i style="width:${Math.round(110*((o||{})[id]||0)/tot)}px"></i>${(o||{})[id]||0}</div>`).join('')}</div>`; };
   $('#pick').innerHTML = L.length ? Object.entries(C).map(([k,[n,opts]])=>blk(n,opts.map((t,i)=>[String(i),t]),cnt[k])).join('')+blk('智慧科技（選兩項）',Object.entries(P1),cnt.p1) : '<div>還沒有資料。</div>';
+  renderTop(md);
   const miss={}; L.forEach(r=>Object.entries(r.wrongBy||{}).forEach(([k,v])=>miss[k]=(miss[k]||0)+v));
   const ml=Object.entries(miss).sort((a,b)=>b[1]-a[1]), mx=ml.length?ml[0][1]:1;
   $('#miss').innerHTML = ml.length ? ml.map(([k,v])=>`<div><span>${Q[k]||k}</span><i style="width:${Math.round(240*v/mx)}px"></i><b>${v}</b></div>`).join('') : '<div>還沒有錯誤紀錄。</div>';
 }
+
+function renderTop(md){
+  const withMini=$('#withMini').checked, cls=$('#cls').value.trim(), byClass = md==='全班';
+  const pool = VIEW.filter(r=>r.done && (byClass ? r.mode==='全班' : r.mode==='小組'));
+  const best={}; pool.forEach(r=>{ const k = byClass ? r.cls : r.cls+'-'+(r.seats||[]).join(','); const sc = withMini ? r.score : r.score-(r.bonus||0);
+    const o=Object.assign({},r,{pts:sc}); if(!best[k] || o.pts>best[k].pts || (o.pts===best[k].pts && cmp(o,best[k])<0)) best[k]=o; });
+  function cmp(a,b){ return b.pts-a.pts || b.bal-a.bal || b.quiz-a.quiz || a.secs-b.secs; }
+  const list = Object.values(best).sort(cmp), name = r=>byClass ? r.cls+' 班（全班）' : (cls?'':r.cls+' 班 ')+((r.seats||[]).join('、')||'?')+' 號';
+  $('#topNote').textContent = (byClass?'大螢幕全班模式：每班取最高分。':'平板小組：同一組座號玩了好幾次，取最高分。')+(cls?'':'目前是全部班級一起排，建議先在上方輸入班級。')+'同分依序比：平衡加分→知識分→用時較短。'+(withMini?'':'（目前不含小遊戲加分）');
+  if(!list.length){ $('#top5').innerHTML='<div style="background:none">還沒有完成的成績。</div>'; $('#awards').innerHTML=''; return; }
+  $('#top5').innerHTML = list.slice(0,5).map((r,i)=>`<div><span class="m">${['🥇','🥈','🥉','4','5'][i]}</span><span class="n">${esc(name(r))}<small>${esc(r.title)}・經濟 ${r.eco}／環境 ${r.env}／居民 ${r.res}</small></span><span class="s">${r.pts}</span></div>`).join('');
+  const aw=(icon,t,key,unit,why)=>{ const mx=Math.max(...list.map(r=>r[key])); const w=list.filter(r=>r[key]===mx);
+    return `<div><b>${icon} ${t}</b><span class="v">${mx}${unit}</span><div>${w.map(r=>esc(name(r))).join('、')}</div><small>${why}</small></div>`; };
+  $('#awards').innerHTML = aw('💰','經濟發展獎','eco',' 分','經濟量表最高')+aw('🌳','環境守護獎','env',' 分','環境量表最高')+aw('🏠','居民最信任獎','res',' 分','居民權益量表最高')+aw('📖','知識王','first',' 題','知識題一次答對最多');
+}
 $('#csv').onclick=()=>{
   if(!VIEW.length){ $('#msg').textContent='請先讀取成績。'; return; }
   const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
-  const head=['班級','模式','組別(舊版)','座號','稱號','綜合分','經濟','環境','居民權益','知識分','一次答對','錯誤','用時秒','提早交卷','灣寶決定','反思1','反思2','反思3','自評','交卷時間'];
-  const body=VIEW.map(r=>[r.cls,r.mode,r.team,q(r.seats.join('、')),q(r.title),r.score,r.eco,r.env,r.res,r.quiz,r.first,r.errors,r.secs,r.early?'Y':'',q(C.c8[1][r.picks.c8]||''),q(r.r1),q(r.r2),q(r.r3),r.star,q(new Date(r.ts).toLocaleString('zh-TW',{hour12:false}))].join(','));
+  const head=['班級','模式','組別(舊版)','座號','稱號','綜合分','經濟','環境','居民權益','知識分','一次答對','錯誤','用時秒','提早交卷','灣寶決定','反思1','反思2','反思3','自評','小遊戲徽章','小遊戲加分','交卷時間'];
+  const body=VIEW.map(r=>[r.cls,r.mode,r.team,q(r.seats.join('、')),q(r.title),r.score,r.eco,r.env,r.res,r.quiz,r.first,r.errors,r.secs,r.early?'Y':'',q(C.c8[1][r.picks.c8]||''),q(r.r1),q(r.r2),q(r.r3),r.star,(r.badges||[]).length,r.bonus||0,q(new Date(r.ts).toLocaleString('zh-TW',{hour12:false}))].join(','));
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+head.join(',')+'\n'+body.join('\n')],{type:'text/csv'})); a.download='打造科技島成績與反思.csv'; a.click();
 };
 </script>
