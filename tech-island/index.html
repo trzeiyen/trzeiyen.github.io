@@ -242,6 +242,8 @@ body.big .rule{font-size:22px}
 .news{border:2px solid #f0c36a;background:#fff8e6;border-radius:14px;padding:10px 14px;margin:10px 0;font-size:18px;line-height:1.6}
 .news .nh{font-weight:900;font-size:21px;margin-bottom:2px}
 .news .why{margin-top:6px;font-weight:800;color:#8a6414}
+.rfl{background:#f4f7fb;border-radius:10px;padding:8px 12px;margin:6px 0;font-size:16px;line-height:1.6}
+.rfl b{display:block;color:var(--tech)}
 .extnote{display:block;text-align:center;margin-top:10px;font-size:15px;font-weight:700;color:var(--ink2)}
 a.extnote{text-decoration:underline}
 .mask{position:fixed;inset:0;background:rgba(20,30,45,.55);display:none;place-items:center;z-index:50;padding:20px}
@@ -636,10 +638,12 @@ const W = (()=>{
 // 外校老師用自己的後台：網址帶 ?api=部署代碼&s=學校名稱（由 setup.html 產生）
 const QS = new URLSearchParams(location.search);
 const API_ID = (QS.get('api')||'').trim(), EXT = /^AKfy[\w-]{20,120}$/.test(API_ID);
+// ?api=none：免設定模式，成績不上傳到任何後台（給不想建後台的外校老師）
+const LOCAL = API_ID === 'none';
 const SCHOOL = (QS.get('s')||'').replace(/[<>&"']/g,'').slice(0,40);
-const GAS_URL = EXT ? 'https://script.google.com/macros/s/'+API_ID+'/exec'
+const GAS_URL = LOCAL ? '' : EXT ? 'https://script.google.com/macros/s/'+API_ID+'/exec'
   : 'https://script.google.com/macros/s/AKfycbzqfvkWjqjGsLnnDsFNqlfvwluKJmvKC1KPbZjzwebmnk8PfmVhxOeSMGQUrRAP2fkVAg/exec';
-const STORE = 'tech-island-v1' + (EXT ? '-'+API_ID.slice(-8) : '');  // 不同老師的後台，進度分開存
+const STORE = 'tech-island-v1' + (EXT ? '-'+API_ID.slice(-8) : LOCAL ? '-local' : '');  // 不同老師的後台，進度分開存
 const $ = s => document.querySelector(s);
 const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -818,9 +822,11 @@ function save(){ if(S) lsSet(S); }
 /* ============ 登入 ============ */
 let MODE = 'team';
 (function initLogin(){
-  $('#start').insertAdjacentHTML('afterend', EXT
+  $('#start').insertAdjacentHTML('afterend', LOCAL
+    ? `<div class="extnote">📴 免設定模式：成績不會上傳，玩完請把成績畫面拿給老師看</div>`
+    : EXT
     ? `<div class="extnote">🏫 ${SCHOOL?SCHOOL+'・':''}成績會傳到你們老師自己的後台</div>`
-    : `<a class="extnote" href="setup.html">👩‍🏫 其他學校的老師，想在自己班上使用？</a>`);
+    : `<a class="extnote" href="setup.html">👩‍🏫 其他學校的老師，想在自己班上使用？（免設定或建立自己的後台）</a>`);
   $('#seats').innerHTML = [0,1,2].map(i=>`<input inputmode="numeric" maxlength="2" placeholder="${i?'第'+(i+1)+'位（可空）':'座號'}">`).join('');
   const setMode = m => { MODE=m; $('#mTeam').classList.toggle('on',m==='team'); $('#mClass').classList.toggle('on',m==='class');
     $('#seatWrap').hidden = m==='class'; };
@@ -1383,14 +1389,18 @@ function showResult(){
    </div>
    <p style="text-align:center;color:var(--ink2);font-weight:700;margin:4px 0 0">👈 左邊就是你們打造的小島，可以拖曳轉一轉</p>
    <button class="btn" id="explore">🏝️ 逛逛我的科技島（小遊戲，每枚徽章 +10 分）</button></div>
-   <div class="card"><h2 style="font-size:22px;margin:0 0 6px">🏆 ${S.mode==='team'?S.cls+' 班排行榜':'班級對抗排行榜'}</h2><div id="rank">讀取中…</div>
-   <p style="text-align:center;color:var(--ink2);font-weight:700">${GAS_URL?'✅ 成績和反思單已經傳給老師了。':'請把這個畫面拿給老師看。'}</p>
+   <div class="card">${LOCAL ? `<h2 style="font-size:22px;margin:0 0 6px">📋 我們的島長反思單</h2>${reflHtml()}` : `<h2 style="font-size:22px;margin:0 0 6px">🏆 ${S.mode==='team'?S.cls+' 班排行榜':'班級對抗排行榜'}</h2><div id="rank">讀取中…</div>`}
+   <p style="text-align:center;color:var(--ink2);font-weight:700">${GAS_URL?'✅ 成績和反思單已經傳給老師了。':'📸 請截圖，或把這個畫面拿給老師看。'}</p>
    <button class="btn ghost" id="again">回到首頁</button>
    <a class="btn ghost" href="../island/" style="display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box">⛵ 回到時光社會島</a>
    <div class="credit">由 Zeiyen老師 製作</div></div>`;
   $('#again').onclick=()=>{ lsSet(null); location.reload(); };
   $('#explore').onclick=()=>exploreHome();
-  loadRank(sc.total);
+  if(!LOCAL) loadRank(sc.total);
+}
+function reflHtml(){
+  const r=S.refl||{}, row=(t,v)=>v?`<div class="rfl"><b>${t}</b>${esc(v)}</div>`:'';
+  return (row('1. 量表與原因',r.r1)+row('2. 換位思考：灣寶',r.r2)+row('3. 三方一起想辦法',r.r3)+(r.star?`<div class="rfl"><b>4. 自評</b>${'⭐'.repeat(r.star)}</div>`:''))||'<p>（沒有填寫）</p>';
 }
 async function loadRank(my){
   const el=$('#rank');
