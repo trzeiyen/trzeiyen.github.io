@@ -12,6 +12,7 @@
  * 也收〈打造科技島〉（tech-island）的成績與反思單，存在「科技島-成績」「科技島-即時」；
  * 學生端排行榜用 ?game=tech-island&a=rank 讀取（不需密碼，只回傳組別／班級、分數和稱號）。
  * 科技島交出反思單後的「小島探索」小遊戲（type=bonus）會更新同一筆成績的總分、徽章和加分。
+ * 外校老師：在 trzeiyen.github.io/tech-island/setup.html 複製範本試算表、部署成自己的後台，學生資料只會存在自己的試算表。
  * 更新本檔後：部署 → 管理部署作業 → 編輯（鉛筆）→ 版本選「新版本」→ 部署，網址不變。
  */
 const SHEET = 'records';
@@ -63,6 +64,7 @@ function doPost(e) {
     if (d.game === 'han-culture') return hanPost_(d);
     if (d.game === 'nanyuan') return nyPost_(d);
     if (d.game === 'tech-island') return tiPost_(d);
+    if (d.game === 'register') return regPost_(d);
     if (d.game !== 'qing-escape') return json_({ ok: false });
     const cls = String(d.cls || '').replace(/\D/g, '').slice(0, 3);
     const seat = Math.max(0, Math.min(99, parseInt(d.seat, 10) || 0));
@@ -306,6 +308,22 @@ function tiRank_(q) {
   const list = Object.keys(best).map(k => best[k]).sort((a, b) => b.score - a.score).slice(0, 10);
   return json_({ ok: true, list: list });
 }
+// 外校老師在設定頁建好自己的後台時，送一筆登記到這裡（只有學校、稱呼、日期，不含學生資料）
+const REG = '外校使用登記', REG_HEAD = ['時間', '學校', '老師稱呼', '遊戲', '後台代碼（末6碼）'];
+function regPost_(d) {
+  const t = (v, n) => String(v || '').replace(/[\r\n=+@]/g, ' ').trim().slice(0, n);
+  const school = t(d.school, 40);
+  if (!school) return json_({ ok: false });
+  hanSheet_(REG, REG_HEAD).appendRow([new Date(), school, t(d.name, 20), t(d.which, 20) || 'tech-island', t(d.tail, 6)]);
+  return json_({ ok: true });
+}
+function regRows_() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(REG);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const n = sh.getLastRow() - 1, from = Math.max(2, sh.getLastRow() - 199);
+  return sh.getRange(from, 1, sh.getLastRow() - from + 1, REG_HEAD.length).getValues()
+    .map(r => ({ ts: new Date(r[0]).getTime(), school: String(r[1]), name: String(r[2]), game: String(r[3]) }));
+}
 function tiGet_(q) {
   const un = v => String(v || '').replace(/^'/, '');
   const rows = tiRows_().filter(r => !q.cls || String(r[2]) === String(q.cls)).map(r => ({
@@ -321,5 +339,5 @@ function tiGet_(q) {
     .filter(r => !q.cls || String(r[2]) === String(q.cls))
     .map(r => ({ sid: String(r[0]), t: r[1].getTime(), cls: String(r[2]), mode: String(r[3]), team: Number(r[4]) || 0,
       seats: String(r[5] || '').split(',').map(Number).filter(n => n), lv: Number(r[6]) || 1, step: Number(r[7]) || 0, total: Number(r[8]) || 0, status: String(r[9]) }));
-  return json_({ ok: true, ti: 1, rows: rows, live: live });
+  return json_({ ok: true, ti: 1, rows: rows, live: live, regs: regRows_() });
 }
