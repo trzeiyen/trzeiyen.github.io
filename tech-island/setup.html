@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打造科技島｜外校老師設定頁（建立自己的後台）</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:#eef6fb;color:#1d2b3a;margin:0;padding:18px;font-size:17px;line-height:1.7}
+main{max-width:860px;margin:0 auto}
+h1{color:#5b5bd6;margin:0 0 4px;font-size:30px;line-height:1.3}
+h2{font-size:22px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+h2 .n{flex:none;width:36px;height:36px;border-radius:50%;background:#5b5bd6;color:#fff;display:grid;place-items:center;font-size:19px}
+.lead{color:#3c4d60;margin:0 0 14px}
+.box{background:#fff;border-radius:16px;padding:18px 20px;margin:14px 0;box-shadow:0 2px 10px rgba(29,43,58,.08)}
+.box.done h2 .n{background:#2e9e5b}
+.privacy{background:#fffaf0;border:2px solid #f0d49a}
+ol,ul{margin:6px 0 0;padding-left:1.4em}
+li{margin:4px 0}
+.k{display:inline-block;background:#eef1f5;border:1px solid #d5dde6;border-radius:6px;padding:0 7px;font-weight:800;font-size:15px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 20px;border:0;border-radius:10px;background:#5b5bd6;color:#fff;font-weight:800;font-size:17px;cursor:pointer;text-decoration:none;margin:6px 8px 6px 0}
+.btn.alt{background:#2e9e5b}.btn.ghost{background:#eef1f5;color:#1d2b3a}
+.btn:disabled{opacity:.5;cursor:default}
+label{display:block;font-weight:800;font-size:15px;margin-top:10px}
+input{display:block;width:100%;height:46px;font-size:17px;padding:0 12px;border:2px solid #b9c6d3;border-radius:10px;background:#fff;margin-top:3px}
+input:focus{outline:none;border-color:#5b5bd6}
+.tip{color:#566577;font-size:15px}
+.warn{background:#fdeceb;color:#a12d2d;border-radius:10px;padding:8px 12px;font-weight:700;margin-top:8px}
+.ok{background:#e9f7ed;color:#1f7a45;border-radius:10px;padding:8px 12px;font-weight:700;margin-top:8px}
+details{margin-top:10px;background:#f7f9fb;border-radius:10px;padding:8px 12px}
+summary{font-weight:800;cursor:pointer}
+#msg:empty{display:none}
+.out{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
+@media(max-width:640px){.out{grid-template-columns:1fr}}
+#qr{width:220px;height:220px;background:#fff;border:1px solid #d5dde6;border-radius:10px;padding:6px}
+.link{word-break:break-all;background:#f4f7fb;border-radius:8px;padding:6px 10px;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.faq b{display:block;margin-top:8px}
+footer{text-align:center;color:#566577;font-size:14px;margin:24px 0 8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>🏝️ 打造科技島｜外校老師設定頁</h1>
+  <p class="lead">歡迎在您的班上使用〈打造科技島〉（翰林 6上 3-2〈臺灣如何發展成為科技島？〉）！跟著下面 5 個步驟，大約 5 分鐘，就能建立<b>屬於您自己的教師後台</b>：學生的成績、反思單和排行榜，都只會存在您自己的 Google 試算表。</p>
+
+  <div class="box privacy">
+    <h2>🔒 資料存放與使用說明</h2>
+    <ul>
+      <li>學生作答資料（班級、座號、成績、反思內容）<b>只會傳到您自己建立的試算表</b>，Zeiyen 老師看不到，也不會經手。</li>
+      <li>請不要讓學生輸入姓名。遊戲只需要班級和座號。</li>
+      <li>完成設定時，會送一筆「學校名稱、老師稱呼（可空白）、日期」給 Zeiyen 老師，只用來了解有哪些學校在使用，<b>不含任何學生資料</b>。</li>
+      <li>不想用了？直接刪除您的試算表，資料就全部刪除了。</li>
+    </ul>
+  </div>
+
+  <div class="box" id="s1">
+    <h2><span class="n">1</span>建立您的後台試算表</h2>
+    <p>請先登入您的 Google 帳號（建議用學校的帳號），再按下面的按鈕，複製一份已經放好程式的試算表：</p>
+    <a class="btn" href="https://docs.google.com/spreadsheets/d/1EENQte8a64oKqtkyiuDvvB75L76MVhOJshDF3I2cid0/copy" target="_blank" rel="noopener">📄 複製「打造科技島｜教師後台（範本）」</a>
+    <div class="tip">出現「要複製文件嗎？」時，按 <span class="k">建立副本</span>。副本會出現在您自己的雲端硬碟。</div>
+    <details>
+      <summary>打不開範本、或顯示「需要存取權」？改用這個方法</summary>
+      <ol>
+        <li>開一個新的空白試算表：<a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>，幫它取個名字，例如「打造科技島後台」。</li>
+        <li>上方選單按 <span class="k">擴充功能</span> → <span class="k">Apps Script</span>。</li>
+        <li>把編輯器裡原本的內容全部刪掉，按下面的按鈕複製程式碼，貼上去。</li>
+        <li>按上方的 💾 <span class="k">儲存</span>。</li>
+      </ol>
+      <button class="btn ghost" id="copyCode">📋 複製後台程式碼</button> <span class="tip" id="codeMsg"></span>
+    </details>
+  </div>
+
+  <div class="box" id="s2">
+    <h2><span class="n">2</span>部署成網頁應用程式</h2>
+    <ol>
+      <li>在試算表上方選單按 <span class="k">擴充功能</span> → <span class="k">Apps Script</span>，打開程式編輯器。</li>
+      <li>右上角按藍色的 <span class="k">部署</span> → <span class="k">新增部署作業</span>。</li>
+      <li>按「選取類型」旁的齒輪 ⚙️ → 選 <span class="k">網頁應用程式</span>。</li>
+      <li>「執行身分」選 <span class="k">我</span>；「誰可以存取」選 <span class="k">所有人</span>（學生不用登入就能上傳成績）。</li>
+      <li>按 <span class="k">部署</span>，接著按 <span class="k">授予存取權</span>，選擇您的帳號。</li>
+      <li>如果看到「<b>Google 尚未驗證這個應用程式</b>」：這是因為程式是老師自己做的、不是上架的軟體。請按左下角 <span class="k">進階</span> → <span class="k">前往「打造科技島後台」（不安全）</span> → <span class="k">允許</span>。這個程式只會讀寫您自己的這份試算表。</li>
+      <li>最後會看到「網頁應用程式」的<b>網址</b>（結尾是 <span class="k">/exec</span>），按 <span class="k">複製</span>。</li>
+    </ol>
+  </div>
+
+  <div class="box" id="s3">
+    <h2><span class="n">3</span>貼上網址，測試連線</h2>
+    <label for="url">網頁應用程式網址（https://script.google.com/macros/s/…/exec）</label>
+    <input id="url" placeholder="把剛剛複製的網址貼在這裡" autocomplete="off">
+    <label for="school">學校名稱（會顯示在學生的登入畫面）</label>
+    <input id="school" maxlength="30" placeholder="例如：新北市○○國小">
+    <label for="tname">老師稱呼（可空白）</label>
+    <input id="tname" maxlength="15" placeholder="例如：王老師">
+    <button class="btn" id="test">🔌 測試連線</button>
+    <div id="msg"></div>
+  </div>
+
+  <div class="box" id="s4">
+    <h2><span class="n">4</span>設定後台密碼</h2>
+    <ol>
+      <li>測試成功後，回到您的試算表，下方會多出一個 <span class="k">設定</span> 工作表（沒看到請重新整理）。</li>
+      <li>在 <span class="k">B1</span> 儲存格輸入一組您自己的後台密碼。<b>請不要使用您的 Google 帳號密碼。</b></li>
+      <li>之後打開教師後台時，輸入這組密碼就能看到學生的成績。</li>
+    </ol>
+  </div>
+
+  <div class="box" id="s5">
+    <h2><span class="n">5</span>取得學生連結和教師後台</h2>
+    <div id="result"><p class="tip">完成第 3 步的測試連線後，這裡會出現您專屬的學生 QR code 和教師後台連結。</p></div>
+  </div>
+
+  <div class="box faq">
+    <h2>💬 常見問題</h2>
+    <b>學生要怎麼玩？</b>用平板掃 QR code，輸入三位數班級（例如 609）和 1～3 個座號，就能開始。也可以用大螢幕全班一起玩。
+    <b>可以用在好幾個班嗎？</b>可以。同一個連結給所有班級，後台輸入班級就能分開看。
+    <b>要換後台密碼？</b>直接改「設定」工作表的 B1。
+    <b>遊戲之後有更新怎麼辦？</b>遊戲畫面會自動更新；後台程式通常不用動。如果需要更新，這一頁會另外說明。
+    <b>不想用了？</b>刪除您的試算表就好，所有資料一起刪除。
+  </div>
+  <footer>〈打造科技島〉由 Zeiyen老師 製作・<a href="./">試玩遊戲</a>・<a href="../">Zeiyen 老師的網站</a></footer>
+</main>
+<script src="qrcode.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Zeiyen 老師的後台：只用來收「哪些學校在使用」的登記（不含學生資料）
+const OWNER = 'https://script.google.com/macros/s/AKfycbzqfvkWjqjGsLnnDsFNqlfvwluKJmvKC1KPbZjzwebmnk8PfmVhxOeSMGQUrRAP2fkVAg/exec';
+const BASE = location.href.replace(/setup\.html.*$/, '');
+const SAVE = 'tech-island-setup';
+
+function idOf(u){ const m = String(u||'').trim().match(/macros\/s\/(AKfy[\w-]{20,120})\/exec/) || String(u||'').trim().match(/^(AKfy[\w-]{20,120})$/); return m ? m[1] : ''; }
+function msg(t, cls){ $('#msg').className = cls||''; $('#msg').innerHTML = t; }
+
+$('#copyCode').onclick = async ()=>{
+  try{
+    const code = await (await fetch('../qing-escape/Code.gs?_='+Date.now())).text();
+    await navigator.clipboard.writeText(code);
+    $('#codeMsg').textContent = '✅ 已複製（約 '+Math.round(code.length/1000)+' 千字），請到 Apps Script 編輯器貼上。';
+  }catch(e){ $('#codeMsg').innerHTML = '複製失敗，請改用這個連結全選複製：<a href="../qing-escape/Code.gs" target="_blank">後台程式碼</a>'; }
+};
+
+$('#test').onclick = async ()=>{
+  const id = idOf($('#url').value), school = $('#school').value.trim(), name = $('#tname').value.trim();
+  if(!id) return msg('網址看起來不太對。請貼上「網頁應用程式」的網址：開頭是 https://script.google.com/macros/s/，結尾是 /exec。', 'warn');
+  if(id === idOf(OWNER)) return msg('這是 Zeiyen 老師的後台網址喔。請貼上您自己部署後得到的網址。', 'warn');
+  if(!school) return msg('請填寫學校名稱。', 'warn');
+  $('#test').disabled = true; msg('測試中…（第一次可能要等 5～10 秒）');
+  try{
+    // 用一個錯的密碼去讀：會回傳「密碼錯誤」，代表部署成功；同時程式會自動建立「設定」工作表
+    const r = await fetch('https://script.google.com/macros/s/'+id+'/exec?game=tech-island&key=__setup_test__&_='+Date.now());
+    const j = await r.json();
+    if(!j || j.error !== 'key') throw new Error('unexpected');
+  }catch(e){
+    $('#test').disabled = false;
+    return msg('連不上您的後台。請確認：<br>① 第 2 步「誰可以存取」選的是「所有人」；<br>② 有完成授權（按了「允許」）；<br>③ 貼上的是「網頁應用程式」的網址，不是試算表或 Apps Script 編輯器的網址。<br>改好後再按一次「測試連線」。', 'warn');
+  }
+  $('#test').disabled = false;
+  msg('✅ 連線成功！請接著做第 4 步：回到試算表，在「設定」工作表的 B1 填入後台密碼。', 'ok');
+  const cfg = {id, school, name};
+  try{ localStorage.setItem(SAVE, JSON.stringify(cfg)); }catch(e){}
+  register(cfg); show(cfg);
+  document.querySelectorAll('#s1,#s2,#s3').forEach(b=>b.classList.add('done'));
+};
+
+function register(cfg){
+  // 同一個後台只登記一次
+  const k = SAVE+'-reg-'+cfg.id.slice(-8);
+  try{ if(localStorage.getItem(k)) return; localStorage.setItem(k, '1'); }catch(e){}
+  try{ fetch(OWNER, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({game:'register', school:cfg.school, name:cfg.name, which:'tech-island', tail:cfg.id.slice(-6)})}).catch(()=>{}); }catch(e){}
+}
+
+function show(cfg){
+  const q = '?api='+encodeURIComponent(cfg.id)+'&s='+encodeURIComponent(cfg.school);
+  const student = BASE + q, teacher = BASE + 'teacher.html' + q;
+  $('#result').innerHTML = `<div class="out">
+    <div><canvas id="qr" width="440" height="440"></canvas><br><button class="btn ghost" id="dl">⬇️ 下載 QR code</button></div>
+    <div>
+      <b>🧑‍🎓 學生連結</b>（投影或貼在班級群組，也可以掃左邊的 QR code）
+      <div class="link" id="stuLink">${esc(student)}</div>
+      <button class="btn" data-copy="stuLink">📋 複製學生連結</button> <a class="btn ghost" href="${esc(student)}" target="_blank" rel="noopener">▶ 試玩看看</a>
+      <p style="margin:14px 0 0"><b>👩‍🏫 教師後台</b>（請自己保存，不要給學生）</p>
+      <div class="link" id="teaLink">${esc(teacher)}</div>
+      <button class="btn alt" data-copy="teaLink">📋 複製教師後台連結</button> <a class="btn ghost" href="${esc(teacher)}" target="_blank" rel="noopener">開啟後台</a>
+      <p class="tip">建議把教師後台加入書籤。這兩個連結都已經記在這台電腦上，下次打開這一頁也會出現。</p>
+    </div></div>`;
+  // QR code
+  const qr = qrcode(0, 'M'); qr.addData(student); qr.make();
+  const n = qr.getModuleCount(), c = $('#qr'), g = c.getContext('2d'), pad = 16, cell = Math.floor((c.width - pad*2) / n), off = Math.floor((c.width - cell*n)/2);
+  g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height); g.fillStyle = '#000';
+  for(let r=0;r<n;r++) for(let k=0;k<n;k++) if(qr.isDark(r,k)) g.fillRect(off+k*cell, off+r*cell, cell, cell);
+  $('#dl').onclick = ()=>{ const a=document.createElement('a'); a.download='打造科技島-學生QR.png'; a.href=c.toDataURL('image/png'); a.click(); };
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
+    try{ await navigator.clipboard.writeText($('#'+b.dataset.copy).textContent); const t=b.textContent; b.textContent='✅ 已複製'; setTimeout(()=>b.textContent=t,1500); }catch(e){} });
+  $('#s5').classList.add('done');
+}
+
+try{ const cfg = JSON.parse(localStorage.getItem(SAVE)||'null'); if(cfg && cfg.id){ $('#url').value='https://script.google.com/macros/s/'+cfg.id+'/exec'; $('#school').value=cfg.school||''; $('#tname').value=cfg.name||''; show(cfg); } }catch(e){}
+</script>
+</body>
+</html>

@@ -69,6 +69,7 @@ th{background:#1d2b3a;color:#fff;font-size:14px;position:sticky;top:0}
 </head>
 <body><div class="wrap">
 <h1>🏝️ 打造科技島｜教師後台</h1>
+<div id="extHead" class="note" style="margin:-4px 0 8px"></div>
 <div class="bar">
   <label>後台密碼<input id="key" type="password" autocomplete="off"></label>
   <label>班級<input id="cls" inputmode="numeric" maxlength="3" placeholder="全部" style="width:110px"></label>
@@ -93,8 +94,17 @@ th{background:#1d2b3a;color:#fff;font-size:14px;position:sticky;top:0}
 <div class="box"><h2>🧭 島長決策統計</h2><div class="note">每個決策各組選了什麼，可以拿來帶全班討論。</div><div class="pick" id="pick"></div></div>
 <div class="box"><h2>最常答錯的題目</h2><div class="miss" id="miss"></div></div>
 </div>
+<div class="box" id="regBox" hidden></div>
 <script>
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbzqfvkWjqjGsLnnDsFNqlfvwluKJmvKC1KPbZjzwebmnk8PfmVhxOeSMGQUrRAP2fkVAg/exec';
+// 外校老師用自己的後台：網址帶 ?api=部署代碼&s=學校名稱（由 setup.html 產生）
+const QS = new URLSearchParams(location.search);
+const API_ID = (QS.get('api')||'').trim(), EXT = /^AKfy[\w-]{20,120}$/.test(API_ID);
+const SCHOOL = (QS.get('s')||'').replace(/[<>&"']/g,'').slice(0,40);
+const GAS_URL = EXT ? 'https://script.google.com/macros/s/'+API_ID+'/exec'
+  : 'https://script.google.com/macros/s/AKfycbzqfvkWjqjGsLnnDsFNqlfvwluKJmvKC1KPbZjzwebmnk8PfmVhxOeSMGQUrRAP2fkVAg/exec';
+// 密碼依後台分開記，避免把密碼送到別的老師的後台
+const KEYSTORE = 'tech-teacher-key' + (EXT ? '-'+API_ID.slice(-8) : '');
+if(EXT) document.title = (SCHOOL||'我的')+'｜打造科技島教師後台';
 const Q = {q1:'第一座科學園區（民國69年新竹）',q2:'失去競爭優勢的原因',q3:'產學合作的好處',q4:'園區的負面影響',s1:'代工／自我品牌分類',q5:'MIT 的意思',q6:'園區多設在西部的原因',q7:'增設中南部園區的目的',q8:'灣寶事件反映的價值',q9:'智慧家電的風險',q10:'李國鼎與張忠謀',L1:'🔐 年表密碼（主題年表）',L2:'🔐 空照圖年份（園區空照圖）',L3:'🔐 自行車品牌',L4:'🔐 灣寶日期（灣寶反徵收）',L5:'🔐 台積電英文縮寫（李國鼎與張忠謀）'};
 const C = {
   c1:['訂單流失怎麼辦',['壓低工人薪水','發展高科技產業','回去種田']],
@@ -119,8 +129,8 @@ $('#go').onclick = async ()=>{
   try{
     const j = await (await fetch(GAS_URL+'?game=tech-island&key='+encodeURIComponent($('#key').value)+'&cls='+encodeURIComponent($('#cls').value.trim())+'&_='+Date.now())).json();
     if(!j.ok){ $('#msg').textContent = j.error==='key' ? '密碼不正確。' : '讀取失敗，請稍後再試。'; return; }
-    try{ localStorage.setItem('tech-teacher-key',$('#key').value); }catch(e){}
-    if(j.ti){ ROWS=j.rows||[]; LIVE=j.live||[]; render(); $('#msg').textContent = '更新於 '+new Date().toLocaleTimeString('zh-TW',{hour12:false}); return; }
+    try{ localStorage.setItem(KEYSTORE,$('#key').value); }catch(e){}
+    if(j.ti){ ROWS=j.rows||[]; LIVE=j.live||[]; render(); renderRegs(j.regs||[]); $('#msg').textContent = '更新於 '+new Date().toLocaleTimeString('zh-TW',{hour12:false}); return; }
     // 雲端 Apps Script 還是舊版：改讀備援通道（存在「漢人文化-成績」，ending 以 TI: 開頭）
     const d2 = await (await fetch(GAS_URL+'?game=han-culture&key='+encodeURIComponent($('#key').value)+'&_='+Date.now())).json();
     const un = v=>String(v||'');
@@ -134,10 +144,19 @@ $('#go').onclick = async ()=>{
     $('#msg').textContent = '⚠ 雲端的 Apps Script 還是舊版，目前用備援通道顯示（資料暫存在「漢人文化-成績」工作表，排行榜暫時不會出現）。更新 Code.gs 後就會自動改讀正式資料。更新時間 '+new Date().toLocaleTimeString('zh-TW',{hour12:false});
   }catch(e){ $('#msg').textContent='讀取失敗，請確認網路或 Apps Script 部署（存取權需為「所有人」）。'; }
 };
+function renderRegs(regs){
+  const b=$('#regBox'); if(!b) return;
+  if(EXT || !regs.length){ b.hidden=true; return; }
+  b.hidden=false;
+  const schools=[...new Set(regs.map(r=>r.school))];
+  b.innerHTML = `<h2>🏫 外校使用登記（${schools.length} 所學校・${regs.length} 筆）</h2><div class="note">外校老師在設定頁建好自己的後台時會登記一筆；學生資料存在他們自己的試算表，這裡看不到。</div>
+    <table><tr><th>日期</th><th>學校</th><th>老師稱呼</th></tr>${regs.slice().reverse().map(r=>`<tr><td>${new Date(r.ts).toLocaleDateString('zh-TW')}</td><td>${esc(r.school)}</td><td>${esc(r.name||'—')}</td></tr>`).join('')}</table>`;
+}
+$('#extHead').innerHTML = EXT ? `🏫 ${SCHOOL?esc(SCHOOL)+'・':''}這是你自己的後台，資料存在你自己的 Google 試算表。<a href="setup.html">回到設定頁</a>` : '<a href="setup.html">👩‍🏫 外校老師設定頁（建立自己的後台）</a>';
 $('#mode').onchange = $('#day').onchange = $('#withMini').onchange = ()=>render();
 $('#fs').onclick=()=>{ const b=$('#topBox'); (b.requestFullscreen||b.webkitRequestFullscreen||(()=>{})).call(b); };
 setInterval(()=>{ if($('#auto').checked && $('#key').value) $('#go').click(); },20000);
-try{ const k=localStorage.getItem('tech-teacher-key'); if(k){ $('#key').value=k; $('#go').click(); } }catch(e){}
+try{ const k=localStorage.getItem(KEYSTORE); if(k){ $('#key').value=k; $('#go').click(); } }catch(e){}
 
 function inDay(t){ const d=$('#day').value; if(!d) return true; const x=new Date(t); return x.toISOString&&(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'))===d; }
 function render(){

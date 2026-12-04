@@ -242,6 +242,8 @@ body.big .rule{font-size:22px}
 .news{border:2px solid #f0c36a;background:#fff8e6;border-radius:14px;padding:10px 14px;margin:10px 0;font-size:18px;line-height:1.6}
 .news .nh{font-weight:900;font-size:21px;margin-bottom:2px}
 .news .why{margin-top:6px;font-weight:800;color:#8a6414}
+.extnote{display:block;text-align:center;margin-top:10px;font-size:15px;font-weight:700;color:var(--ink2)}
+a.extnote{text-decoration:underline}
 .mask{position:fixed;inset:0;background:rgba(20,30,45,.55);display:none;place-items:center;z-index:50;padding:20px}
 .mask.on{display:grid}
 .mask .box{background:#fff;border-radius:20px;padding:20px;width:min(460px,100%)}
@@ -631,8 +633,13 @@ const W = (()=>{
 
 /* ============ 設定 ============ */
 // 與穿越清帝國大逃脫共用同一個 Apps Script 後台
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbzqfvkWjqjGsLnnDsFNqlfvwluKJmvKC1KPbZjzwebmnk8PfmVhxOeSMGQUrRAP2fkVAg/exec';
-const STORE = 'tech-island-v1';
+// 外校老師用自己的後台：網址帶 ?api=部署代碼&s=學校名稱（由 setup.html 產生）
+const QS = new URLSearchParams(location.search);
+const API_ID = (QS.get('api')||'').trim(), EXT = /^AKfy[\w-]{20,120}$/.test(API_ID);
+const SCHOOL = (QS.get('s')||'').replace(/[<>&"']/g,'').slice(0,40);
+const GAS_URL = EXT ? 'https://script.google.com/macros/s/'+API_ID+'/exec'
+  : 'https://script.google.com/macros/s/AKfycbzqfvkWjqjGsLnnDsFNqlfvwluKJmvKC1KPbZjzwebmnk8PfmVhxOeSMGQUrRAP2fkVAg/exec';
+const STORE = 'tech-island-v1' + (EXT ? '-'+API_ID.slice(-8) : '');  // 不同老師的後台，進度分開存
 const $ = s => document.querySelector(s);
 const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -811,6 +818,9 @@ function save(){ if(S) lsSet(S); }
 /* ============ 登入 ============ */
 let MODE = 'team';
 (function initLogin(){
+  $('#start').insertAdjacentHTML('afterend', EXT
+    ? `<div class="extnote">🏫 ${SCHOOL?SCHOOL+'・':''}成績會傳到你們老師自己的後台</div>`
+    : `<a class="extnote" href="setup.html">👩‍🏫 其他學校的老師，想在自己班上使用？</a>`);
   $('#seats').innerHTML = [0,1,2].map(i=>`<input inputmode="numeric" maxlength="2" placeholder="${i?'第'+(i+1)+'位（可空）':'座號'}">`).join('');
   const setMode = m => { MODE=m; $('#mTeam').classList.toggle('on',m==='team'); $('#mClass').classList.toggle('on',m==='class');
     $('#seatWrap').hidden = m==='class'; };
