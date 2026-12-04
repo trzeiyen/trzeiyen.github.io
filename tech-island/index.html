@@ -244,6 +244,10 @@ body.big .rule{font-size:22px}
 .news .why{margin-top:6px;font-weight:800;color:#8a6414}
 .rfl{background:#f4f7fb;border-radius:10px;padding:8px 12px;margin:6px 0;font-size:16px;line-height:1.6}
 .rfl b{display:block;color:var(--tech)}
+.extbox{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
+.extbtns{display:flex;gap:8px}
+.extbtns .btn{flex:1;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;font-size:17px;min-height:58px;line-height:1.2}
+.extbtns .btn small{font-size:13px;font-weight:600;color:var(--ink2)}
 .extnote{display:block;text-align:center;margin-top:10px;font-size:15px;font-weight:700;color:var(--ink2)}
 a.extnote{text-decoration:underline}
 .mask{position:fixed;inset:0;background:rgba(20,30,45,.55);display:none;place-items:center;z-index:50;padding:20px}
@@ -826,7 +830,9 @@ let MODE = 'team';
     ? `<div class="extnote">📴 免設定模式：成績不會上傳，玩完請把成績畫面拿給老師看</div>`
     : EXT
     ? `<div class="extnote">🏫 ${SCHOOL?SCHOOL+'・':''}成績會傳到你們老師自己的後台</div>`
-    : `<a class="extnote" href="setup.html">👩‍🏫 其他學校的老師，想在自己班上使用？（免設定或建立自己的後台）</a>`);
+    : `<div class="extbox"><div class="extnote" style="margin:0 0 6px">👩‍🏫 其他學校的老師想在自己班上使用？</div>
+      <div class="extbtns"><a class="btn ghost" href="?api=none">⚡ 免設定直接玩<small>成績不上傳</small></a>
+      <a class="btn ghost" href="setup.html">📊 建立自己的後台<small>約 5 分鐘</small></a></div></div>`);
   $('#seats').innerHTML = [0,1,2].map(i=>`<input inputmode="numeric" maxlength="2" placeholder="${i?'第'+(i+1)+'位（可空）':'座號'}">`).join('');
   const setMode = m => { MODE=m; $('#mTeam').classList.toggle('on',m==='team'); $('#mClass').classList.toggle('on',m==='class');
     $('#seatWrap').hidden = m==='class'; };
