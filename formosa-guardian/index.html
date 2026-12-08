@@ -267,7 +267,7 @@ const SC = {
             {t:'🏘️「先把更多漢人移民帶來臺灣南部開墾！」',f:'沈葆楨這次來臺的重點不是開墾，而是「防範」：他在南部港口設置西式砲臺、興建恆春城，並調派駐防軍隊。'}]},
   s1chat:{lv:1,em:'💬',bg:'linear-gradient(135deg,#0e1a0e,#101808)',tag:'第一關｜與歷史人物對話',pg:'P.66～67',chars:['shen','paiwan'],text:'點選問題，聽聽兩個人怎麼說。至少問 2 個問題才能繼續。'},
   s1lock:{lv:1,em:'🔐',bg:'linear-gradient(135deg,#1a1000,#2a1800)',tag:'第一關｜密碼鎖',pg:'P.66',lock:1},
-  s1quiz:{lv:1,em:'📝',bg:'linear-gradient(135deg,#1a1000,#2a1800)',tag:'第一關｜知識測驗',pg:'P.66～67',quiz:'L1',sa:'L1SA',badge:'🏰 牡丹社探究者'},
+  s1quiz:{lv:1,em:'📝',bg:'linear-gradient(135deg,#1a1000,#2a1800)',tag:'第一關｜知識測驗',pg:'P.66～67',quiz:'L1',badge:'🏰 牡丹社探究者'},
   s2a:{lv:2,em:'💥',bg:'linear-gradient(135deg,#001828,#001020)',tag:'第二關｜1884年・清法戰爭',pg:'P.68～69',
     text:'西元1884年，清帝國與法國發生戰爭，戰火波及臺灣的基隆與淡水！\n\n你是劉銘傳，朝廷派你來臺灣指揮作戰。仗打完後，你最想為臺灣做什麼？',
     choice:[{t:'🚂「修鐵路、買輪船、架電報，讓臺灣交通和消息更快！」',f:'沒錯！臺灣建省後，劉銘傳修建基隆到新竹的鐵路、購置新式輪船、架設電報系統，成為臺灣邁向現代化的起點。'},
@@ -281,7 +281,7 @@ const SC = {
   s3chat:{lv:3,em:'💬',bg:'linear-gradient(135deg,#0a2010,#081808)',tag:'第三關｜與歷史人物對話',pg:'P.70～71',chars:['swinhoe','maxwell','mackay'],text:'三位西方人等著你提問！至少問 3 個問題才能繼續。',need:3},
   s3lock:{lv:3,em:'🔐',bg:'linear-gradient(135deg,#0a2010,#081808)',tag:'第三關｜密碼鎖',pg:'P.74',lock:3},
   s3match:{lv:3,em:'🧩',bg:'linear-gradient(135deg,#0a2010,#081808)',tag:'第三關｜人物貢獻配對',pg:'P.70～72',match:1},
-  s3quiz:{lv:3,em:'📝',bg:'linear-gradient(135deg,#0a2010,#081808)',tag:'第三關｜知識測驗',pg:'P.70～71',quiz:'L3',sa:'L3SA',badge:'🌏 東西交流觀察家'},
+  s3quiz:{lv:3,em:'📝',bg:'linear-gradient(135deg,#0a2010,#081808)',tag:'第三關｜知識測驗',pg:'P.70～71',quiz:'L3',badge:'🌏 東西交流觀察家'},
   reflect:{lv:4,em:'💭',bg:'linear-gradient(135deg,#1a1408,#100e04)',tag:'結尾｜我的反思單',pg:'P.66～75',reflect:1},
   summary:{lv:5,em:'🎓',bg:'linear-gradient(135deg,#1a1408,#100e04)',tag:'學習總結',summary:1}
 };
@@ -300,18 +300,20 @@ function secs(){ return Math.floor(((S.end||Date.now())-S.start)/1000); }
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 
 /* ===== 計分（滿分 100）=====
-   每關 25：密碼鎖 5 ＋ 選擇題 10（第三關：配對 5＋選擇 5）＋ 簡答 10
-   T 表 15、反思單 10 */
+   第一關 25：密碼鎖 5＋選擇題 2 題×10
+   第二關 25：密碼鎖 5＋選擇題 2 題×5＋簡答 10（全遊戲唯一的簡答）
+   第三關 25：密碼鎖 5＋人物配對 10＋選擇題 1 題×10
+   T 表 15、反思單 10（寫一句 7＋自評星星 3） */
 function lockS(n){ const l=S.lock[n]; return l&&l.done?Math.max(1,5-(l.wrong||0)-(l.hint?2:0)):0; }
-function mcS(set){ const per=set==='L3'?5:5; return MCQ[set].reduce((s,q)=>s+(S.mc[q.id]&&S.mc[q.id].first?per:0),0); }
+function mcS(set){ const per=set==='L2'?5:10; return MCQ[set].reduce((s,q)=>s+(S.mc[q.id]&&S.mc[q.id].first?per:0),0); }
 function saS(id){ return S.sa[id]?S.sa[id].s:0; }
 function blanks(){ const out=[]; const scan=t=>{ (Array.isArray(t)?t:[t]).forEach(x=>{ const m=x.match(/\[\[.+?\]\]/g); if(m) m.forEach(()=>out.push(out.length)); }); };
   TROWS.forEach(r=>{ scan(r[0]); scan(r[2]); }); TTHINK.forEach(scan); return out.length; }
 const NBL=blanks();
 function ttS(){ const done=Object.values(S.tt); if(done.length<NBL) return Math.round(15*done.filter(x=>x===1).length/NBL); return Math.round(15*done.filter(x=>x===1).length/NBL); }
-function matchS(){ const v=Object.values(S.match); return Math.round(5*v.filter(x=>x===1).length/MATCH.length); }
-function reflS(){ const r=S.refl; if(!r.done) return 0; return 3+(has(r.r1,['因為','所以','讓','使','造成'])?1:0)+3+3; }
-function parts(){ return {s1:lockS(1)+mcS('L1')+saS('L1SA'), s2:lockS(2)+mcS('L2')+saS('L2SA'), tt:ttS(), s3:lockS(3)+matchS()+mcS('L3')+saS('L3SA'), rf:Math.min(10,reflS())}; }
+function matchS(){ const v=Object.values(S.match); return Math.round(10*v.filter(x=>x===1).length/MATCH.length); }
+function reflS(){ const r=S.refl; if(!r.done) return 0; return 5+(has(r.r1,['因為','所以','讓','使','造成'])?2:0)+(r.star?3:0); }
+function parts(){ return {s1:lockS(1)+mcS('L1'), s2:lockS(2)+mcS('L2')+saS('L2SA'), tt:ttS(), s3:lockS(3)+matchS()+mcS('L3'), rf:Math.min(10,reflS())}; }
 function total(){ const p=parts(); return p.s1+p.s2+p.tt+p.s3+p.rf; }
 function cleared(){ return ['s1quiz','s2quiz','s3quiz'].filter(k=>ORDER.indexOf(S.scene)>ORDER.indexOf(k)).length; }
 
@@ -428,7 +430,7 @@ function lock(sc,c){
 /* ===== 測驗 ===== */
 function quiz(sc,c){
   const set=MCQ[sc.quiz], sid=sc.sa;
-  c.innerHTML=frame(sc)+`<p class="story">選擇題選到對為止，但只有「第一次就選對」才得分。簡答題寫完按送出。</p><div id="qs"></div><div id="nx"></div></div>`;
+  c.innerHTML=frame(sc)+`<p class="story">選擇題選到對為止，但只有「第一次就選對」才得分。${sid?'簡答題寫完按送出。':''}</p><div id="qs"></div><div id="nx"></div></div>`;
   const qs=$('#qs');
   set.forEach((q,qi)=>{
     const st=S.mc[q.id]=S.mc[q.id]||{tries:[],first:false,done:false};
@@ -440,7 +442,8 @@ function quiz(sc,c){
       else { miss(q.id); b.classList.add('no','shake'); } };
     qs.appendChild(d);
   });
-  const sa=S.sa[sid], d=document.createElement('div'); d.className='qbox';
+  const sa=sid&&S.sa[sid], d=document.createElement('div'); d.className='qbox';
+  if(sid){
   const canRedo=sa&&sa.s<8&&!sa.redo;   // 沒拿到 8 分，可以修改一次
   d.innerHTML=`<div class="qt"><em>簡答</em>${esc(SA[sid].q)}</div>
     ${sa?`<div class="fb">你的回答：${esc(sa.a)}</div><div class="fb">【分數】${sa.s}／10　【評語】${esc(sa.c)}<br>【可以加強】${esc(sa.tip)}</div>`:''}
@@ -452,7 +455,8 @@ function quiz(sc,c){
     if(bad){ $('#se').textContent=bad; return; }
     if(sa&&a===sa.a){ $('#se').textContent='答案還沒有修改喔。'; return; }
     S.sa[sid]=Object.assign({a,redo:!!sa},gradeSA(sid,a)); save(); report(); quiz(sc,c); };
-  const allDone=set.every(q=>S.mc[q.id].done)&&S.sa[sid];
+  }
+  const allDone=set.every(q=>S.mc[q.id].done)&&(!sid||S.sa[sid]);
   if(allDone){
     const sc2=sc.quiz==='L1'?parts().s1:sc.quiz==='L2'?(lockS(2)+mcS('L2')+saS('L2SA')):parts().s3;
     $('#nx').innerHTML=`<div class="tip">🎉 這一關完成！本關得分 ${sc2}／25，獲得徽章「${sc.badge}」</div>`;
@@ -491,7 +495,7 @@ function ttable(sc,c){
 /* ===== 配對 ===== */
 let mSel=null, mOrder=null;
 function match(sc,c){
-  if(!mOrder) mOrder=MATCH.map(m=>m.id).sort(()=>Math.random()-.5);
+  if(!mOrder) mOrder=['mk','bc','sw','mx'];   // 右欄固定打亂：每一項都不和左邊同一排
   const done=id=>S.match[id]!==undefined;
   c.innerHTML=frame(sc)+`<p class="story">先點左邊的人物，再點右邊他的貢獻。第一次就配對成功才得分。</p>
     <div class="match"><div class="col">${MATCH.map(m=>`<button class="mc ${done(m.id)?'done':(mSel===m.id?'sel':'')}" data-p="${m.id}">${m.who}</button>`).join('')}</div>
@@ -503,35 +507,28 @@ function match(sc,c){
     if(done(b.dataset.w)) return; if(!mSel){ $('#me').textContent='先點左邊的一位人物。'; return; }
     if(b.dataset.w===mSel){ S.match[mSel]=tries[mSel]?2:1; mSel=null; save(); report(); match(sc,c); toast('✅ 配對成功！',1200); }
     else { tries[mSel]=1; miss('配對-'+mSel); save(); b.classList.add('shake'); $('#me').textContent='不是這一個喔，翻翻課本 P.70～72 再想想。'; setTimeout(()=>b.classList.remove('shake'),400); } });
-  if(MATCH.every(m=>done(m.id))){ $('#nx').innerHTML=`<div class="tip">🧩 配對完成！得分 ${matchS()}／5</div>`; nextBtn($('#nx'),'📝 前往第三關測驗'); }
+  if(MATCH.every(m=>done(m.id))){ $('#nx').innerHTML=`<div class="tip">🧩 配對完成！得分 ${matchS()}／10</div>`; nextBtn($('#nx'),'📝 前往第三關測驗'); }
 }
 
 /* ===== 反思單 ===== */
 function reflect(sc,c){
   const r=S.refl;
   const chips=(k,arr)=>`<div class="chips" data-k="${k}">${arr.map(x=>`<button class="chip ${r[k]===x?'on':''}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
-  c.innerHTML=frame(sc)+`<p class="story">三個關鍵時刻都走完了！照著句子提示，把你的想法寫下來。四題都完成才能看總成績。</p>
+  c.innerHTML=frame(sc)+`<p class="story">三個關鍵時刻都走完了！照著句子提示寫一句話，再幫自己打星星，就能看總成績。</p>
     <div class="qbox"><div class="qt"><em>1　找原因</em>這三個時刻裡，你覺得哪一個讓臺灣改變最大？</div>
       ${chips('r1p',['牡丹社事件','清法戰爭與建省','西方人來臺'])}
       <div class="frame-hint">句子提示：我覺得是＿＿，因為它讓臺灣＿＿。</div><textarea id="r1" placeholder="我覺得是……，因為它讓臺灣……">${esc(r.r1)}</textarea></div>
-    <div class="qbox"><div class="qt"><em>2　換位思考</em>如果你是下面其中一個人，你會想對清帝國說什麼？</div>
-      ${chips('r2p',['牡丹社族人','淡水居民','馬偕'])}
-      <div class="frame-hint">句子提示：如果我是＿＿，我會想說＿＿，因為＿＿。</div><textarea id="r2" placeholder="我會想說……，因為……">${esc(r.r2)}</textarea></div>
-    <div class="qbox"><div class="qt"><em>3　學到與好奇</em></div>
-      <label class="frame-hint">今天我學到一件重要的事：</label><input class="ln" id="r3a" value="${esc(r.r3a)}" placeholder="例如：外國勢力侵擾，讓清帝國開始積極建設臺灣">
-      <label class="frame-hint" style="display:block;margin-top:10px">我還想知道：</label><input class="ln" id="r3b" value="${esc(r.r3b)}" placeholder="例如：騰雲號現在在哪裡？"></div>
-    <div class="qbox"><div class="qt"><em>4　自我評分</em>這次探究，你們這組投入的程度有幾顆星？</div>
+    <div class="qbox"><div class="qt"><em>2　自我評分</em>這次探究，你們這組投入的程度有幾顆星？</div>
       <div class="stars" id="stars">${[1,2,3,4,5].map(i=>`<button data-s="${i}" class="${r.star>=i?'on':''}" aria-label="${i} 顆星">★</button>`).join('')}</div></div>
     <div class="err" id="re"></div><div id="nx"></div></div>`;
-  const keep=()=>{ r.r1=$('#r1').value; r.r2=$('#r2').value; r.r3a=$('#r3a').value; r.r3b=$('#r3b').value; save(); };
-  ['#r1','#r2','#r3a','#r3b'].forEach(s=>$(s).addEventListener('input',keep));
+  const keep=()=>{ r.r1=$('#r1').value; save(); };
+  $('#r1').addEventListener('input',keep);
   c.querySelectorAll('.chips').forEach(g=>g.onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; keep(); r[g.dataset.k]=b.dataset.v; save(); g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b)); });
   $('#stars').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; r.star=+b.dataset.s; save(); $('#stars').querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.s<=r.star)); };
   nextBtn($('#nx'),'✅ 交出反思單，看總成績',()=>{
     keep(); const j=(s,n)=>!!junk(s.trim(),n);
     const miss2=[]; if(!r.r1p) miss2.push('第 1 題要先選一個時刻'); if(j(r.r1,10)) miss2.push('第 1 題請用中文寫出完整的句子（至少 10 個中文字）');
-    if(!r.r2p) miss2.push('第 2 題要先選一個人'); if(j(r.r2,10)) miss2.push('第 2 題請用中文寫出完整的句子（至少 10 個中文字）');
-    if(j(r.r3a,4)||j(r.r3b,4)) miss2.push('第 3 題兩格都要用中文寫（各至少 4 個字）'); if(!r.star) miss2.push('第 4 題請選星星');
+    if(!r.star) miss2.push('第 2 題請選星星');
     if(miss2.length){ $('#re').textContent='還差一點：'+miss2.join('、')+'。'; return; }
     r.done=true; save(); go('summary'); });
 }
@@ -544,7 +541,7 @@ function summary(sc,c){
     [60,'C','#f0a040','📖 歷史初探者','繼續加油！再多翻翻課本，一定會進步！'],[0,'D','#e09060','🌱 歷史旅行者','辛苦了！再玩一次，相信你下次會更好！']].find(g=>tot>=g[0]);
   S.title=G[3];
   const sp=[];
-  if(['L1SA','L2SA','L3SA'].every(k=>saS(k)>=8)) sp.push('✨ 史學達人');
+  if(saS('L2SA')>=8&&reflS()>=10) sp.push('✨ 史學達人');
   if(Object.values(S.tt).length>=NBL&&Object.values(S.tt).every(x=>x===1)) sp.push('🎯 T 表全對');
   if([1,2,3].every(n=>S.lock[n]&&S.lock[n].done&&!S.lock[n].wrong&&!S.lock[n].hint)) sp.push('🔐 解碼高手');
   sp.forEach(b=>{ if(!S.badges.includes(b)) S.badges.push(b); }); save(); report();
@@ -573,7 +570,7 @@ const num=v=>String(v||'').replace(/\D/g,'');
 function loginView(){
   $('#sbanner').textContent='🗺️'; $('#sbanner').style.background='linear-gradient(135deg,#101828,#0d1020)'; $('#who').textContent=''; sbar();
   $('#cnt').innerHTML=`<div class="lg fade"><span id="ltag">翰林版 五上第三單元 第2課</span><span class="pg">課本 P.66～75</span>
-    <ol style="margin-top:10px"><li>第一關　牡丹社事件：沈葆楨來臺（約 9 分鐘）</li><li>第二關　清法戰爭與建省：劉銘傳＋T 表（約 13 分鐘）</li><li>第三關　西方人來臺（約 9 分鐘）</li><li>結尾　我的反思單（約 6 分鐘）</li></ol>
+    <ol style="margin-top:10px"><li>第一關　牡丹社事件：沈葆楨來臺（約 8 分鐘）</li><li>第二關　清法戰爭與建省：劉銘傳＋T 表（約 14 分鐘）</li><li>第三關　西方人來臺（約 9 分鐘）</li><li>結尾　一句話反思（約 3 分鐘）</li></ol>
     <div class="tip">📖 請把課本準備好！每一關都有要翻課本才解得開的密碼鎖。</div>
     <div class="row"><label>班級<input id="cls" inputmode="numeric" maxlength="3" placeholder="501" autocomplete="off"></label>
       <label>座號<input id="seat" inputmode="numeric" maxlength="2" placeholder="1" autocomplete="off"></label>

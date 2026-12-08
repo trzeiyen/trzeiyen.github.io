@@ -90,8 +90,7 @@ $('#go').onclick = async ()=>{
   }catch(e){ $('#msg').textContent='讀取失敗，請確認網路與部署權限（存取權需設為「所有人」）。'; }
 };
 $('#mode').onchange = ()=>$('#go').click();
-const TQ=[['L1SA','第一關簡答｜牡丹社事件對族人和清帝國的影響'],['L2SA','第二關簡答｜劉銘傳的建設對臺灣的影響'],['L3SA','第三關簡答｜斯文豪發現許多物種與自然環境的關聯'],
- ['R1','反思 1｜哪一個時刻讓臺灣改變最大？為什麼？'],['R2','反思 2｜如果我是……，我會想對清帝國說'],['R3','反思 3｜學到什麼、還想知道什麼']];
+const TQ=[['L2SA','第二關簡答｜劉銘傳的建設對臺灣的影響'],['R1','反思｜哪一個時刻讓臺灣改變最大？為什麼？']];
 $('#tq').innerHTML=TQ.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
 $('#tq').onchange=drawAnswers;
 function drawAnswers(){
@@ -124,8 +123,8 @@ function render(rows, live){
 $('#csv').onclick = ()=>{
   if(!view.length){ $('#msg').textContent='請先讀取成績。'; return; }
   const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
-  const head=['班級','座號','同組','完成','總分','第一關','第二關','T表','第三關','反思單','自評星數','用時秒','錯誤','稱號','第一關簡答','第二關簡答','第三關簡答','反思1','反思2','反思3'];
-  const body=view.map(r=>{ const t=r.think||{}; return [r.cls,r.seat,q(r.mates.join('、')),r.done?'Y':'',r.score,r.s1,r.s2,r.tt,r.s3,r.rf,r.star,r.secs,r.errors,q(r.title),q(t.L1SA),q(t.L2SA),q(t.L3SA),q(t.R1),q(t.R2),q(t.R3)].join(','); });
+  const head=['班級','座號','同組','完成','總分','第一關','第二關','T表','第三關','反思單','自評星數','用時秒','錯誤','稱號','第二關簡答','反思'];
+  const body=view.map(r=>{ const t=r.think||{}; return [r.cls,r.seat,q(r.mates.join('、')),r.done?'Y':'',r.score,r.s1,r.s2,r.tt,r.s3,r.rf,r.star,r.secs,r.errors,q(r.title),q(t.L2SA),q(t.R1)].join(','); });
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['﻿'+head.join(',')+'\n'+body.join('\n')],{type:'text/csv'}));
   a.download='福爾摩沙守護者-成績.csv'; a.click();
