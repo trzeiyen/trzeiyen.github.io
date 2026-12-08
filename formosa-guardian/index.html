@@ -90,6 +90,11 @@ button{cursor:pointer;touch-action:manipulation}
 textarea{width:100%;min-height:110px;background:#0e0804;border:2px solid #4a3010;color:#f0dfc0;padding:12px;border-radius:12px;font-size:19px;line-height:1.8;resize:vertical}
 textarea:focus,input.ln:focus{outline:none;border-color:var(--gold)}
 .frame-hint{font-size:15px;color:#b09050;margin:2px 0 6px}
+.sent{font-size:20px;line-height:2.7;color:#f0dfc0;padding:2px 4px}
+.fi{display:inline-block;width:6.2em;height:46px;margin:0 4px;padding:0 6px;border:0;border-bottom:3px solid var(--gold);border-radius:8px 8px 0 0;background:#0e0804;color:var(--gold);font-size:19px;font-weight:700;text-align:center;font-family:inherit;vertical-align:middle}
+.fi::placeholder{color:#7a6440;font-weight:400;font-size:15px}
+.fi:focus{outline:none;background:#2a1a08}
+.fi.ok{border-bottom-color:var(--ok);color:#a8f090}.fi.no{border-bottom-color:#b04040}
 /* T表 */
 .tt{width:100%;border-collapse:separate;border-spacing:0;background:#1a1208;border:2px solid var(--gold);border-radius:14px;overflow:hidden;font-size:17px}
 .tt th{padding:10px;font-size:22px;font-weight:900;border-bottom:2px solid var(--gold)}
@@ -230,6 +235,20 @@ function junk(t,min){
   return '';
 }
 const CAUSE=['因為','所以','因此','讓','使','造成','導致'];
+// 句型填空：學生只要在（　）裡填詞
+const FRAME = {
+  L2SA:{q:'劉銘傳的建設對臺灣有什麼影響？把句子填完整。',
+    parts:['因為劉銘傳修建了',{k:'a',ph:'哪一項建設',ok:['鐵路','輪船','電報','火車'],tip:'第 1 格：鐵路、輪船、電報選一個'},
+      '，所以臺灣的',{k:'b',ph:'什麼',ok:['交通','運輸','消息','訊息','溝通','往來','傳遞','聯絡'],tip:'第 2 格：想想是交通，還是消息的傳遞'},
+      '變得更',{k:'c',ph:'怎麼樣',ok:['快','方便','便利','容易','順暢','迅速'],tip:'第 3 格：變得更快？更方便？'},
+      '，讓臺灣邁向',{k:'d',ph:'什麼',ok:['現代化','現代'],tip:'第 4 格：翻到課本 P.69 最後一句'},'發展的起點。']}
+};
+function gradeFrame(id,v){
+  const B=FRAME[id].parts.filter(x=>typeof x==='object'), hit=B.filter(b=>has(v[b.k]||'',b.ok));
+  const s=Math.round(10*hit.length/B.length), miss=B.filter(b=>!hit.includes(b));
+  const c= s>=10?'太棒了！四格都填對，句子說得很完整。': s>=7?'很不錯！只差一點點。': s>=5?'有抓到一半的重點，再翻翻課本。':'再想想看，翻到課本 P.69 找答案。';
+  return {s,c,tip:miss.length?miss.map(b=>b.tip).join('；'):'繼續保持！',hits:hit.map(b=>b.k)};
+}
 function gradeSA(id,ans){
   const r=SA[id], t=ans.trim(), n=(t.match(/[一-鿿]/g)||[]).length;
   let m=0; r.g.forEach(g=>{ if(has(t,g)) m++; });
@@ -301,9 +320,9 @@ const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(
 
 /* ===== 計分（滿分 100）=====
    第一關 25：密碼鎖 5＋選擇題 2 題×10
-   第二關 25：密碼鎖 5＋選擇題 2 題×5＋簡答 10（全遊戲唯一的簡答）
+   第二關 25：密碼鎖 5＋選擇題 2 題×5＋句型填空 10（4 格，每格 2.5）
    第三關 25：密碼鎖 5＋人物配對 10＋選擇題 1 題×10
-   T 表 15、反思單 10（寫一句 7＋自評星星 3） */
+   T 表 15、反思單 10（選時刻＋句型填空 7＋自評星星 3） */
 function lockS(n){ const l=S.lock[n]; return l&&l.done?Math.max(1,5-(l.wrong||0)-(l.hint?2:0)):0; }
 function mcS(set){ const per=set==='L2'?5:10; return MCQ[set].reduce((s,q)=>s+(S.mc[q.id]&&S.mc[q.id].first?per:0),0); }
 function saS(id){ return S.sa[id]?S.sa[id].s:0; }
@@ -312,7 +331,7 @@ function blanks(){ const out=[]; const scan=t=>{ (Array.isArray(t)?t:[t]).forEac
 const NBL=blanks();
 function ttS(){ const done=Object.values(S.tt); if(done.length<NBL) return Math.round(15*done.filter(x=>x===1).length/NBL); return Math.round(15*done.filter(x=>x===1).length/NBL); }
 function matchS(){ const v=Object.values(S.match); return Math.round(10*v.filter(x=>x===1).length/MATCH.length); }
-function reflS(){ const r=S.refl; if(!r.done) return 0; return 5+(has(r.r1,['因為','所以','讓','使','造成'])?2:0)+(r.star?3:0); }
+function reflS(){ const r=S.refl; if(!r.done) return 0; return 5+(((r.r1||'').match(/[\u4e00-\u9fff]/g)||[]).length>=3?2:0)+(r.star?3:0); }
 function parts(){ return {s1:lockS(1)+mcS('L1'), s2:lockS(2)+mcS('L2')+saS('L2SA'), tt:ttS(), s3:lockS(3)+matchS()+mcS('L3'), rf:Math.min(10,reflS())}; }
 function total(){ const p=parts(); return p.s1+p.s2+p.tt+p.s3+p.rf; }
 function cleared(){ return ['s1quiz','s2quiz','s3quiz'].filter(k=>ORDER.indexOf(S.scene)>ORDER.indexOf(k)).length; }
@@ -325,7 +344,7 @@ function report(){
   post(Object.assign(base(),{type:'score',cleared:cleared(),score:total(),s1:p.s1,s2:p.s2,tt:p.tt,s3:p.s3,rf:p.rf,secs:secs(),errors:S.errors,wrongBy:S.wrongBy,
     title:S.title||'',badges:S.badges,star:r.star,
     think:{L1SA:(S.sa.L1SA||{}).a||'',L2SA:(S.sa.L2SA||{}).a||'',L3SA:(S.sa.L3SA||{}).a||'',
-      R1:r.r1?('【'+r.r1p+'】'+r.r1):'',R2:r.r2?('【如果我是'+r.r2p+'】'+r.r2):'',R3:r.r3a?('學到：'+r.r3a+'／還想知道：'+r.r3b):'',
+      R1:r.r1?('【'+r.r1p+'】我覺得「'+r.r1p+'」讓臺灣改變最大，因為它讓臺灣'+r.r1+'。'):'',R2:r.r2?('【如果我是'+r.r2p+'】'+r.r2):'',R3:r.r3a?('學到：'+r.r3a+'／還想知道：'+r.r3b):'',
       C1:S.picks.s1a!==undefined?String(S.picks.s1a+1):'',C2:S.picks.s2a!==undefined?String(S.picks.s2a+1):''}}));
 }
 let liveAt=0,liveSig='';
@@ -430,7 +449,7 @@ function lock(sc,c){
 /* ===== 測驗 ===== */
 function quiz(sc,c){
   const set=MCQ[sc.quiz], sid=sc.sa;
-  c.innerHTML=frame(sc)+`<p class="story">選擇題選到對為止，但只有「第一次就選對」才得分。${sid?'簡答題寫完按送出。':''}</p><div id="qs"></div><div id="nx"></div></div>`;
+  c.innerHTML=frame(sc)+`<p class="story">選擇題選到對為止，但只有「第一次就選對」才得分。${sid?'最後把句子的空格填完，按送出。':''}</p><div id="qs"></div><div id="nx"></div></div>`;
   const qs=$('#qs');
   set.forEach((q,qi)=>{
     const st=S.mc[q.id]=S.mc[q.id]||{tries:[],first:false,done:false};
@@ -444,17 +463,20 @@ function quiz(sc,c){
   });
   const sa=sid&&S.sa[sid], d=document.createElement('div'); d.className='qbox';
   if(sid){
-  const canRedo=sa&&sa.s<8&&!sa.redo;   // 沒拿到 8 分，可以修改一次
-  d.innerHTML=`<div class="qt"><em>簡答</em>${esc(SA[sid].q)}</div>
-    ${sa?`<div class="fb">你的回答：${esc(sa.a)}</div><div class="fb">【分數】${sa.s}／10　【評語】${esc(sa.c)}<br>【可以加強】${esc(sa.tip)}</div>`:''}
-    ${!sa||canRedo?`${canRedo?'<div class="frame-hint" style="margin-top:10px">✏️ 你有一次修改的機會，改完再送出，會用新的答案評分。</div>':''}
-      <div class="frame-hint">可以這樣開頭：${esc(SA[sid].ph)}</div><textarea id="ta" placeholder="寫 2～3 句，說出原因會更好">${sa?esc(sa.a):''}</textarea><div class="err" id="se"></div>
-      <button class="btn green" id="sub">${canRedo?'✏️ 送出修改後的答案':'✅ 送出簡答'}</button>`:''}`;
+  const F=FRAME[sid], canRedo=sa&&sa.s<8&&!sa.redo;   // 沒拿到 8 分，可以修改一次
+  const v=(sa&&sa.v)||{}, editable=!sa||canRedo;
+  const line=F.parts.map(x=>typeof x==='string'?esc(x):(editable?`<input class="fi" data-k="${x.k}" placeholder="${esc(x.ph)}" value="${esc(v[x.k]||'')}" maxlength="8" autocomplete="off">`:`<span class="fi ${sa.hits.includes(x.k)?'ok':'no'}" style="width:auto;min-width:4em;line-height:46px">${esc(v[x.k]||'')}</span>`)).join('');
+  d.innerHTML=`<div class="qt"><em>句型填空</em>${esc(F.q)}</div><div class="sent">${line}</div>
+    ${sa?`<div class="fb">【分數】${sa.s}／10　【評語】${esc(sa.c)}<br>【可以加強】${esc(sa.tip)}</div>`:''}
+    ${editable?`${canRedo?'<div class="frame-hint" style="margin-top:10px">✏️ 你有一次修改的機會，改完再送出，會用新的答案評分。</div>':''}
+      <div class="err" id="se"></div><button class="btn green" id="sub">${canRedo?'✏️ 送出修改後的答案':'✅ 送出'}</button>`:''}`;
   qs.appendChild(d);
-  if(!sa||canRedo) $('#sub').onclick=()=>{ const a=$('#ta').value.trim(), bad=junk(a,10);
-    if(bad){ $('#se').textContent=bad; return; }
-    if(sa&&a===sa.a){ $('#se').textContent='答案還沒有修改喔。'; return; }
-    S.sa[sid]=Object.assign({a,redo:!!sa},gradeSA(sid,a)); save(); report(); quiz(sc,c); };
+  if(editable) $('#sub').onclick=()=>{
+    const nv={}; d.querySelectorAll('.fi[data-k]').forEach(i=>nv[i.dataset.k]=i.value.trim());
+    if(Object.values(nv).some(t=>!/[\u4e00-\u9fff]/.test(t))){ $('#se').textContent='每一格都要用中文填寫喔。'; return; }
+    if(sa&&JSON.stringify(nv)===JSON.stringify(sa.v)){ $('#se').textContent='答案還沒有修改喔。'; return; }
+    const a=F.parts.map(x=>typeof x==='string'?x:'（'+nv[x.k]+'）').join('');
+    S.sa[sid]=Object.assign({a,v:nv,redo:!!sa},gradeFrame(sid,nv)); save(); report(); quiz(sc,c); };
   }
   const allDone=set.every(q=>S.mc[q.id].done)&&(!sid||S.sa[sid]);
   if(allDone){
@@ -514,20 +536,20 @@ function match(sc,c){
 function reflect(sc,c){
   const r=S.refl;
   const chips=(k,arr)=>`<div class="chips" data-k="${k}">${arr.map(x=>`<button class="chip ${r[k]===x?'on':''}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
-  c.innerHTML=frame(sc)+`<p class="story">三個關鍵時刻都走完了！照著句子提示寫一句話，再幫自己打星星，就能看總成績。</p>
-    <div class="qbox"><div class="qt"><em>1　找原因</em>這三個時刻裡，你覺得哪一個讓臺灣改變最大？</div>
+  c.innerHTML=frame(sc)+`<p class="story">三個關鍵時刻都走完了！選一個時刻、把句子填完整，再幫自己打星星，就能看總成績。</p>
+    <div class="qbox"><div class="qt"><em>1　找原因</em>先選一個時刻，再把句子填完整。</div>
       ${chips('r1p',['牡丹社事件','清法戰爭與建省','西方人來臺'])}
-      <div class="frame-hint">句子提示：我覺得是＿＿，因為它讓臺灣＿＿。</div><textarea id="r1" placeholder="我覺得是……，因為它讓臺灣……">${esc(r.r1)}</textarea></div>
+      <div class="sent">我覺得「<b style="color:var(--gold)" id="r1show">${esc(r.r1p||'（先選上面一個）')}</b>」讓臺灣改變最大，因為它讓臺灣<input class="fi" id="r1" style="width:9em" maxlength="14" placeholder="變得怎麼樣" value="${esc(r.r1)}" autocomplete="off">。</div></div>
     <div class="qbox"><div class="qt"><em>2　自我評分</em>這次探究，你們這組投入的程度有幾顆星？</div>
       <div class="stars" id="stars">${[1,2,3,4,5].map(i=>`<button data-s="${i}" class="${r.star>=i?'on':''}" aria-label="${i} 顆星">★</button>`).join('')}</div></div>
     <div class="err" id="re"></div><div id="nx"></div></div>`;
   const keep=()=>{ r.r1=$('#r1').value; save(); };
   $('#r1').addEventListener('input',keep);
-  c.querySelectorAll('.chips').forEach(g=>g.onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; keep(); r[g.dataset.k]=b.dataset.v; save(); g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b)); });
+  c.querySelectorAll('.chips').forEach(g=>g.onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; keep(); r[g.dataset.k]=b.dataset.v; save(); g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b)); if(g.dataset.k==='r1p') $('#r1show').textContent=r.r1p; });
   $('#stars').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; r.star=+b.dataset.s; save(); $('#stars').querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.s<=r.star)); };
   nextBtn($('#nx'),'✅ 交出反思單，看總成績',()=>{
     keep(); const j=(s,n)=>!!junk(s.trim(),n);
-    const miss2=[]; if(!r.r1p) miss2.push('第 1 題要先選一個時刻'); if(j(r.r1,10)) miss2.push('第 1 題請用中文寫出完整的句子（至少 10 個中文字）');
+    const miss2=[]; if(!r.r1p) miss2.push('第 1 題要先選一個時刻'); if(j(r.r1,2)) miss2.push('第 1 題的空格請用中文填寫（至少 2 個字）');
     if(!r.star) miss2.push('第 2 題請選星星');
     if(miss2.length){ $('#re').textContent='還差一點：'+miss2.join('、')+'。'; return; }
     r.done=true; save(); go('summary'); });
