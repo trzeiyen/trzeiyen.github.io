@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>福爾摩沙守護者：穿越時空的旅人</title>
+<meta name="claude:search" content="五年級社會科的歷史冒險遊戲，學生小組共用平板，穿越牡丹社事件、清法戰爭與臺灣建省、西方人來臺三個時刻。每關和歷史人物對話、翻課本解開年份密碼鎖、作答選擇與簡答，中間完成沈葆楨與劉銘傳的比較 T 表，最後填寫引導式反思單。深色金棕色的 RPG 風格畫面。">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap');
+:root{--bg:#0e0c08;--card:#1c1208;--deep:#140e04;--line:#6a4c10;--gold:#ffd060;--gold2:#ffb828;--txt:#f0e6d0;--soft:#c8b088;--ok:#70c050;--okbg:#1a3018;--bad:#e08080;--badbg:#3a1010;--blue:#90c8f0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:19px/1.75 'Noto Serif TC','PMingLiU',serif;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+#app{max-width:960px;margin:0 auto;padding:10px max(10px,env(safe-area-inset-left)) 30px}
+.frame{background:linear-gradient(170deg,#1c1208,#0e0c08);border:2px solid #7a5c14;border-radius:16px;overflow:hidden;box-shadow:0 0 50px rgba(150,100,0,.2)}
+#hdr{background:linear-gradient(90deg,#32180a,#6e340e,#32180a);padding:14px 16px;text-align:center;border-bottom:2px solid #7a5c14}
+#hdr h1{margin:0;font-size:clamp(26px,4vw,34px);font-weight:900;color:var(--gold);letter-spacing:4px;text-shadow:0 0 10px rgba(255,170,0,.4)}
+#hdr p{margin:2px 0 0;font-size:15px;color:#d0a060;letter-spacing:1px}
+#who{font-size:15px;color:var(--soft);margin-top:4px;font-weight:700}
+#sbar{display:flex;align-items:flex-start;justify-content:center;background:var(--deep);border-bottom:1px solid #3a2800;padding:8px 6px;gap:0;flex-wrap:nowrap;overflow-x:auto}
+.sd{display:flex;flex-direction:column;align-items:center;opacity:.35;transition:opacity .35s;flex:none}
+.sd.active{opacity:1}.sd.done{opacity:.8}
+.sd .dot{width:36px;height:36px;border-radius:50%;background:#2e1800;border:2px solid var(--line);display:grid;place-items:center;font-size:19px}
+.sd.active .dot{background:#6a3010;border-color:var(--gold);box-shadow:0 0 8px rgba(255,190,0,.4)}
+.sd.done .dot{background:#1e3818;border-color:#509040}
+.sd .sl{font-size:13px;color:#c09040;text-align:center;line-height:1.3;margin-top:3px;white-space:nowrap}
+.sline{width:clamp(14px,4vw,34px);height:2px;background:#2e2000;margin-top:18px;flex:none}.sline.done{background:#509040}
+#sbanner{height:120px;display:grid;place-items:center;font-size:64px;transition:background .5s}
+#cnt{padding:18px clamp(14px,3vw,26px) 24px}
+#ltag{display:inline-block;background:#2e1800;border:1px solid var(--line);color:var(--gold);font-size:15px;padding:3px 14px;border-radius:20px;margin-bottom:10px;letter-spacing:1px;font-weight:700}
+.pg{display:inline-block;margin-left:6px;font-size:14px;color:#1c1208;background:var(--gold2);border-radius:20px;padding:2px 10px;font-weight:900;font-family:system-ui,sans-serif}
+.story{color:#ecdcb4;white-space:pre-line;margin:0 0 12px}
+.tip{background:rgba(255,185,40,.08);border-left:4px solid var(--gold2);padding:10px 14px;margin:0 0 14px;font-size:16px;color:var(--gold2);border-radius:0 8px 8px 0}
+.btn{display:block;width:100%;background:linear-gradient(90deg,#281400,#422000);border:2px solid var(--line);color:#f0dfc0;padding:12px 16px;min-height:56px;border-radius:12px;text-align:left;transition:transform .15s,border-color .15s;margin-top:10px;font-weight:700}
+.btn:active{transform:translateX(4px);border-color:var(--gold)}
+.btn.green{background:linear-gradient(90deg,#142010,#203018);border-color:#509040;text-align:center}
+.btn.ghost{background:transparent;border-color:#5a4420;color:var(--soft);text-align:center;font-weight:500}
+.btn[disabled]{opacity:.4;cursor:default}
+.fade{animation:fi .35s ease}
+@keyframes fi{from{opacity:0;transform:translateY(7px)}}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.shake{animation:shake .3s}
+.err{color:var(--bad);font-weight:700;min-height:1.6em;margin-top:6px}
+/* 登入 */
+.lg{max-width:620px;margin:0 auto}
+.lg ol{margin:0 0 14px;padding-left:24px;color:var(--soft);font-size:17px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row label{flex:1 1 120px;font-weight:700;font-size:16px;color:var(--gold)}
+.row label.opt{color:var(--soft)}
+.row input{display:block;width:100%;height:56px;margin-top:4px;font-size:24px;text-align:center;border:2px solid var(--line);border-radius:12px;background:#0e0804;color:var(--txt);font-family:system-ui,sans-serif}
+.row input:focus{outline:none;border-color:var(--gold)}
+.credit{text-align:center;margin-top:16px;font-size:14px;color:#a08050;font-weight:700}
+/* 對話 */
+.ctabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ctab{background:#281400;border:2px solid #4a3010;color:#c09050;padding:8px 16px;min-height:48px;border-radius:10px;font-weight:700}
+.ctab.on{background:#5a3010;border-color:var(--gold);color:var(--gold)}
+.ctab small{display:block;font-size:12px;font-weight:500;color:#a08050;line-height:1.2}
+.chat{background:#180e04;border:1px solid #3a2800;border-radius:12px;min-height:170px;max-height:320px;overflow-y:auto;padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:88%;padding:9px 13px;border-radius:12px;font-size:17px;line-height:1.85}
+.msg.u{background:#2a1800;border:1px solid #5a3800;align-self:flex-end}
+.msg.a{background:#1a2a18;border:1px solid #3a5030;align-self:flex-start;color:#cfe8c0}
+.msg.sys{align-self:center;color:#a09060;font-size:15px;border:1px dashed #3a3020}
+.msg.typing{color:#809070;font-style:italic;align-self:flex-start}
+.pq{display:grid;gap:8px}
+.pqb{background:#1e1208;border:2px solid #4a3810;color:#e0c888;padding:10px 14px;min-height:52px;border-radius:10px;text-align:left;font-weight:700}
+.pqb.used{opacity:.45;text-decoration:line-through;cursor:default}
+.cnt{font-size:15px;color:var(--soft);margin-top:8px}
+/* 密碼鎖 */
+.lock{max-width:440px;margin:6px auto 0;background:#1a1208;border:2px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+.lock .q{font-weight:700;color:#f0dfc0;margin-bottom:10px}
+.digits{display:flex;justify-content:center;gap:10px;margin:8px 0 12px}
+.digits span{width:58px;height:70px;border-radius:12px;background:#0e0804;border:2px solid var(--line);display:grid;place-items:center;font-size:36px;font-weight:900;color:var(--gold);font-family:system-ui,sans-serif}
+.digits.ok span{border-color:var(--ok);color:var(--ok)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{min-height:58px;border-radius:12px;border:2px solid #4a3810;background:#281400;font-size:26px;font-weight:900;font-family:system-ui,sans-serif;color:#f0dfc0}
+.pad button.go{background:#203018;border-color:#509040;font-size:19px}
+.hintb{margin-top:10px;background:none;border:1px dashed #6a5020;color:var(--gold2);border-radius:10px;padding:8px 14px;min-height:46px;font-weight:700}
+/* 選擇題、簡答 */
+.qbox{background:#170f05;border:1px solid #3a2800;border-radius:14px;padding:14px;margin-bottom:14px}
+.qt{font-weight:700;color:#f6e6c6;margin-bottom:8px}
+.qt em{font-style:normal;color:var(--gold2);font-size:15px;margin-right:6px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;text-align:left;padding:8px 14px;border:2px solid #3a2800;border-radius:12px;background:#1e1408;color:#e0d0a8;font-weight:700}
+.opts button.ok{background:var(--okbg);border-color:var(--ok);color:#a8f090}
+.opts button.no{background:var(--badbg);border-color:#b04040;color:var(--bad)}
+.opts.done button{cursor:default}
+.fb{margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(255,185,40,.07);border:1px solid #6a5020;color:#e8d080;font-size:17px}
+textarea{width:100%;min-height:110px;background:#0e0804;border:2px solid #4a3010;color:#f0dfc0;padding:12px;border-radius:12px;font-size:19px;line-height:1.8;resize:vertical}
+textarea:focus,input.ln:focus{outline:none;border-color:var(--gold)}
+.frame-hint{font-size:15px;color:#b09050;margin:2px 0 6px}
+/* T表 */
+.tt{width:100%;border-collapse:separate;border-spacing:0;background:#1a1208;border:2px solid var(--gold);border-radius:14px;overflow:hidden;font-size:17px}
+.tt th{padding:10px;font-size:22px;font-weight:900;border-bottom:2px solid var(--gold)}
+.tt th.l{color:#ff9a7a}.tt th.r{color:var(--blue)}
+.tt th.m,.tt td.m{width:17%;text-align:center;background:#3a2408;color:var(--gold);font-weight:900}
+.tt td{padding:10px 12px;border-top:1px solid #3a2800;vertical-align:middle;line-height:2.1}
+.tt ol{margin:0;padding-left:1.3em}
+.bk{display:inline-block;min-width:3.6em;min-height:40px;padding:0 10px;margin:0 2px;border:0;border-bottom:3px dashed #a08050;border-radius:8px 8px 0 0;background:#3a2a14;color:#a08050;font-weight:900;vertical-align:middle;line-height:40px}
+.bk.cur{outline:3px solid var(--gold);outline-offset:1px}
+.bk.on{background:transparent;color:#ff9a7a;border-bottom-color:#ff9a7a;cursor:default}
+.bk.on.first{color:#a8f090;border-bottom-color:#70c050}
+@media(max-width:720px){.tt,.tt tbody,.tt tr,.tt td{display:block;width:100%!important}.tt thead{display:none}.tt td.l::before{content:'沈葆楨';display:block;color:#ff9a7a;font-size:14px}.tt td.r::before{content:'劉銘傳';display:block;color:var(--blue);font-size:14px}}
+.pop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:30;padding:16px}
+.pop.on{display:grid}
+.pop .in{background:#1c1208;border:2px solid var(--gold);border-radius:16px;padding:16px;width:min(420px,100%)}
+.pop .ctx{font-size:16px;color:var(--soft);margin-bottom:10px}
+/* 配對 */
+.match{display:grid;grid-template-columns:1fr 1.5fr;gap:12px}
+@media(max-width:640px){.match{grid-template-columns:1fr}}
+.match .col{display:grid;gap:8px;align-content:start}
+.mc{min-height:58px;border-radius:12px;border:2px solid #4a3810;background:#1e1408;color:#e8d4a8;font-weight:700;padding:8px 12px;text-align:left}
+.mc.sel{border-color:var(--gold);background:#3a2408}
+.mc.done{border-color:var(--ok);background:var(--okbg);color:#a8f090;cursor:default}
+/* 反思 */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.chip{min-height:46px;padding:6px 14px;border-radius:99px;border:2px solid #4a3810;background:#1e1408;color:#e0c888;font-weight:700}
+.chip.on{border-color:var(--gold);background:#5a3010;color:var(--gold)}
+input.ln{width:100%;height:52px;background:#0e0804;border:2px solid #4a3010;color:#f0dfc0;padding:0 12px;border-radius:10px;font-size:19px;margin-top:4px}
+.stars{display:flex;gap:6px}
+.stars button{font-size:36px;background:none;border:0;color:#4a3810;min-width:52px;min-height:52px}
+.stars button.on{color:var(--gold)}
+/* 總結 */
+.brk{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+.brk div{background:#1a1208;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:14px;color:#c0a060}
+.brk b{display:block;font-size:24px;color:var(--gold);font-family:system-ui,sans-serif}
+.badge{display:inline-block;background:#2e1800;border:1px solid var(--gold);color:var(--gold);padding:4px 14px;border-radius:20px;font-size:15px;margin:3px}
+.badge.sp{background:#2a1040;border-color:#c080ff;color:#d0a0ff}
+.sumbox{background:rgba(255,190,40,.05);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+.sumbox h3{color:var(--gold);margin:0 0 6px;font-size:19px}
+.sumbox p{font-size:17px;color:#d8c498;margin:8px 0 0}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(520px,92vw);background:#2a1a08;border:2px solid var(--gold);color:#fff;border-radius:16px;padding:12px 16px;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;font-weight:700}
+.toast.on{display:block;animation:fi .3s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="frame">
+  <div id="hdr"><h1>⚔️ 福爾摩沙守護者</h1><p>穿越時空的旅人｜牡丹社事件・清法戰爭・西方人來臺</p><div id="who"></div></div>
+  <div id="sbar"></div>
+  <div id="sbanner"></div>
+  <div id="cnt"></div>
+</div></div>
+<div class="pop" id="pop"><div class="in" id="popIn"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 設定 ===== */
+// 與〈穿越清帝國大逃脫〉共用同一個 Apps Script（成績存在「守護者-成績」工作表）
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzqfvkWjqjGsLnnDsFNqlfvwluKJmvKC1KPbZjzwebmnk8PfmVhxOeSMGQUrRAP2fkVAg/exec';
+const ONLINE = /github\.io$/.test(location.hostname);   // 只有放在 GitHub 網站上才上傳成績，預覽時不會寫進後台
+const GAME_ID = 'formosa';
+const KEY = 'formosa-v2';
+
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const has = (t,arr)=>arr.some(k=>t.includes(k));
+let S = null;
+
+/* =====================================================================
+   內容（只取自翰林版五上第三單元第2課 P.66～75）
+   ===================================================================== */
+const CHARS = {
+  shen:{name:'沈葆楨',icon:'🎖️',role:'清帝國官員',qs:[
+    {q:'你為什麼要來臺灣？',a:'西元1874年，日本以琉球人民在臺灣南端遭殺害為藉口，出兵攻打牡丹社等部落。這件事讓朝廷驚覺外國勢力對臺灣的野心，所以派本官來臺灣防範，並推動各項建設。'},
+    {q:'你在臺灣做了哪些建設？',a:'第一，在南部港口設置西式砲臺，臺南的二鯤鯓砲臺，就是本官在臺灣修建的第一座西式砲臺。第二，興建恆春城，城牆做成凹凸狀，可以掩護，也方便射擊。第三，調派駐防軍隊。'},
+    {q:'牡丹社事件後，朝廷的想法有什麼改變？',a:'以前朝廷對臺灣的防禦不夠重視。牡丹社事件之後，朝廷重新調整治理臺灣的策略，開始重視臺灣的海防建設，防範未來可能的軍事衝突。'}]},
+  paiwan:{name:'牡丹社族人',icon:'🏹',role:'臺灣南部的原住民族',qs:[
+    {q:'琉球人來的時候發生了什麼事？',a:'西元1871年，一群琉球人遇到颱風，漂流到臺灣南端，誤闖進了我們的部落。雙方語言不通、彼此不了解，最後發生衝突，有人因此被殺害。'},
+    {q:'日本軍隊來了以後呢？',a:'三年後，日本用這件事當藉口，派兵從臺灣南部登陸，攻打牡丹社等部落。這裡是祖先留下的家園，族人為了保護部落而抵抗，付出了很大的代價。'},
+    {q:'「愛與和平」紀念碑是怎麼來的？',a:'很多年以後，族人的後代和日本人的後代互相拜訪，一起立下「愛與和平」紀念碑。碑上大家一起喝東西的樣子，代表放下仇恨、彼此和解，記住歷史，也珍惜和平。'}]},
+  liu:{name:'劉銘傳',icon:'🪖',role:'臺灣首任巡撫',qs:[
+    {q:'你為什麼來臺灣？',a:'西元1884年，清帝國與法國發生戰爭，戰火波及臺灣的基隆與淡水等地。朝廷派本官來臺灣指揮作戰，阻擋法軍入侵。'},
+    {q:'臺灣建省是怎麼一回事？',a:'經過清法戰爭，朝廷更重視臺灣的經營。西元1885年，朝廷宣布原本屬於福建省的臺灣建省，並任命本官為首任巡撫，積極建設臺灣。'},
+    {q:'你推動了哪些建設？',a:'本官修建基隆到新竹之間的鐵路，騰雲號就是那時購入的火車頭；購置新式輪船，通行兩岸；架設電報系統，遠距離溝通更快速，也有助於掌握軍事情報。這些都是臺灣邁向現代化的起點！'}]},
+  tamsui:{name:'淡水居民',icon:'🧺',role:'住在淡水港邊的人',qs:[
+    {q:'清法戰爭時，你們家附近發生了什麼事？',a:'法國的軍艦開到基隆和淡水，砲聲轟隆隆，大家都嚇壞了。我們只能躲起來，希望官兵擋住法軍，保住我們的家。'},
+    {q:'戰爭結束後，你覺得朝廷有什麼不一樣？',a:'以前朝廷好像離我們很遠。打完仗以後，朝廷更重視臺灣的經營，臺灣還建省了，派了巡撫來，開始做很多建設。'},
+    {q:'新的建設讓生活有什麼改變？',a:'鐵路通了以後，坐火車比走路快多了！輪船可以往來兩岸，電報讓遠方的消息一下子就傳到。交通運輸和訊息傳遞都方便很多。'}]},
+  swinhoe:{name:'斯文豪',icon:'🦜',role:'英國外交官',qs:[
+    {q:'你為什麼來臺灣？',a:'清帝國統治後期，允許外國人士來臺灣從事外交、調查研究等工作。我是英國人，以外交官員的身分來到臺灣。'},
+    {q:'你在臺灣做了什麼研究？',a:'我深入臺灣的山林，調查鳥類、蛙類和哺乳類等動物，發表了很多篇研究報告。我寫的《福爾摩沙鳥類誌》，是臺灣第一份鳥類紀錄。'},
+    {q:'為什麼很多動物用你的名字？',a:'臺灣許多新物種是我發現的，所以用我的名字命名，像斯文豪氏攀蜥、斯文豪氏赤蛙、斯文豪氏游蛇。臺灣將近三分之一的鳥類也是我發現的喔！'}]},
+  maxwell:{name:'馬雅各',icon:'🩺',role:'在南部傳教的醫生',qs:[
+    {q:'你在臺灣做什麼？',a:'開港通商後，我來到臺灣南部傳教，開設了全臺第一座西式醫館，把醫病和傳教結合在一起。'},
+    {q:'一開始大家歡迎你嗎？',a:'一點也不！我在臺南傳教和行醫時，受到謠言影響，引起當地人排斥。'},
+    {q:'後來大家怎麼改變想法？',a:'我努力不懈，協助許多病患擺脫病痛。慢慢的，人們開始相信西醫，也願意聽聽基督教的福音。'}]},
+  mackay:{name:'馬偕',icon:'⛪',role:'在北部傳教的牧師',qs:[
+    {q:'你怎麼在臺灣傳教？',a:'西元1872年我抵達淡水。為了傳教，我努力學漢文和台語，也用免費拔牙的方式接近民眾，幫大家解除病痛。'},
+    {q:'你辦了哪些學校？',a:'我創辦理學堂大書院，傳授現代教育科目，培養在地的傳教人才；也設立淡水女學堂，提倡女子教育，讓女孩也能讀書。'},
+    {q:'你遇過什麼困難？',a:'有人破壞我的海報、對我吐口水。法國出兵攻打北臺灣時，我設立的教堂還被民眾燒毀。但我沒有放棄，繼續在理學堂大書院授課。'}]}
+};
+
+// T 表：[[答案|干擾1|干擾2]] 會變成可點的空格
+const TROWS = [
+  ['（[[牡丹社|林爽文|恆春]]）事件','來臺原因','清（[[法|英|日]]）戰爭'],
+  ['西元（[[1874|1871|1884]]）年','來臺時間','西元（[[1884|1874|1885]]）年'],
+  ['西元 1871 年琉球人民漂流到臺灣南端遭殺害，（[[日本|法國|英國]]）以此為藉口，出兵攻打（[[牡丹社|噶瑪蘭|淡水]]）等部落','事件經過','清帝國與法國發生戰爭，戰火波及（[[基隆|安平|打狗]]）與（[[淡水|恆春|鹿港]]）'],
+  ['清帝國驚覺外國勢力對臺灣的野心，開始重視（[[海防|開墾|通商]]），派他來臺','來臺任務','來臺（[[指揮|傳教|經商]]）作戰；西元 1885 年臺灣（[[建省|開港|劃界]]），擔任首任（[[巡撫|知縣|領事]]）'],
+  [['在南部港口設置西式（[[砲臺|醫館|洋行]]）：二鯤鯓砲臺是他在臺灣修建的第一座西式砲臺','興建（[[恆春|府城|鹿港]]）城','調派駐防（[[軍隊|商船|工人]]）'],'主要建設',['修建（[[基隆|淡水|安平]]）到（[[新竹|臺南|恆春]]）的鐵路','購置新式（[[輪船|砲臺|水圳]]），通行兩岸','架設（[[電報|水圳|城牆]]）系統']],
+  ['加強（[[海防|農業|教育]]），防範外國侵略','建設重點','推動交通建設，成為臺灣邁向（[[現代化|漢人文化|農業]]）發展的起點']
+];
+const TTHINK = ['都是因為（[[外國勢力|民變械鬥|移民增加]]）侵擾臺灣，才被派來臺灣。','外國勢力不斷侵擾，促使清帝國開始（[[積極|減少|停止]]）建設臺灣。'];
+
+const MATCH = [
+  {id:'sw',who:'🦜 斯文豪',what:'深入山林調查動物，許多新物種以他命名'},
+  {id:'mx',who:'🩺 馬雅各',what:'在臺灣南部開設全臺第一座西式醫館'},
+  {id:'mk',who:'⛪ 馬偕',what:'創辦理學堂大書院、淡水女學堂'},
+  {id:'bc',who:'📰 巴克禮',what:'發行臺灣第一份報紙「臺灣府城教會報」'}
+];
+
+// 簡答評分：兩組關鍵字，各命中一組加分
+const SA = {
+  L1SA:{q:'牡丹社事件對「牡丹社族人」和「清帝國」各帶來什麼影響？',ph:'對牡丹社族人來說……；對清帝國來說……',
+    g:[['族人','部落','家園','攻打','抵抗','保護','代價','死','傷'],['砲臺','恆春','海防','防禦','建設','軍隊','重視','防範']],
+    tips:['說說牡丹社族人遇到了什麼（部落被攻打、為保護家園抵抗）','再說說清帝國後來做了什麼改變（重視海防、蓋砲臺、恆春城）']},
+  L2SA:{q:'劉銘傳在臺灣推動的建設（鐵路、輪船、電報），對臺灣有什麼影響？',ph:'因為有了……，所以……',
+    g:[['交通','運輸','訊息','消息','溝通','電報','鐵路','火車','輪船'],['快','方便','現代化','發展','改變','生活','軍事','情報']],
+    tips:['先說出一項建設（例如鐵路或電報）','再說它讓什麼變得更快、更方便，或讓臺灣走向現代化']},
+  L3SA:{q:'斯文豪在臺灣發現許多新物種，這和臺灣的自然環境有什麼關聯？',ph:'臺灣的自然環境……，所以……',
+    g:[['山林','森林','山','自然','環境','氣候','海拔','地形'],['多','豐富','不同','種類','物種','所以','因此','多樣']],
+    tips:['想想斯文豪去了哪裡調查（臺灣的山林）','再說說臺灣的環境為什麼能住著很多種不同的動物']}
+};
+// 擋掉亂打的答案：要有足夠的中文字，而且不能一直重複同幾個字
+function junk(t,min){
+  const cjk=(t.match(/[一-鿿]/g)||[]);
+  if(cjk.length<min) return `請用中文寫出完整的句子（至少 ${min} 個中文字）。`;
+  if(new Set(cjk).size<Math.min(6,Math.ceil(min/2))) return '看起來是重複的字，請寫出你真正的想法。';
+  return '';
+}
+const CAUSE=['因為','所以','因此','讓','使','造成','導致'];
+function gradeSA(id,ans){
+  const r=SA[id], t=ans.trim(), n=(t.match(/[一-鿿]/g)||[]).length;
+  let m=0; r.g.forEach(g=>{ if(has(t,g)) m++; });
+  // 沒提到任何重點 2 分；提到一個面向 5～6 分；兩個面向都有 8～10 分
+  const s = m===0 ? 2 : m===1 ? 5+(n>=20?1:0) : Math.min(10, 8+(n>=20?1:0)+(has(t,CAUSE)?1:0));
+  let c,tip;
+  if(s>=9){ c='太棒了！你說得很完整，也說出了原因。'; tip='繼續保持！'; }
+  else if(s>=7){ c='答得很好！兩個重點都有提到，再把原因說清楚會更完整。'; tip='試著用「因為……所以……」把原因連起來'; }
+  else if(s>=5){ c='有抓到一個重點，不錯喔！還少了另一個面向。'; tip=r.tips[has(t,r.g[0])?1:0]; }
+  else { c='還沒有寫到課本的重點，翻翻課本再試一次。'; tip=r.tips[0]+'；'+r.tips[1]; }
+  return {s,c,tip};
+}
+
+const MCQ = {
+  L1:[{id:'L1-藉口',q:'牡丹社事件中，日本用什麼當作出兵的藉口？',o:['琉球人民在臺灣南端遭殺害','法國軍隊攻打基隆','清帝國不准日本通商','漢人越界開墾'],a:0,exp:'西元1871年琉球人民漂流到臺灣南端遭殺害，三年後（1874年）日本以此為藉口出兵。（P.66）'},
+      {id:'L1-轉變',q:'牡丹社事件後，清帝國對臺灣的治理出現什麼轉變？',o:['限制人民渡海來臺','開始重視臺灣的海防建設','把臺灣南部交給日本','停止在臺灣的所有建設'],a:1,exp:'事件讓清帝國驚覺外國勢力的野心，開始重視臺灣的海防建設。（P.67）'}],
+  L2:[{id:'L2-建省',q:'臺灣是在哪一件事之後建省、由劉銘傳擔任首任巡撫？',o:['林爽文事件','開港通商','清法戰爭','牡丹社事件'],a:2,exp:'清法戰爭後，西元1885年臺灣建省，劉銘傳擔任首任巡撫。（P.68）'},
+      {id:'L2-建設',q:'下列哪一項是劉銘傳推動的建設？',o:['興建恆春城','修建基隆到新竹之間的鐵路','開設全臺第一座西式醫館','興建八堡圳'],a:1,exp:'劉銘傳修建基隆到新竹的鐵路、購置新式輪船、架設電報系統。恆春城是沈葆楨蓋的。（P.69）'}],
+  L3:[{id:'L3-傳教',q:'西方傳教士來臺傳教時，為什麼常常同時行醫或辦學校？',o:['清帝國規定一定要這樣做','用醫療和教育幫助民眾，讓人們慢慢了解、接受西方文化','為了把臺灣的茶葉賣到國外','為了調查臺灣的動物'],a:1,exp:'例如馬雅各醫治病患、馬偕免費拔牙並創辦學校，人們慢慢了解並接受西方文化。（P.71）'}]
+};
+
+const LOCKS = {
+  1:{icon:'🏰',q:'二鯤鯓砲臺的大門上了鎖！密碼是「琉球人民遇到颱風、漂流到臺灣南端」的那一年。',ans:'1871',hint:'翻到課本 P.66，看圖 1 的說明。'},
+  2:{icon:'🚂',q:'騰雲號的鍋爐上了鎖！密碼是「臺灣建省、劉銘傳擔任首任巡撫」的那一年。',ans:'1885',hint:'翻到課本 P.68，找「清法戰爭促使臺灣建省」那一段。'},
+  3:{icon:'⛪',q:'理學堂大書院的門上了鎖！密碼是「馬偕抵達淡水」的那一年。',ans:'1872',hint:'翻到課本 P.74〈寧願燒盡，不願腐朽〉，第二段第一句。'}
+};
+
+/* ===== 流程 ===== */
+const SC = {
+  intro:{lv:0,em:'🗺️',bg:'linear-gradient(135deg,#101828,#0d1020)',tag:'序章・臺灣的故事',pg:'P.66～75',
+    text:'清帝國統治臺灣的後期，臺灣開港通商，和外國的接觸越來越頻繁。\n\n日本、法國都曾為了利益出兵臺灣，西方人也一個接一個來到臺灣。\n\n你將穿越三個關鍵時刻：和歷史人物對話、翻課本解開密碼鎖、完成比較 T 表，最後寫下你的反思。準備好了嗎？'},
+  s1a:{lv:1,em:'⛵',bg:'linear-gradient(135deg,#1a1000,#2a1800)',tag:'第一關｜1874年・牡丹社事件',pg:'P.66～67',
+    text:'西元1871年，一群琉球人民遇到颱風，漂流到臺灣南端，誤闖原住民部落而遭殺害。\n\n三年後（1874年），日本以此為藉口，派兵從臺灣南部登陸，攻打牡丹社等部落！\n\n你是沈葆楨，清帝國派你來臺灣。你最先想做哪一件事？',
+    choice:[{t:'🏰「在南部港口蓋西式砲臺、興建城池，加強防禦！」',f:'你的想法和沈葆楨一樣！他在南部港口設置西式砲臺、興建恆春城，並調派駐防軍隊。'},
+            {t:'🏘️「先把更多漢人移民帶來臺灣南部開墾！」',f:'沈葆楨這次來臺的重點不是開墾，而是「防範」：他在南部港口設置西式砲臺、興建恆春城，並調派駐防軍隊。'}]},
+  s1chat:{lv:1,em:'💬',bg:'linear-gradient(135deg,#0e1a0e,#101808)',tag:'第一關｜與歷史人物對話',pg:'P.66～67',chars:['shen','paiwan'],text:'點選問題，聽聽兩個人怎麼說。至少問 2 個問題才能繼續。'},
+  s1lock:{lv:1,em:'🔐',bg:'linear-gradient(135deg,#1a1000,#2a1800)',tag:'第一關｜密碼鎖',pg:'P.66',lock:1},
+  s1quiz:{lv:1,em:'📝',bg:'linear-gradient(135deg,#1a1000,#2a1800)',tag:'第一關｜知識測驗',pg:'P.66～67',quiz:'L1',sa:'L1SA',badge:'🏰 牡丹社探究者'},
+  s2a:{lv:2,em:'💥',bg:'linear-gradient(135deg,#001828,#001020)',tag:'第二關｜1884年・清法戰爭',pg:'P.68～69',
+    text:'西元1884年，清帝國與法國發生戰爭，戰火波及臺灣的基隆與淡水！\n\n你是劉銘傳，朝廷派你來臺灣指揮作戰。仗打完後，你最想為臺灣做什麼？',
+    choice:[{t:'🚂「修鐵路、買輪船、架電報，讓臺灣交通和消息更快！」',f:'沒錯！臺灣建省後，劉銘傳修建基隆到新竹的鐵路、購置新式輪船、架設電報系統，成為臺灣邁向現代化的起點。'},
+            {t:'🧱「把基隆和淡水的港口關起來，不再讓外國船進來！」',f:'劉銘傳選擇的是「建設」：修建基隆到新竹的鐵路、購置新式輪船、架設電報系統，讓臺灣邁向現代化。'}]},
+  s2chat:{lv:2,em:'💬',bg:'linear-gradient(135deg,#001020,#001828)',tag:'第二關｜與歷史人物對話',pg:'P.68～69',chars:['liu','tamsui'],text:'劉銘傳和淡水居民等著你提問！至少問 2 個問題才能繼續。'},
+  s2lock:{lv:2,em:'🔐',bg:'linear-gradient(135deg,#001828,#001020)',tag:'第二關｜密碼鎖',pg:'P.68',lock:2},
+  s2tt:{lv:2,em:'📊',bg:'linear-gradient(135deg,#1a1408,#100e04)',tag:'第二關｜沈葆楨與劉銘傳 T 表',pg:'P.66～69',tt:1},
+  s2quiz:{lv:2,em:'📝',bg:'linear-gradient(135deg,#001828,#001020)',tag:'第二關｜知識測驗',pg:'P.68～69',quiz:'L2',sa:'L2SA',badge:'🚂 現代化建設家'},
+  s3a:{lv:3,em:'🌏',bg:'linear-gradient(135deg,#0a2010,#081808)',tag:'第三關｜西方人來臺',pg:'P.70～75',
+    text:'清帝國統治後期，允許外國人士到臺灣從事商業、調查研究、外交工作和傳教。\n\n開港通商後，外國傳教士也來到臺灣，讓西方文化再次影響臺灣社會。\n\n這一關，你會遇見三位西方人。他們為臺灣帶來了什麼？'},
+  s3chat:{lv:3,em:'💬',bg:'linear-gradient(135deg,#0a2010,#081808)',tag:'第三關｜與歷史人物對話',pg:'P.70～71',chars:['swinhoe','maxwell','mackay'],text:'三位西方人等著你提問！至少問 3 個問題才能繼續。',need:3},
+  s3lock:{lv:3,em:'🔐',bg:'linear-gradient(135deg,#0a2010,#081808)',tag:'第三關｜密碼鎖',pg:'P.74',lock:3},
+  s3match:{lv:3,em:'🧩',bg:'linear-gradient(135deg,#0a2010,#081808)',tag:'第三關｜人物貢獻配對',pg:'P.70～72',match:1},
+  s3quiz:{lv:3,em:'📝',bg:'linear-gradient(135deg,#0a2010,#081808)',tag:'第三關｜知識測驗',pg:'P.70～71',quiz:'L3',sa:'L3SA',badge:'🌏 東西交流觀察家'},
+  reflect:{lv:4,em:'💭',bg:'linear-gradient(135deg,#1a1408,#100e04)',tag:'結尾｜我的反思單',pg:'P.66～75',reflect:1},
+  summary:{lv:5,em:'🎓',bg:'linear-gradient(135deg,#1a1408,#100e04)',tag:'學習總結',summary:1}
+};
+const ORDER=['intro','s1a','s1chat','s1lock','s1quiz','s2a','s2chat','s2lock','s2tt','s2quiz','s3a','s3chat','s3lock','s3match','s3quiz','reflect','summary'];
+
+/* ===== 狀態與保存 ===== */
+function skey(c,s){ return KEY+'-'+c+'-'+s; }
+function save(){ try{ localStorage.setItem(skey(S.cls,S.seat),JSON.stringify(S)); localStorage.setItem(KEY+'-who',JSON.stringify({cls:S.cls,seat:S.seat,mates:S.mates})); }catch(e){} }
+function load(c,s){ try{ return JSON.parse(localStorage.getItem(skey(c,s))); }catch(e){ return null; } }
+function fresh(cls,seat,mates){
+  return {cls,seat,mates,sid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),start:Date.now(),end:0,scene:'intro',
+    chat:{},lock:{},mc:{},sa:{},tt:{},match:{},picks:{},refl:{r1p:'',r1:'',r2p:'',r2:'',r3a:'',r3b:'',star:0,done:false},errors:0,wrongBy:{},badges:[]};
+}
+function miss(k){ S.errors++; S.wrongBy[k]=(S.wrongBy[k]||0)+1; save(); }
+function secs(){ return Math.floor(((S.end||Date.now())-S.start)/1000); }
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+
+/* ===== 計分（滿分 100）=====
+   每關 25：密碼鎖 5 ＋ 選擇題 10（第三關：配對 5＋選擇 5）＋ 簡答 10
+   T 表 15、反思單 10 */
+function lockS(n){ const l=S.lock[n]; return l&&l.done?Math.max(1,5-(l.wrong||0)-(l.hint?2:0)):0; }
+function mcS(set){ const per=set==='L3'?5:5; return MCQ[set].reduce((s,q)=>s+(S.mc[q.id]&&S.mc[q.id].first?per:0),0); }
+function saS(id){ return S.sa[id]?S.sa[id].s:0; }
+function blanks(){ const out=[]; const scan=t=>{ (Array.isArray(t)?t:[t]).forEach(x=>{ const m=x.match(/\[\[.+?\]\]/g); if(m) m.forEach(()=>out.push(out.length)); }); };
+  TROWS.forEach(r=>{ scan(r[0]); scan(r[2]); }); TTHINK.forEach(scan); return out.length; }
+const NBL=blanks();
+function ttS(){ const done=Object.values(S.tt); if(done.length<NBL) return Math.round(15*done.filter(x=>x===1).length/NBL); return Math.round(15*done.filter(x=>x===1).length/NBL); }
+function matchS(){ const v=Object.values(S.match); return Math.round(5*v.filter(x=>x===1).length/MATCH.length); }
+function reflS(){ const r=S.refl; if(!r.done) return 0; return 3+(has(r.r1,['因為','所以','讓','使','造成'])?1:0)+3+3; }
+function parts(){ return {s1:lockS(1)+mcS('L1')+saS('L1SA'), s2:lockS(2)+mcS('L2')+saS('L2SA'), tt:ttS(), s3:lockS(3)+matchS()+mcS('L3')+saS('L3SA'), rf:Math.min(10,reflS())}; }
+function total(){ const p=parts(); return p.s1+p.s2+p.tt+p.s3+p.rf; }
+function cleared(){ return ['s1quiz','s2quiz','s3quiz'].filter(k=>ORDER.indexOf(S.scene)>ORDER.indexOf(k)).length; }
+
+/* ===== 上傳 ===== */
+function post(body){ if(!ONLINE||!GAS_URL) return; try{ fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),keepalive:true}).catch(()=>{}); }catch(e){} }
+function base(){ return {game:GAME_ID,sid:S.sid,cls:S.cls,seat:S.seat,mates:S.mates,lv:Math.min(4,Math.max(1,SC[S.scene].lv||1)),done:S.scene==='summary'}; }
+function report(){
+  const p=parts(), r=S.refl;
+  post(Object.assign(base(),{type:'score',cleared:cleared(),score:total(),s1:p.s1,s2:p.s2,tt:p.tt,s3:p.s3,rf:p.rf,secs:secs(),errors:S.errors,wrongBy:S.wrongBy,
+    title:S.title||'',badges:S.badges,star:r.star,
+    think:{L1SA:(S.sa.L1SA||{}).a||'',L2SA:(S.sa.L2SA||{}).a||'',L3SA:(S.sa.L3SA||{}).a||'',
+      R1:r.r1?('【'+r.r1p+'】'+r.r1):'',R2:r.r2?('【如果我是'+r.r2p+'】'+r.r2):'',R3:r.r3a?('學到：'+r.r3a+'／還想知道：'+r.r3b):'',
+      C1:S.picks.s1a!==undefined?String(S.picks.s1a+1):'',C2:S.picks.s2a!==undefined?String(S.picks.s2a+1):''}}));
+}
+let liveAt=0,liveSig='';
+function live(force){
+  if(!S||S.scene==='summary') return;
+  const sig=S.sid+'|'+S.scene, now=Date.now();
+  if(!force&&sig===liveSig&&now-liveAt<90000) return;
+  liveSig=sig; liveAt=now; post(Object.assign(base(),{type:'live',step:ORDER.indexOf(S.scene),total:ORDER.length-1}));
+}
+setInterval(()=>live(false),5000);
+
+/* ===== 畫面 ===== */
+let toastT=0;
+function toast(h,ms){ const t=$('#toast'); t.innerHTML=h; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),ms||2400); }
+function sbar(){
+  const st=[['🏰','第一關','牡丹社'],['🚂','第二關','清法戰爭'],['🌏','第三關','西方人來臺'],['💭','結尾','反思單']];
+  const lv=S?(SC[S.scene].lv||0):0;
+  $('#sbar').innerHTML=st.map((x,i)=>{ const c=lv>i+1?'done':(lv===i+1?'active':''); return (i?`<div class="sline ${lv>i?'done':''}"></div>`:'')+`<div class="sd ${c}"><div class="dot">${lv>i+1?'✓':x[0]}</div><div class="sl">${x[1]}<br>${x[2]}</div></div>`; }).join('');
+}
+function whoLine(){ $('#who').textContent=S?`${S.cls} 班 ${[S.seat].concat(S.mates).join('、')} 號｜${total()} 分｜${fmt(secs())}`:''; }
+setInterval(()=>{ if(S&&S.scene!=='summary') whoLine(); },1000);
+function frame(sc){
+  $('#sbanner').textContent=sc.em; $('#sbanner').style.background=sc.bg;
+  return `<div class="fade"><span id="ltag">${sc.tag}</span>${sc.pg?`<span class="pg">課本 ${sc.pg}</span>`:''}`;
+}
+function go(n){ S.scene=n; if(n==='summary'&&!S.end) S.end=Date.now(); save(); report(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function nextOf(n){ return ORDER[ORDER.indexOf(n)+1]; }
+function render(){
+  sbar(); whoLine(); live(true);
+  const sc=SC[S.scene], c=$('#cnt');
+  if(sc.chars) return chat(sc,c);
+  if(sc.lock) return lock(sc,c);
+  if(sc.quiz) return quiz(sc,c);
+  if(sc.tt) return ttable(sc,c);
+  if(sc.match) return match(sc,c);
+  if(sc.reflect) return reflect(sc,c);
+  if(sc.summary) return summary(sc,c);
+  c.innerHTML=frame(sc)+`<p class="story">${esc(sc.text)}</p><div id="ch"></div></div>`;
+  const ch=$('#ch');
+  if(sc.choice){
+    const done=S.picks[S.scene];
+    sc.choice.forEach((o,i)=>{ const b=document.createElement('button'); b.className='btn'; b.textContent=o.t;
+      b.onclick=()=>{ S.picks[S.scene]=i; save(); render(); }; if(done!==undefined){ b.disabled=true; if(done===i) b.style.borderColor='var(--gold)'; } ch.appendChild(b); });
+    if(done!==undefined){ ch.insertAdjacentHTML('beforeend',`<div class="tip fade" style="margin-top:12px">📖 ${esc(sc.choice[done].f)}</div>`); nextBtn(ch,'💬 去和歷史人物對話'); }
+  } else nextBtn(ch, S.scene==='intro'?'▶ 出發！進入第一關：牡丹社事件':'▶ 繼續');
+}
+function nextBtn(el,t,ok){ const b=document.createElement('button'); b.className='btn green fade'; b.textContent=t; b.onclick=ok||(()=>go(nextOf(S.scene))); el.appendChild(b); return b; }
+
+/* ===== 對話 ===== */
+let active=null;
+function chat(sc,c){
+  const k=S.scene, need=sc.need||2;
+  S.chat[k]=S.chat[k]||{}; sc.chars.forEach(id=>S.chat[k][id]=S.chat[k][id]||[]);
+  if(!active||!sc.chars.includes(active)) active=sc.chars[0];
+  const asked=()=>sc.chars.reduce((n,id)=>n+S.chat[k][id].length,0);
+  c.innerHTML=frame(sc)+`<p class="story">${esc(sc.text)}</p>
+    <div class="ctabs">${sc.chars.map(id=>`<button class="ctab ${id===active?'on':''}" data-id="${id}">${CHARS[id].icon} ${CHARS[id].name}<small>${CHARS[id].role}</small></button>`).join('')}</div>
+    <div class="chat" id="box"></div><div class="pq" id="pq"></div><div class="cnt" id="cnt2"></div><div id="nx"></div></div>`;
+  c.querySelectorAll('.ctab').forEach(b=>b.onclick=()=>{ active=b.dataset.id; chat(sc,c); });
+  const ch=CHARS[active], used=S.chat[k][active], box=$('#box');
+  if(!used.length) box.innerHTML=`<div class="msg sys">${ch.icon} ${ch.name}正在等你提問……</div>`;
+  used.forEach(i=>box.insertAdjacentHTML('beforeend',`<div class="msg u">你：${esc(ch.qs[i].q)}</div><div class="msg a">${ch.icon} ${esc(ch.qs[i].a)}</div>`));
+  box.scrollTop=box.scrollHeight;
+  const btn=nextBtn($('#nx'),'📍 繼續前進（解開密碼鎖）');
+  const upd=()=>{ const n=asked(); btn.disabled=n<need; $('#cnt2').textContent=n<need?`已經問了 ${n} 題，再問 ${need-n} 題就能繼續。`:`已經問了 ${n} 題！也可以點上面的人物名字，聽聽另一個人怎麼說。`; };
+  ch.qs.forEach((q,i)=>{ const b=document.createElement('button'); b.className='pqb'+(used.includes(i)?' used':''); b.textContent=(used.includes(i)?'✓ ':'❓ ')+q.q;
+    if(!used.includes(i)) b.onclick=()=>{ used.push(i); save(); b.className='pqb used'; b.textContent='✓ '+q.q; b.onclick=null;
+      const sys=box.querySelector('.msg.sys'); if(sys) sys.remove();
+      box.insertAdjacentHTML('beforeend',`<div class="msg u">你：${esc(q.q)}</div>`);
+      const t=document.createElement('div'); t.className='msg typing'; t.textContent=ch.icon+' 思考中……'; box.appendChild(t); box.scrollTop=box.scrollHeight;
+      setTimeout(()=>{ t.className='msg a'; t.textContent=ch.icon+' '+q.a; box.scrollTop=box.scrollHeight; },700); upd(); };
+    $('#pq').appendChild(b); });
+  upd();
+}
+
+/* ===== 密碼鎖 ===== */
+function lock(sc,c){
+  const n=sc.lock, L=LOCKS[n]; S.lock[n]=S.lock[n]||{wrong:0,hint:false,done:false}; const st=S.lock[n];
+  let v=st.done?L.ans:'';
+  c.innerHTML=frame(sc)+`<p class="story">拿出課本，找到答案才能打開機關！</p>
+    <div class="lock"><div style="font-size:44px">${L.icon}</div><div class="q">${esc(L.q)}</div>
+    <div class="digits ${st.done?'ok':''}" id="dg"></div>
+    <div class="pad" id="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join('')}<button data-d="x">⌫</button><button data-d="0">0</button><button class="go" data-d="ok">開鎖</button></div>
+    <button class="hintb" id="hb">${st.hint?'💡 '+esc(L.hint):'💡 需要提示嗎？（會少 2 分）'}</button>
+    <div class="err" id="le"></div></div><div id="nx"></div></div>`;
+  const draw=()=>{ $('#dg').innerHTML=[0,1,2,3].map(i=>`<span>${v[i]||''}</span>`).join(''); };
+  draw();
+  const done=()=>{ $('#pad').style.display='none'; $('#hb').style.display='none'; $('#le').innerHTML=`<span style="color:var(--ok)">🔓 機關打開了！這一關密碼鎖得 ${lockS(n)}／5 分。</span>`; nextBtn($('#nx'),'▶ 繼續'); };
+  if(st.done) return done();
+  $('#hb').onclick=()=>{ if(st.hint) return; st.hint=true; save(); $('#hb').textContent='💡 '+L.hint; };
+  $('#pad').onclick=e=>{ const d=e.target.dataset.d; if(!d) return;
+    if(d==='x'){ v=v.slice(0,-1); }
+    else if(d==='ok'){
+      if(v.length<4){ $('#le').textContent='請輸入四位數的西元年份。'; return; }
+      if(v===L.ans){ st.done=true; save(); report(); $('#dg').classList.add('ok'); toast('🔓 答對了！',1600); return done(); }
+      st.wrong++; miss('鎖'+n); $('#le').textContent=st.wrong>=2&&!st.hint?'還是不對喔，可以按「需要提示嗎？」':'密碼不對，再翻翻課本找找看！';
+      const dg=$('#dg'); dg.classList.remove('shake'); void dg.offsetWidth; dg.classList.add('shake'); v='';
+    } else if(v.length<4) v+=d;
+    draw(); };
+}
+
+/* ===== 測驗 ===== */
+function quiz(sc,c){
+  const set=MCQ[sc.quiz], sid=sc.sa;
+  c.innerHTML=frame(sc)+`<p class="story">選擇題選到對為止，但只有「第一次就選對」才得分。簡答題寫完按送出。</p><div id="qs"></div><div id="nx"></div></div>`;
+  const qs=$('#qs');
+  set.forEach((q,qi)=>{
+    const st=S.mc[q.id]=S.mc[q.id]||{tries:[],first:false,done:false};
+    const d=document.createElement('div'); d.className='qbox';
+    d.innerHTML=`<div class="qt"><em>選擇 ${qi+1}</em>${esc(q.q)}</div><div class="opts ${st.done?'done':''}">${q.o.map((o,oi)=>`<button data-i="${oi}" class="${oi===q.a&&st.done?'ok':(st.tries.includes(oi)&&oi!==q.a?'no':'')}">${'ABCD'[oi]}. ${esc(o)}</button>`).join('')}</div><div class="fbx">${st.done?`<div class="fb">${st.first?'✅ 一次就答對！':'✅ 找到正確答案了。'} ${esc(q.exp)}</div>`:''}</div>`;
+    d.querySelector('.opts').onclick=e=>{ const b=e.target.closest('button'); if(!b||st.done) return; const i=+b.dataset.i;
+      if(st.tries.includes(i)) return; st.tries.push(i);
+      if(i===q.a){ st.done=true; st.first=st.tries.length===1; save(); report(); quiz(sc,c); }
+      else { miss(q.id); b.classList.add('no','shake'); } };
+    qs.appendChild(d);
+  });
+  const sa=S.sa[sid], d=document.createElement('div'); d.className='qbox';
+  const canRedo=sa&&sa.s<8&&!sa.redo;   // 沒拿到 8 分，可以修改一次
+  d.innerHTML=`<div class="qt"><em>簡答</em>${esc(SA[sid].q)}</div>
+    ${sa?`<div class="fb">你的回答：${esc(sa.a)}</div><div class="fb">【分數】${sa.s}／10　【評語】${esc(sa.c)}<br>【可以加強】${esc(sa.tip)}</div>`:''}
+    ${!sa||canRedo?`${canRedo?'<div class="frame-hint" style="margin-top:10px">✏️ 你有一次修改的機會，改完再送出，會用新的答案評分。</div>':''}
+      <div class="frame-hint">可以這樣開頭：${esc(SA[sid].ph)}</div><textarea id="ta" placeholder="寫 2～3 句，說出原因會更好">${sa?esc(sa.a):''}</textarea><div class="err" id="se"></div>
+      <button class="btn green" id="sub">${canRedo?'✏️ 送出修改後的答案':'✅ 送出簡答'}</button>`:''}`;
+  qs.appendChild(d);
+  if(!sa||canRedo) $('#sub').onclick=()=>{ const a=$('#ta').value.trim(), bad=junk(a,10);
+    if(bad){ $('#se').textContent=bad; return; }
+    if(sa&&a===sa.a){ $('#se').textContent='答案還沒有修改喔。'; return; }
+    S.sa[sid]=Object.assign({a,redo:!!sa},gradeSA(sid,a)); save(); report(); quiz(sc,c); };
+  const allDone=set.every(q=>S.mc[q.id].done)&&S.sa[sid];
+  if(allDone){
+    const sc2=sc.quiz==='L1'?parts().s1:sc.quiz==='L2'?(lockS(2)+mcS('L2')+saS('L2SA')):parts().s3;
+    $('#nx').innerHTML=`<div class="tip">🎉 這一關完成！本關得分 ${sc2}／25，獲得徽章「${sc.badge}」</div>`;
+    if(!S.badges.includes(sc.badge)){ S.badges.push(sc.badge); save(); }
+    nextBtn($('#nx'),sc.quiz==='L3'?'▶ 前往最後一步：反思單':'▶ 前往下一關');
+  }
+}
+
+/* ===== T 表 ===== */
+function ttable(sc,c){
+  let idx=0; const all=[];
+  const fill=s=>esc(s).replace(/\[\[(.+?)\]\]/g,(_,x)=>{ const opts=x.split('|'), i=idx++; all.push({i,opts});
+    const st=S.tt[i]; return `<button class="bk ${st?'on'+(st===1?' first':''):''}" data-i="${i}">${st?esc(opts[0]):'？'}</button>`; });
+  const cell=v=>Array.isArray(v)?`<ol>${v.map(x=>`<li>${fill(x)}</li>`).join('')}</ol>`:fill(v);
+  const rows=TROWS.map(([l,m,r])=>`<tr><td class="l">${cell(l)}</td><td class="m">${esc(m)}</td><td class="r">${cell(r)}</td></tr>`).join('');
+  const think=TTHINK.map(t=>`<li>${fill(t)}</li>`).join('');
+  const nDone=Object.keys(S.tt).length;
+  c.innerHTML=frame(sc)+`<p class="story">點一下「？」空格，從三個選項中選出正確答案。第一次就選對會變成<b style="color:#a8f090">綠色</b>，算進分數。</p>
+    <table class="tt"><thead><tr><th class="l">沈葆楨</th><th class="m">比較項目</th><th class="r">劉銘傳</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="qbox" style="margin-top:14px"><div class="qt">想一想：兩個人有什麼相同的地方？</div><ol style="margin:0;padding-left:1.4em;line-height:2.2">${think}</ol></div>
+    <div class="cnt">已完成 ${nDone}／${NBL} 格｜第一次就答對 ${Object.values(S.tt).filter(x=>x===1).length} 格</div><div id="nx"></div></div>`;
+  const cur=c.querySelector('.bk:not(.on)'); if(cur) cur.classList.add('cur');
+  c.querySelectorAll('.bk:not(.on)').forEach(b=>b.onclick=()=>{
+    const it=all[+b.dataset.i], opts=it.opts.slice().sort(()=>Math.random()-.5), tried=[];
+    const ctx=b.closest('td,li').textContent.replace(/？/g,'＿＿').slice(0,60);
+    const draw=()=>{ $('#popIn').innerHTML=`<div class="ctx">${esc(ctx)}</div><div class="opts">${opts.map(o=>`<button data-o="${esc(o)}" class="${tried.includes(o)?'no':''}">${esc(o)}</button>`).join('')}</div><button class="btn ghost" id="pc">先關掉</button>`;
+      $('#popIn .opts').onclick=e=>{ const ob=e.target.closest('button'); if(!ob) return; const o=ob.dataset.o; if(tried.includes(o)) return; tried.push(o);
+        if(o===it.opts[0]){ S.tt[it.i]=tried.length===1?1:2; save(); $('#pop').classList.remove('on'); ttable(sc,c); if(tried.length===1) toast('✅ 一次就答對！',1200); }
+        else { miss('T表-'+it.opts[0]); ob.classList.add('no','shake'); } };
+      $('#pc').onclick=()=>$('#pop').classList.remove('on'); };
+    draw(); $('#pop').classList.add('on');
+  });
+  if(nDone>=NBL){ $('#nx').innerHTML=`<div class="tip">📊 T 表完成！得分 ${ttS()}／15</div>`; nextBtn($('#nx'),'📝 前往第二關測驗'); }
+}
+
+/* ===== 配對 ===== */
+let mSel=null, mOrder=null;
+function match(sc,c){
+  if(!mOrder) mOrder=MATCH.map(m=>m.id).sort(()=>Math.random()-.5);
+  const done=id=>S.match[id]!==undefined;
+  c.innerHTML=frame(sc)+`<p class="story">先點左邊的人物，再點右邊他的貢獻。第一次就配對成功才得分。</p>
+    <div class="match"><div class="col">${MATCH.map(m=>`<button class="mc ${done(m.id)?'done':(mSel===m.id?'sel':'')}" data-p="${m.id}">${m.who}</button>`).join('')}</div>
+    <div class="col">${mOrder.map(id=>{ const m=MATCH.find(x=>x.id===id); return `<button class="mc ${done(id)?'done':''}" data-w="${id}">${esc(m.what)}</button>`; }).join('')}</div></div>
+    <div class="err" id="me"></div><div id="nx"></div></div>`;
+  const tries=S.matchTry=S.matchTry||{};
+  c.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ if(done(b.dataset.p)) return; mSel=b.dataset.p; match(sc,c); });
+  c.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{
+    if(done(b.dataset.w)) return; if(!mSel){ $('#me').textContent='先點左邊的一位人物。'; return; }
+    if(b.dataset.w===mSel){ S.match[mSel]=tries[mSel]?2:1; mSel=null; save(); report(); match(sc,c); toast('✅ 配對成功！',1200); }
+    else { tries[mSel]=1; miss('配對-'+mSel); save(); b.classList.add('shake'); $('#me').textContent='不是這一個喔，翻翻課本 P.70～72 再想想。'; setTimeout(()=>b.classList.remove('shake'),400); } });
+  if(MATCH.every(m=>done(m.id))){ $('#nx').innerHTML=`<div class="tip">🧩 配對完成！得分 ${matchS()}／5</div>`; nextBtn($('#nx'),'📝 前往第三關測驗'); }
+}
+
+/* ===== 反思單 ===== */
+function reflect(sc,c){
+  const r=S.refl;
+  const chips=(k,arr)=>`<div class="chips" data-k="${k}">${arr.map(x=>`<button class="chip ${r[k]===x?'on':''}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  c.innerHTML=frame(sc)+`<p class="story">三個關鍵時刻都走完了！照著句子提示，把你的想法寫下來。四題都完成才能看總成績。</p>
+    <div class="qbox"><div class="qt"><em>1　找原因</em>這三個時刻裡，你覺得哪一個讓臺灣改變最大？</div>
+      ${chips('r1p',['牡丹社事件','清法戰爭與建省','西方人來臺'])}
+      <div class="frame-hint">句子提示：我覺得是＿＿，因為它讓臺灣＿＿。</div><textarea id="r1" placeholder="我覺得是……，因為它讓臺灣……">${esc(r.r1)}</textarea></div>
+    <div class="qbox"><div class="qt"><em>2　換位思考</em>如果你是下面其中一個人，你會想對清帝國說什麼？</div>
+      ${chips('r2p',['牡丹社族人','淡水居民','馬偕'])}
+      <div class="frame-hint">句子提示：如果我是＿＿，我會想說＿＿，因為＿＿。</div><textarea id="r2" placeholder="我會想說……，因為……">${esc(r.r2)}</textarea></div>
+    <div class="qbox"><div class="qt"><em>3　學到與好奇</em></div>
+      <label class="frame-hint">今天我學到一件重要的事：</label><input class="ln" id="r3a" value="${esc(r.r3a)}" placeholder="例如：外國勢力侵擾，讓清帝國開始積極建設臺灣">
+      <label class="frame-hint" style="display:block;margin-top:10px">我還想知道：</label><input class="ln" id="r3b" value="${esc(r.r3b)}" placeholder="例如：騰雲號現在在哪裡？"></div>
+    <div class="qbox"><div class="qt"><em>4　自我評分</em>這次探究，你們這組投入的程度有幾顆星？</div>
+      <div class="stars" id="stars">${[1,2,3,4,5].map(i=>`<button data-s="${i}" class="${r.star>=i?'on':''}" aria-label="${i} 顆星">★</button>`).join('')}</div></div>
+    <div class="err" id="re"></div><div id="nx"></div></div>`;
+  const keep=()=>{ r.r1=$('#r1').value; r.r2=$('#r2').value; r.r3a=$('#r3a').value; r.r3b=$('#r3b').value; save(); };
+  ['#r1','#r2','#r3a','#r3b'].forEach(s=>$(s).addEventListener('input',keep));
+  c.querySelectorAll('.chips').forEach(g=>g.onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; keep(); r[g.dataset.k]=b.dataset.v; save(); g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b)); });
+  $('#stars').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; r.star=+b.dataset.s; save(); $('#stars').querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.s<=r.star)); };
+  nextBtn($('#nx'),'✅ 交出反思單，看總成績',()=>{
+    keep(); const j=(s,n)=>!!junk(s.trim(),n);
+    const miss2=[]; if(!r.r1p) miss2.push('第 1 題要先選一個時刻'); if(j(r.r1,10)) miss2.push('第 1 題請用中文寫出完整的句子（至少 10 個中文字）');
+    if(!r.r2p) miss2.push('第 2 題要先選一個人'); if(j(r.r2,10)) miss2.push('第 2 題請用中文寫出完整的句子（至少 10 個中文字）');
+    if(j(r.r3a,4)||j(r.r3b,4)) miss2.push('第 3 題兩格都要用中文寫（各至少 4 個字）'); if(!r.star) miss2.push('第 4 題請選星星');
+    if(miss2.length){ $('#re').textContent='還差一點：'+miss2.join('、')+'。'; return; }
+    r.done=true; save(); go('summary'); });
+}
+
+/* ===== 總結 ===== */
+function summary(sc,c){
+  const p=parts(), tot=total();
+  const G=[[100,'A++','#ffd700','🏅 福爾摩沙史學宗師','滿分！你對這段歷史的掌握無人能及！'],[90,'A+','#ffd060','🥇 福爾摩沙守護者','優異！你深刻理解了臺灣這段重要的歷史！'],
+    [80,'A','#90d870','🥈 歷史探究達人','很好！你對這段歷史有紮實的掌握！'],[70,'B','#60b8f0','🥉 臺灣歷史學徒','不錯！再多複習一下，你可以更進步！'],
+    [60,'C','#f0a040','📖 歷史初探者','繼續加油！再多翻翻課本，一定會進步！'],[0,'D','#e09060','🌱 歷史旅行者','辛苦了！再玩一次，相信你下次會更好！']].find(g=>tot>=g[0]);
+  S.title=G[3];
+  const sp=[];
+  if(['L1SA','L2SA','L3SA'].every(k=>saS(k)>=8)) sp.push('✨ 史學達人');
+  if(Object.values(S.tt).length>=NBL&&Object.values(S.tt).every(x=>x===1)) sp.push('🎯 T 表全對');
+  if([1,2,3].every(n=>S.lock[n]&&S.lock[n].done&&!S.lock[n].wrong&&!S.lock[n].hint)) sp.push('🔐 解碼高手');
+  sp.forEach(b=>{ if(!S.badges.includes(b)) S.badges.push(b); }); save(); report();
+  $('#sbanner').textContent=sc.em; $('#sbanner').style.background=sc.bg; whoLine();
+  c.innerHTML=`<div class="fade" style="text-align:center">
+    <h2 style="color:var(--gold);margin:0 0 4px;letter-spacing:3px">學習總結</h2>
+    <div style="color:var(--soft)">${S.cls} 班 ${[S.seat].concat(S.mates).join('、')} 號｜用時 ${fmt(secs())}</div>
+    <div style="display:inline-block;margin:12px 0;padding:14px 26px;border:2px solid ${G[2]};border-radius:16px;background:#1a1408">
+      <div style="font-size:54px;font-weight:900;color:${G[2]};line-height:1.1;font-family:system-ui,sans-serif">${tot}<span style="font-size:22px">／100</span></div>
+      <div style="font-size:22px;font-weight:900;color:${G[2]}">${G[1]}｜${G[3]}</div><div style="font-size:15px;color:var(--soft)">${G[4]}</div></div>
+    <div class="brk"><div>第一關<b>${p.s1}</b>／25</div><div>第二關<b>${lockS(2)+mcS('L2')+saS('L2SA')}</b>／25</div><div>T 表<b>${p.tt}</b>／15</div><div>第三關<b>${p.s3}</b>／25</div><div>反思單<b>${p.rf}</b>／10</div></div>
+    <div>${S.badges.map(b=>`<span class="badge ${/^[✨🎯🔐]/u.test(b)?'sp':''}">${esc(b)}</span>`).join('')}</div>
+    <p style="font-weight:700;color:var(--ok)">${ONLINE?'✅ 成績和反思單已經傳給老師囉。':'⚠️ 這是預覽版，成績不會上傳；請把這個畫面給老師看。'}</p></div>
+    <div class="sumbox"><h3>📚 三個關鍵時刻</h3>
+      <p><b style="color:var(--gold)">牡丹社事件（1874）</b>　日本以琉球人民遭殺害為藉口出兵。清帝國派沈葆楨來臺，開始重視海防：設西式砲臺、興建恆春城、調派駐防軍隊。</p>
+      <p><b style="color:var(--gold)">清法戰爭與建省（1884～1885）</b>　戰火波及基隆、淡水，劉銘傳來臺指揮作戰。臺灣建省後，他擔任首任巡撫，修鐵路、買輪船、架電報，臺灣邁向現代化。</p>
+      <p><b style="color:var(--gold)">西方人來臺</b>　斯文豪調查臺灣動物；馬雅各開設全臺第一座西式醫館；馬偕創辦理學堂大書院和淡水女學堂；巴克禮發行臺灣第一份報紙。</p>
+      <div class="tip" style="margin-top:10px">🤔 讀圖想一想（P.69 年表）：清帝國治臺前期和後期，對臺灣的態度有什麼轉變？</div></div>
+    <button class="btn ghost" id="home" style="margin-top:14px">🔄 回到首頁</button>
+    <div class="credit">由Zeiyen老師製作・原作《福爾摩沙守護者》改版</div>`;
+  $('#home').onclick=()=>{ S=null; active=null; mOrder=null; mSel=null; loginView(); };
+}
+
+/* ===== 登入 ===== */
+const num=v=>String(v||'').replace(/\D/g,'');
+function loginView(){
+  $('#sbanner').textContent='🗺️'; $('#sbanner').style.background='linear-gradient(135deg,#101828,#0d1020)'; $('#who').textContent=''; sbar();
+  $('#cnt').innerHTML=`<div class="lg fade"><span id="ltag">翰林版 五上第三單元 第2課</span><span class="pg">課本 P.66～75</span>
+    <ol style="margin-top:10px"><li>第一關　牡丹社事件：沈葆楨來臺（約 9 分鐘）</li><li>第二關　清法戰爭與建省：劉銘傳＋T 表（約 13 分鐘）</li><li>第三關　西方人來臺（約 9 分鐘）</li><li>結尾　我的反思單（約 6 分鐘）</li></ol>
+    <div class="tip">📖 請把課本準備好！每一關都有要翻課本才解得開的密碼鎖。</div>
+    <div class="row"><label>班級<input id="cls" inputmode="numeric" maxlength="3" placeholder="501" autocomplete="off"></label>
+      <label>座號<input id="seat" inputmode="numeric" maxlength="2" placeholder="1" autocomplete="off"></label>
+      <label class="opt">第2位座號<input id="m1" inputmode="numeric" maxlength="2" placeholder="選填" autocomplete="off"></label>
+      <label class="opt">第3位座號<input id="m2" inputmode="numeric" maxlength="2" placeholder="選填" autocomplete="off"></label></div>
+    <div class="err" id="lerr"></div>
+    <div id="rb" hidden><button class="btn green" id="resume">▶ 繼續上次進度</button><button class="btn ghost" id="restart">重新開始（上次的進度會清除）</button></div>
+    <button class="btn green" id="start">⚔️ 開始冒險</button>
+    <div class="credit">由Zeiyen老師製作</div></div>`;
+  const read=()=>{ const cls=num($('#cls').value), seat=parseInt(num($('#seat').value),10);
+    const mates=[$('#m1').value,$('#m2').value].map(v=>parseInt(num(v),10)).filter(n=>n>0&&n<=45&&n!==seat);
+    if(!/^[1-6](0[1-9]|1[0-9]|20)$/.test(cls)) return {err:'班級請填三位數，例如 501、609。'};
+    if(!(seat>=1&&seat<=45)) return {err:'座號請填 1～45。'};
+    return {cls,seat,mates:[...new Set(mates)]}; };
+  const check=()=>{ const r=read(), old=!r.err&&load(r.cls,r.seat), can=!!(old&&old.scene!=='summary');
+    $('#rb').hidden=!can; $('#start').hidden=can; $('#start').textContent=old&&old.scene==='summary'?'⚔️ 這組已經完成了，再挑戰一次':'⚔️ 開始冒險'; };
+  ['#cls','#seat'].forEach(s=>$(s).addEventListener('input',check));
+  const begin=fn=>()=>{ const r=read(); if(r.err){ $('#lerr').textContent=r.err; return; } fn(r); save(); render(); };
+  $('#start').onclick=begin(r=>{ S=fresh(r.cls,r.seat,r.mates); });
+  $('#restart').onclick=begin(r=>{ S=fresh(r.cls,r.seat,r.mates); });
+  $('#resume').onclick=begin(r=>{ S=load(r.cls,r.seat); if(r.mates.length) S.mates=r.mates; });
+  try{ const w=JSON.parse(localStorage.getItem(KEY+'-who')); if(w){ $('#cls').value=w.cls; $('#seat').value=w.seat; if(w.mates[0])$('#m1').value=w.mates[0]; if(w.mates[1])$('#m2').value=w.mates[1]; check(); } }catch(e){}
+}
+loginView();
+</script>
+</body>
+</html>

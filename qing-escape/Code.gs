@@ -12,6 +12,8 @@
  * 也收〈打造科技島〉（tech-island）的成績與反思單，存在「科技島-成績」「科技島-即時」；
  * 學生端排行榜用 ?game=tech-island&a=rank 讀取（不需密碼，只回傳組別／班級、分數和稱號）。
  * 科技島交出反思單後的「小島探索」小遊戲（type=bonus）會更新同一筆成績的總分、徽章和加分。
+ * 也收〈福爾摩沙守護者：穿越時空的旅人〉（formosa，第2課 P.66～75）的成績與反思單，存在「守護者-成績」「守護者-即時」。
+ * 也收〈來臺的西方人：蜂巢六格拼圖〉（west6，第2課 P.70～72）的成績，存在「西方人蜂巢-成績」「西方人蜂巢-即時」。
  * 外校老師：在 trzeiyen.github.io/tech-island/setup.html 複製範本試算表、部署成自己的後台，學生資料只會存在自己的試算表。
  * 更新本檔後：部署 → 管理部署作業 → 編輯（鉛筆）→ 版本選「新版本」→ 部署，網址不變。
  */
@@ -65,6 +67,8 @@ function doPost(e) {
     if (d.game === 'nanyuan') return nyPost_(d);
     if (d.game === 'tech-island') return tiPost_(d);
     if (d.game === 'register') return regPost_(d);
+    if (d.game === 'formosa') return fmPost_(d);
+    if (d.game === 'west6') return wsPost_(d);
     if (d.game !== 'qing-escape') return json_({ ok: false });
     const cls = String(d.cls || '').replace(/\D/g, '').slice(0, 3);
     const seat = Math.max(0, Math.min(99, parseInt(d.seat, 10) || 0));
@@ -95,6 +99,8 @@ function doGet(e) {
   if (q.game === 'han-culture') return hanGet_(q);
   if (q.game === 'nanyuan') return nyGet_(q);
   if (q.game === 'tech-island') return tiGet_(q);
+  if (q.game === 'formosa') return fmGet_(q);
+  if (q.game === 'west6') return wsGet_(q);
   const rows = sheet_().getDataRange().getValues().slice(1);
   const out = rows
     .filter(r => (!q.cls || String(r[2]) === String(q.cls)) && (!q.ch || String(r[16]) === String(q.ch)))
@@ -340,4 +346,98 @@ function tiGet_(q) {
     .map(r => ({ sid: String(r[0]), t: r[1].getTime(), cls: String(r[2]), mode: String(r[3]), team: Number(r[4]) || 0,
       seats: String(r[5] || '').split(',').map(Number).filter(n => n), lv: Number(r[6]) || 1, step: Number(r[7]) || 0, total: Number(r[8]) || 0, status: String(r[9]) }));
   return json_({ ok: true, ti: 1, rows: rows, live: live, regs: regRows_() });
+}
+
+/* ===================== 福爾摩沙守護者：穿越時空的旅人（formosa） ===================== */
+const FM = '守護者-成績';
+const FM_HEAD = ['時間','sid','班級','座號','同組座號','完成關卡','全部完成','總分','第一關','第二關','T表','第三關','反思單','用時秒','錯誤','各題錯誤(JSON)','稱號','徽章','自評星數','作答(JSON)'];
+const FM_LIVE = '守護者-即時';
+const FM_LIVE_HEAD = ['sid','最後更新','班級','座號','同組座號','所在關卡','步驟','總步驟','狀態'];
+function fmPost_(d) {
+  const cls = String(d.cls || '').replace(/\D/g, '').slice(0, 3);
+  const seat = Math.max(0, Math.min(99, parseInt(d.seat, 10) || 0));
+  const mates = (Array.isArray(d.mates) ? d.mates : []).slice(0, 2).map(n => Math.max(0, Math.min(99, parseInt(n, 10) || 0))).filter(n => n).join(',');
+  const sid = String(d.sid || '').replace(/[^a-z0-9]/gi, '').slice(0, 20);
+  const lv = Math.max(1, Math.min(4, Number(d.lv) || 1));
+  const status = d.done ? '全部完成' : '作答中';
+  if (sid) {
+    const sh = hanSheet_(FM_LIVE, FM_LIVE_HEAD), n = sh.getLastRow();
+    const ids = n > 1 ? sh.getRange(2, 1, n - 1, 1).getValues() : [];
+    let row = -1;
+    for (let i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === sid) { row = i + 2; break; }
+    const v = [sid, new Date(), cls, seat, mates, lv, Number(d.step) || 0, Number(d.total) || 0, status];
+    if (row > 0) sh.getRange(row, 1, 1, v.length).setValues([v]); else sh.appendRow(v);
+  }
+  if (d.type === 'live') return json_({ ok: true });
+  // 同一次挑戰只留一列：找到同 sid 就更新，沒有才新增
+  const sh = hanSheet_(FM, FM_HEAD), n = sh.getLastRow();
+  const ids = n > 1 ? sh.getRange(2, 2, n - 1, 1).getValues() : [];
+  let row = -1;
+  for (let i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === sid) { row = i + 2; break; }
+  const c = (x, m) => Math.max(0, Math.min(m, Number(x) || 0));
+  const badges = (Array.isArray(d.badges) ? d.badges : []).slice(0, 10).map(x => String(x).replace(/[\r\n,=+@]/g, '').slice(0, 20)).join('、');
+  const v = [new Date(), sid, cls, seat, mates, c(d.cleared, 3), d.done ? 'Y' : '', c(d.score, 100),
+    c(d.s1, 25), c(d.s2, 25), c(d.tt, 15), c(d.s3, 25), c(d.rf, 10), c(d.secs, 36000), c(d.errors, 999),
+    JSON.stringify(d.wrongBy || {}).slice(0, 2000), txt_(d.title, 30), txt_(badges, 200), c(d.star, 5), thinkJson_(d.think)];
+  if (row > 0) sh.getRange(row, 1, 1, v.length).setValues([v]); else sh.appendRow(v);
+  return json_({ ok: true });
+}
+function fmGet_(q) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), un = v => String(v || '').replace(/^'/, '');
+  const sh = ss.getSheetByName(FM);
+  const rows = (sh && sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, FM_HEAD.length).getValues() : [])
+    .filter(r => !q.cls || String(r[2]) === String(q.cls))
+    .map(r => ({ ts: new Date(r[0]).getTime(), sid: String(r[1]), cls: String(r[2]), seat: Number(r[3]) || 0,
+      mates: String(r[4] || '').split(',').map(Number).filter(n => n), cleared: Number(r[5]) || 0, done: r[6] === 'Y',
+      score: Number(r[7]) || 0, s1: Number(r[8]) || 0, s2: Number(r[9]) || 0, tt: Number(r[10]) || 0, s3: Number(r[11]) || 0, rf: Number(r[12]) || 0,
+      secs: Number(r[13]) || 0, errors: Number(r[14]) || 0, wrongBy: safe_(r[15]), title: un(r[16]), badges: un(r[17]), star: Number(r[18]) || 0,
+      think: safe_(un(r[19]) || '{}') }));
+  const lsh = ss.getSheetByName(FM_LIVE), since = Date.now() - 12 * 3600 * 1000;
+  const live = (lsh && lsh.getLastRow() > 1 ? lsh.getRange(2, 1, lsh.getLastRow() - 1, FM_LIVE_HEAD.length).getValues() : [])
+    .filter(r => r[1] instanceof Date && r[1].getTime() > since)
+    .filter(r => !q.cls || String(r[2]) === String(q.cls))
+    .map(r => ({ sid: String(r[0]), t: r[1].getTime(), cls: String(r[2]), seat: Number(r[3]) || 0,
+      mates: String(r[4] || '').split(',').map(Number).filter(n => n), lv: Number(r[5]) || 1, step: Number(r[6]) || 0, total: Number(r[7]) || 0, status: String(r[8]) }));
+  return json_({ ok: true, fm: 1, rows: rows, live: live });
+}
+
+/* ===================== 來臺的西方人：蜂巢六格拼圖（west6） ===================== */
+const WS = '西方人蜂巢-成績';
+const WS_HEAD = ['時間','sid','班級','座號','同組座號','完成人數','全部完成','總分','斯文豪','馬雅各','馬偕','巴克禮','用時秒','錯誤','各題錯誤(JSON)'];
+const WS_LIVE = '西方人蜂巢-即時';
+const WS_LIVE_HEAD = ['sid','最後更新','班級','座號','同組座號','第幾位人物','狀態'];
+function wsPost_(d) {
+  const cls = String(d.cls || '').replace(/\D/g, '').slice(0, 3);
+  const seat = Math.max(0, Math.min(99, parseInt(d.seat, 10) || 0));
+  const mates = (Array.isArray(d.mates) ? d.mates : []).slice(0, 2).map(n => Math.max(0, Math.min(99, parseInt(n, 10) || 0))).filter(n => n).join(',');
+  const sid = String(d.sid || '').replace(/[^a-z0-9]/gi, '').slice(0, 20);
+  if (!sid) return json_({ ok: false });
+  const up = (name, head, col, v) => {
+    const sh = hanSheet_(name, head), n = sh.getLastRow();
+    const ids = n > 1 ? sh.getRange(2, col, n - 1, 1).getValues() : [];
+    for (let i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === sid) { sh.getRange(i + 2, 1, 1, v.length).setValues([v]); return; }
+    sh.appendRow(v);
+  };
+  up(WS_LIVE, WS_LIVE_HEAD, 1, [sid, new Date(), cls, seat, mates, Math.max(1, Math.min(4, Number(d.lv) || 1)), d.done ? '全部完成' : '作答中']);
+  if (d.type === 'live') return json_({ ok: true });
+  const c = (x, m) => Math.max(0, Math.min(m, Number(x) || 0)), pp = Array.isArray(d.p) ? d.p : [];
+  up(WS, WS_HEAD, 2, [new Date(), sid, cls, seat, mates, c(d.cleared, 4), d.done ? 'Y' : '', c(d.score, 100),
+    c(pp[0], 6), c(pp[1], 6), c(pp[2], 6), c(pp[3], 6), c(d.secs, 36000), c(d.errors, 999), JSON.stringify(d.wrongBy || {}).slice(0, 2000)]);
+  return json_({ ok: true });
+}
+function wsGet_(q) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss.getSheetByName(WS);
+  const rows = (sh && sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, WS_HEAD.length).getValues() : [])
+    .filter(r => !q.cls || String(r[2]) === String(q.cls))
+    .map(r => ({ ts: new Date(r[0]).getTime(), sid: String(r[1]), cls: String(r[2]), seat: Number(r[3]) || 0,
+      mates: String(r[4] || '').split(',').map(Number).filter(n => n), cleared: Number(r[5]) || 0, done: r[6] === 'Y', score: Number(r[7]) || 0,
+      p: [r[8], r[9], r[10], r[11]].map(Number), secs: Number(r[12]) || 0, errors: Number(r[13]) || 0, wrongBy: safe_(r[14]) }));
+  const lsh = ss.getSheetByName(WS_LIVE), since = Date.now() - 12 * 3600 * 1000;
+  const live = (lsh && lsh.getLastRow() > 1 ? lsh.getRange(2, 1, lsh.getLastRow() - 1, WS_LIVE_HEAD.length).getValues() : [])
+    .filter(r => r[1] instanceof Date && r[1].getTime() > since)
+    .filter(r => !q.cls || String(r[2]) === String(q.cls))
+    .map(r => ({ sid: String(r[0]), t: r[1].getTime(), cls: String(r[2]), seat: Number(r[3]) || 0,
+      mates: String(r[4] || '').split(',').map(Number).filter(n => n), lv: Number(r[5]) || 1, status: String(r[6]) }));
+  return json_({ ok: true, ws: 1, rows: rows, live: live });
 }

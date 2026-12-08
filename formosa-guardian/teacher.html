@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>福爾摩沙守護者｜教師後台</title>
+<style>
+body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:#fbf6ea;color:#23313f;margin:0;padding:18px;font-size:16px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{color:#8a3a10;margin:0 0 4px;font-size:28px}
+.lead{margin:0 0 12px;color:#5a6876;font-weight:700}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:#fffdf7;border:2px solid #e4d8bd;border-radius:12px;padding:12px}
+label{font-weight:700;font-size:14px}
+input,select{display:block;height:42px;font-size:17px;padding:0 10px;border:2px solid #23313f;border-radius:8px;background:#fff;margin-top:3px}
+button{height:42px;padding:0 18px;border:0;border-radius:8px;background:#8a3a10;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+button.g{background:#1f7a7a}
+#msg{margin:10px 2px;font-weight:700;color:#8a3a10;min-height:1.5em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 14px}
+.cards div{background:#fffdf7;border:2px solid #e4d8bd;border-radius:10px;padding:10px;text-align:center}
+.cards b{display:block;font-size:28px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fffdf7}
+th,td{padding:8px 10px;border-bottom:1px solid #e4d8bd;text-align:center;font-variant-numeric:tabular-nums}
+th{background:#23313f;color:#fbf6ea;font-size:14px;white-space:nowrap}
+tr.done td:first-child{border-left:5px solid #3d8a4f}
+tr.ing td:first-child{border-left:5px solid #e9b949}
+h2{font-size:21px;margin:22px 0 8px}
+.box{background:#fffdf7;border:2px solid #e4d8bd;border-radius:12px;padding:12px;margin:10px 0}
+.box h2{margin:0 0 6px}
+.note{color:#5a6876;font-size:14px;margin-bottom:8px}
+.live{display:flex;flex-wrap:wrap;gap:8px}
+.live span{background:#f3e2c4;border-radius:8px;padding:6px 10px;font-weight:700}
+.live span.stale{opacity:.45}
+.miss{display:grid;gap:6px}
+.miss div{display:flex;gap:10px;align-items:center;background:#fffdf7;border-radius:8px;padding:6px 10px}
+.miss i{height:14px;background:#8a3a10;border-radius:7px;display:block}
+.miss span{flex:1}
+.answers{display:grid;gap:6px}.answers div{background:#fffdf7;border:1px solid #e4d8bd;border-radius:8px;padding:8px 12px}.answers b{color:#1f7a7a;margin-right:8px}
+.auto{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;height:42px}
+.auto input{display:inline;height:auto;width:auto;margin:0}
+.pill{display:flex;gap:10px;flex-wrap:wrap}.pill div{background:#f3e2c4;border-radius:10px;padding:8px 14px;font-weight:700}
+</style>
+</head>
+<body><div class="wrap">
+<h1>福爾摩沙守護者｜教師後台</h1>
+<p class="lead">與〈穿越清帝國大逃脫〉共用同一個後台與密碼，成績存在「守護者-成績」工作表（一組一次挑戰一列，會隨作答更新）。</p>
+<div class="bar">
+  <label>後台密碼<input id="key" type="password" autocomplete="off"></label>
+  <label>班級<input id="cls" inputmode="numeric" maxlength="3" placeholder="全部" style="width:110px"></label>
+  <label>顯示<select id="mode"><option value="best">每組最高分</option><option value="last">每組最新一筆</option></select></label>
+  <button id="go">讀取成績</button>
+  <span class="auto"><input type="checkbox" id="auto" checked>每 20 秒自動更新</span>
+  <button id="csv" class="g">下載 CSV</button>
+</div>
+<div id="msg"></div>
+<div class="cards" id="cards"></div>
+<div class="box"><h2>正在作答的組別</h2>
+  <div class="note">學生每走一步都會更新；超過 5 分鐘沒更新會變淡。</div>
+  <div class="live" id="live"></div></div>
+<div class="tbl"><table id="tb"></table></div>
+<h2>簡答題與反思單</h2>
+<div class="bar" style="margin-bottom:8px"><label>題目<select id="tq" style="min-width:min(560px,80vw)"></select></label></div>
+<div class="answers" id="answers"></div>
+<h2>反思單第 1 題：哪一個時刻讓臺灣改變最大？</h2>
+<div class="pill" id="r1stat"></div>
+<h2>最常答錯的題目（全班錯誤次數）</h2>
+<div class="miss" id="miss"></div>
+</div>
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzqfvkWjqjGsLnnDsFNqlfvwluKJmvKC1KPbZjzwebmnk8PfmVhxOeSMGQUrRAP2fkVAg/exec';
+const NAMES = {'鎖1':'第一關密碼鎖（1871 琉球人漂流）','鎖2':'第二關密碼鎖（1885 建省）','鎖3':'第三關密碼鎖（1872 馬偕抵淡水）',
+ 'L1-藉口':'第一關－日本出兵的藉口','L1-轉變':'第一關－事件後清帝國的轉變','L2-建省':'第二關－哪件事後建省','L2-建設':'第二關－劉銘傳的建設','L3-傳教':'第三關－傳教士為何行醫辦學',
+ '配對-sw':'配對－斯文豪','配對-mx':'配對－馬雅各','配對-mk':'配對－馬偕','配對-bc':'配對－巴克禮'};
+const nm = k=>NAMES[k] || (k.startsWith('T表-') ? 'T 表空格「'+k.slice(3)+'」' : k);
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const STEP = ['序章','第一關 開場','第一關 對話','第一關 密碼鎖','第一關 測驗','第二關 開場','第二關 對話','第二關 密碼鎖','第二關 T 表','第二關 測驗','第三關 開場','第三關 對話','第三關 密碼鎖','第三關 配對','第三關 測驗','反思單'];
+let view = [];
+$('#go').onclick = async ()=>{
+  $('#msg').textContent='讀取中…';
+  try{
+    const u = GAS_URL+'?game=formosa&key='+encodeURIComponent($('#key').value)+'&cls='+encodeURIComponent($('#cls').value.trim());
+    const j = await (await fetch(u)).json();
+    if(!j.ok){ $('#msg').textContent='密碼不正確。'; return; }
+    if(!j.fm){ $('#msg').textContent='後台還沒更新：請把新版 Code.gs 貼進 Apps Script，並部署「新版本」。'; return; }
+    try{ localStorage.setItem('qing-teacher-key', $('#key').value); }catch(e){}
+    render(j.rows||[], j.live||[]);
+    $('#msg').textContent = (j.rows||[]).length ? '更新於 '+new Date().toLocaleTimeString('zh-TW',{hour12:false}) : '目前還沒有成績。';
+  }catch(e){ $('#msg').textContent='讀取失敗，請確認網路與部署權限（存取權需設為「所有人」）。'; }
+};
+$('#mode').onchange = ()=>$('#go').click();
+const TQ=[['L1SA','第一關簡答｜牡丹社事件對族人和清帝國的影響'],['L2SA','第二關簡答｜劉銘傳的建設對臺灣的影響'],['L3SA','第三關簡答｜斯文豪發現許多物種與自然環境的關聯'],
+ ['R1','反思 1｜哪一個時刻讓臺灣改變最大？為什麼？'],['R2','反思 2｜如果我是……，我會想對清帝國說'],['R3','反思 3｜學到什麼、還想知道什麼']];
+$('#tq').innerHTML=TQ.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+$('#tq').onchange=drawAnswers;
+function drawAnswers(){
+  const k=$('#tq').value, L=view.filter(r=>r.think&&r.think[k]);
+  $('#answers').innerHTML = L.length ? L.map(r=>`<div><b>${r.cls} 班 ${[r.seat].concat(r.mates).join('、')} 號</b>${esc(r.think[k])}</div>`).join('') : '<div>這一題還沒有人作答。</div>';
+}
+setInterval(()=>{ if($('#auto').checked && $('#key').value) $('#go').click(); }, 20000);
+try{ const k = localStorage.getItem('qing-teacher-key'); if(k){ $('#key').value = k; $('#go').click(); } }catch(e){}
+
+function render(rows, live){
+  const by = {}, mode = $('#mode').value;
+  rows.forEach(r=>{ const k=r.cls+'-'+r.seat, o=by[k];
+    if(!o || (mode==='best' ? (r.score>o.score || (r.score===o.score && r.ts>o.ts)) : r.ts>o.ts)) by[k]=r; });
+  view = Object.values(by).sort((a,b)=>a.cls.localeCompare(b.cls)||a.seat-b.seat);
+  const now = Date.now();
+  const L = live.filter(l=>l.status==='作答中' && now-l.t<2*3600*1000).sort((a,b)=>a.cls.localeCompare(b.cls)||a.seat-b.seat);
+  $('#live').innerHTML = L.length ? L.map(l=>`<span class="${now-l.t>5*60000?'stale':''}">${l.cls} 班 ${[l.seat].concat(l.mates).join('、')} 號・${STEP[l.step]||('第 '+l.lv+' 關')}</span>`).join('') : '<span style="background:none;color:#5a6876">目前沒有正在作答的組別。</span>';
+  const n=view.length, done=view.filter(r=>r.done).length, avg=n?Math.round(view.reduce((s,r)=>s+r.score,0)/n):0;
+  const people = view.reduce((s,r)=>s+1+r.mates.length,0);
+  $('#cards').innerHTML=`<div><b>${L.length}</b>作答中組數</div><div><b>${n}</b>組數</div><div><b>${people}</b>參與人數</div><div><b>${done}</b>交出反思單</div><div><b>${avg}</b>平均分數</div>`;
+  $('#tb').innerHTML='<tr><th>班級</th><th>座號</th><th>同組</th><th>進度</th><th>總分</th><th>第一關<br>/25</th><th>第二關<br>/25</th><th>T表<br>/15</th><th>第三關<br>/25</th><th>反思<br>/10</th><th>自評</th><th>用時</th><th>錯誤</th><th>稱號</th><th>更新時間</th></tr>'+
+    view.map(r=>`<tr class="${r.done?'done':'ing'}"><td>${r.cls}</td><td>${r.seat}</td><td>${r.mates.join('、')||'—'}</td><td>${r.done?'✅ 完成':r.cleared+'/3 關'}</td><td><b>${r.score}</b></td><td>${r.s1}</td><td>${r.s2}</td><td>${r.tt}</td><td>${r.s3}</td><td>${r.rf}</td><td>${r.star?'★'.repeat(r.star):'—'}</td><td>${fmt(r.secs)}</td><td>${r.errors}</td><td>${esc(r.title||'—')}</td><td>${new Date(r.ts).toLocaleString('zh-TW',{hour12:false})}</td></tr>`).join('');
+  drawAnswers();
+  const st={}; view.forEach(r=>{ const m=String((r.think||{}).R1||'').match(/^【(.+?)】/); if(m) st[m[1]]=(st[m[1]]||0)+1; });
+  $('#r1stat').innerHTML = Object.keys(st).length ? Object.entries(st).map(([k,v])=>`<div>${esc(k)}：${v} 組</div>`).join('') : '<div style="background:none">還沒有組別交出反思單。</div>';
+  const miss={}; view.forEach(r=>Object.entries(r.wrongBy||{}).forEach(([k,v])=>miss[k]=(miss[k]||0)+v));
+  const list=Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,12), max=list.length?list[0][1]:1;
+  $('#miss').innerHTML = list.length ? list.map(([k,v])=>`<div><span>${esc(nm(k))}</span><i style="width:${Math.round(220*v/max)}px"></i><b>${v}</b></div>`).join('') : '<div>還沒有錯誤紀錄。</div>';
+}
+$('#csv').onclick = ()=>{
+  if(!view.length){ $('#msg').textContent='請先讀取成績。'; return; }
+  const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
+  const head=['班級','座號','同組','完成','總分','第一關','第二關','T表','第三關','反思單','自評星數','用時秒','錯誤','稱號','第一關簡答','第二關簡答','第三關簡答','反思1','反思2','反思3'];
+  const body=view.map(r=>{ const t=r.think||{}; return [r.cls,r.seat,q(r.mates.join('、')),r.done?'Y':'',r.score,r.s1,r.s2,r.tt,r.s3,r.rf,r.star,r.secs,r.errors,q(r.title),q(t.L1SA),q(t.L2SA),q(t.L3SA),q(t.R1),q(t.R2),q(t.R3)].join(','); });
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['﻿'+head.join(',')+'\n'+body.join('\n')],{type:'text/csv'}));
+  a.download='福爾摩沙守護者-成績.csv'; a.click();
+};
+</script>
+</body>
+</html>
