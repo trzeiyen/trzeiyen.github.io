@@ -51,7 +51,7 @@ h2{font-size:21px;margin:22px 0 8px}
   #print table{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff}
   #print th,#print td{border:1.2pt solid #000;padding:2mm;vertical-align:top;text-align:left;color:#000}
   #print th{background:#eee;font-size:13pt;text-align:center}
-  #print td{height:17mm;font-size:13pt;line-height:1.8;vertical-align:middle}
+  #print td{height:17mm;font-size:13pt;line-height:1.8;vertical-align:middle;text-align:center}
   #print td.k{width:17mm;text-align:center;vertical-align:middle;font-weight:900;font-size:14pt;background:#f6f6f6}
   #print .q{margin-top:3mm;border:1.2pt solid #000;padding:2mm 3mm;font-size:12pt;line-height:1.9}
   #print .ans{font-weight:900;text-decoration:underline}
@@ -74,7 +74,7 @@ h2{font-size:21px;margin:22px 0 8px}
 <div class="cards" id="cards"></div>
 <div class="box"><h2>正在作答的組別</h2><div class="note">超過 5 分鐘沒更新會變淡。</div><div class="live" id="live"></div></div>
 <div class="tbl"><table id="tb"></table></div>
-<p class="note">驗收提醒：網頁完成後，請收回紙本〈六格比較表〉，確認每一格都有手寫。</p>
+<p class="note">驗收提醒：網頁完成後，請收回紙本〈六何比較表〉，確認每一格都有手寫。</p>
 <h2>最常放錯的卡片（全班錯誤次數）</h2>
 <div class="miss" id="miss"></div>
 </div>
@@ -91,15 +91,15 @@ let view=[];
 const SLOTS=['人','事','時','地','作為','影響'];
 // 比較表內容：[[ ]] 是挖空的地方，空白版印成（　　），答案版填入答案
 const P=[
- {name:'斯文豪',c:{'人':'英國（[[外交官]]）','事':'外交工作、調查臺灣（[[動物]]）','時':'清帝國統治後期','地':'打狗、淡水、深入（[[山林]]）','作為':'調查鳥類、蛙類，發表研究報告','影響':'許多新（[[物種]]）以他命名'}},
- {name:'馬雅各',c:{'人':'傳教士兼醫生','事':'在臺灣南部傳教','時':'（[[開港通商]]）後','地':'（[[臺南]]）','作為':'開設全臺第一座西式（[[醫館]]）','影響':'人們開始相信西醫'}},
- {name:'馬偕',c:{'人':'（[[加拿大]]）傳教士','事':'在臺灣北部傳教','時':'西元（[[1872]]）年','地':'淡水','作為':'免費拔牙、創辦（[[理學堂大書院]]）','影響':'提倡女子教育'}},
- {name:'巴克禮',c:{'人':'傳教士，在臺60年','事':'用（[[台語]]）講述聖經','時':'西元1875年','地':'臺南','作為':'聖經譯成台語羅馬字，引進印刷技術','影響':'發行臺灣第一份報紙《（[[臺灣府城教會報]]）》'}}];
-const THINK='想一想：四人都在開港通商後來臺，從動物研究、（[[醫療]]）、（[[教育]]）、出版等方面影響臺灣。';
+ {name:'斯文豪',c:{'人':'英國（[[外交官]]）','事':'外交工作、調查臺灣動物','時':'清帝國統治後期','地':'打狗（[[高雄]]）、淡水、深入山林','作為':'調查鳥類、蛙類，發表（[[研究報告]]）','影響':'許多新物種以他命名'}},
+ {name:'馬雅各',c:{'人':'傳教士兼（[[醫生]]）','事':'在臺灣（[[南]]）部傳教','時':'開港通商後','地':'臺南','作為':'開設全臺第一座西式（[[醫館]]）','影響':'人們開始相信西醫'}},
+ {name:'馬偕',c:{'人':'加拿大傳教士','事':'在臺灣（[[北]]）部傳教','時':'西元1872年','地':'（[[淡水]]）','作為':'免費（[[拔牙]]）、創辦理學堂大書院','影響':'提倡（[[女子]]）教育'}},
+ {name:'巴克禮',c:{'人':'傳教士','事':'用（[[台語]]）講述聖經','時':'西元（[[1875]]）年','地':'臺南','作為':'聖經譯成（[[台語羅馬字]]），引進印刷技術','影響':'發行臺灣第一份報紙《（[[臺灣府城教會報]]）》'}}];
+const THINK='想一想：四人都在（[[開港通商]]）後來臺，從動物研究、（[[醫療]]）、（[[教育]]）、出版等方面影響臺灣。';
 // 空白版：依答案字數留空（全形空白）；答案版：粗體加底線
 const fillT=(t,key)=>esc(t).replace(/\[\[(.+?)\]\]/g,(_,w)=>key?`<span class="ans">${w}</span>`:'　'.repeat(Math.max(3,[...w].length+1)));
 function printSheet(key){
-  $('#print').innerHTML=`<h1>來臺的西方人 六格比較表：如何影響臺灣的發展？${key?'（答案版）':''}</h1>
+  $('#print').innerHTML=`<h1>來臺的西方人 六何比較表：如何影響臺灣的發展？${key?'（答案版）':''}</h1>
     <div class="hd"><span>翰林版五上社會 第三單元第2課　課本 P.70～72</span><span>五年＿＿＿班　＿＿＿號　姓名：＿＿＿＿＿＿＿＿</span></div>
     <table><thead><tr><th style="width:17mm"></th>${P.map(p=>`<th>${p.name}</th>`).join('')}</tr></thead>
     <tbody>${SLOTS.map(sl=>`<tr><td class="k">${sl}</td>${P.map(p=>`<td>${fillT(p.c[sl],key)}</td>`).join('')}</tr>`).join('')}</tbody></table>
