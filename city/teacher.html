@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教師後台・從隆恩埔到北大特區</title>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--board:#2e4b3c;--board-dark:#243c30;--chalk:#f6f3e8;--tray:#b78b4e;--paper:#fbfaf4;--grid:#dce9db;--ink:#2b2a26;--muted:#6b6a63;--red:#c8402a;--indigo:#2b4c7e;--line:#e4e1d3;--btint:#eaf1e7;--itint:#eaf0f8;--kai:'LXGW WenKai TC','Noto Sans TC',serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans TC',system-ui,sans-serif;color:var(--ink);line-height:1.7;background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:36px 36px}
+header{background:linear-gradient(160deg,var(--board),var(--board-dark));color:var(--chalk);padding:14px 24px;border-bottom:8px solid var(--tray);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+h1,h2,h3{font-family:var(--kai);font-weight:400;margin:0;letter-spacing:.05em}
+header h1{flex:1;font-size:1.4em}
+main{max-width:1200px;margin:0 auto;padding:20px 16px 60px;display:flex;flex-direction:column;gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px;box-shadow:0 2px 6px rgba(43,42,38,.06)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+input,select{font:inherit;padding:8px 10px;border:1.5px solid #c9c6b8;border-radius:6px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--chalk);color:var(--board);border:2px solid var(--board);border-radius:6px;padding:7px 18px;font-weight:500}
+.btn.primary{background:var(--board);color:var(--chalk)}
+.btn.red{border-color:var(--red);color:var(--red)}
+.tabs button{background:#fff;border:1.5px solid #c9c6b8;border-radius:999px;padding:6px 16px}
+.tabs button.on{background:var(--indigo);border-color:var(--indigo);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:.92em}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:var(--btint);color:var(--board);position:sticky;top:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.bar{display:flex;align-items:center;gap:8px;margin:4px 0}
+.bar span:first-child{width:190px;flex:none;font-size:.9em}
+.bar i{display:block;height:18px;background:var(--indigo);border-radius:4px;min-width:2px}
+.bar b{font-size:.9em}
+.vote{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
+.vote .n{font-family:var(--kai);font-size:3em;color:var(--red);line-height:1.1}
+.note{color:var(--muted);font-size:.9em}
+.top{font-family:var(--kai);font-size:1.15em}
+.prog{display:inline-block;width:14px;height:14px;border-radius:3px;background:#e4e1d3;margin-right:2px}
+.prog.on{background:var(--board)}
+.refl p{margin:2px 0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>教師後台・從隆恩埔到北大特區</h1>
+<label>班級 <input id="cls" maxlength="3" size="4" placeholder="609"></label>
+<button class="btn primary" id="load">讀取</button>
+<label class="row" style="gap:6px;color:var(--chalk)"><input type="checkbox" id="auto"> 每 15 秒自動更新</label>
+</header>
+<main>
+<div class="card row" id="cfg">
+ <span>GAS 網址</span><input id="url" style="flex:1;min-width:280px" placeholder="https://script.google.com/macros/s/……/exec">
+ <button class="btn" id="saveUrl">儲存</button><span class="note">網址只存在這台電腦的瀏覽器裡。</span>
+</div>
+<div class="tabs row" id="tabs">
+ <button data-t="overview" class="on">進度總覽</button><button data-t="decide">決策比較</button><button data-t="vote">舉牌統計</button><button data-t="refl">反思單</button><button data-t="top">🏆 前五名</button>
+</div>
+<div id="view" class="card"><p class="note">輸入班級後按「讀取」。</p></div>
+<div class="row"><button class="btn red" id="reset">清除這個班的所有紀錄</button><span class="note">清除後無法復原，換新學期或重新上課時再用。</span></div>
+</main>
+<script>
+// 也可以直接把網址寫在這裡
+const GAS_URL_DEFAULT='';
+const GAME='city-4-1';
+const LEVEL2=[
+ {name:'空氣與河川汙染',sols:['工廠加裝汙染防治設備','產業轉型（學南港）','先不管，繼續生產']},
+ {name:'交通擁擠',sols:['興建捷運（像三鶯線）','拓寬道路','鼓勵搭公車、騎單車']},
+ {name:'垃圾問題',sols:['垃圾費隨袋徵收','蓋新的垃圾掩埋場','加強資源回收與分類']},
+ {name:'鄉村人口外流',sols:['推動機械化耕作','發展地方特色產業與觀光','先不處理']}
+];
+const VOTES=['支持全國推行','有條件支持','暫不支持'];
+const $=s=>document.querySelector(s);
+let rows=[],tab='overview',timer=null;
+const url=()=>localStorage.getItem('city41_gas')||GAS_URL_DEFAULT;
+$('#url').value=url();
+if(url())$('#cfg').classList.add('hidden');
+$('#saveUrl').onclick=()=>{localStorage.setItem('city41_gas',$('#url').value.trim());$('#cfg').classList.add('hidden');alert('已儲存')};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+async function load(){
+  const cls=$('#cls').value.trim();if(!/^\d{3}$/.test(cls)){alert('請輸入三碼班級');return}
+  if(!url()){$('#cfg').classList.remove('hidden');alert('請先貼上 GAS 網址');return}
+  $('#view').innerHTML='<p class="note">讀取中…</p>';
+  try{const r=await(await fetch(url()+'?action=list&game='+GAME+'&cls='+cls)).json();rows=r.rows||[];render()}
+  catch(e){$('#view').innerHTML='<p class="note">讀取失敗，請確認 GAS 網址和部署設定（存取權要選「所有人」）。</p>'}
+}
+$('#load').onclick=load;
+$('#auto').onchange=e=>{clearInterval(timer);if(e.target.checked)timer=setInterval(load,15000)};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
+$('#reset').onclick=async()=>{
+  const cls=$('#cls').value.trim();if(!cls)return;
+  if(!confirm(cls+' 班的所有紀錄都會刪除，確定嗎？'))return;
+  await fetch(url(),{method:'POST',body:JSON.stringify({action:'reset',cls})});load();
+};
+function render(){
+  const v=$('#view');
+  if(!rows.length){v.innerHTML='<p class="note">這個班還沒有紀錄。</p>';return}
+  if(tab==='overview'){
+    v.innerHTML=`<h3>進度總覽（${rows.length} 組）</h3><div style="overflow:auto"><table><tr><th>組別</th><th>模式</th><th>進度</th><th>綜合</th><th>找不同</th><th>因果鏈</th><th>城市</th><th>決策者</th><th>知識</th><th>城市人口</th><th>環境/滿意/經濟</th><th>更新時間</th></tr>
+    ${rows.map(r=>`<tr><td>${esc(r.seats)}</td><td>${esc(r.mode)}</td><td>${[0,1,2,3].map(i=>`<span class="prog ${r.progress>i?'on':''}"></span>`).join('')}${r.reflection?' 📝':''}</td><td><b>${r.total}</b></td><td>${r.l0}</td><td>${r.l1}</td><td>${r.city}</td><td>${r.l3}</td><td>${r.knowledge}</td><td>${Number(r.population||0).toLocaleString()}</td><td>${r.env||'-'} / ${r.sat||'-'} / ${r.eco||'-'}</td><td class="note">${r.updated?new Date(r.updated).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):''}</td></tr>`).join('')}</table></div>
+    <p class="note">進度四格＝第 0～3 關；📝 表示已交反思單。</p>`;
+  }
+  if(tab==='decide'){
+    v.innerHTML=`<h3>第 2 關：各組選了哪個解方？</h3><p class="note">可以拿來比較：選同一個解方的組，城市指標有什麼不同？</p><div class="grid2">${LEVEL2.map(p=>{
+      const cnt=p.sols.map(s=>rows.filter(r=>String(r.decisions||'').includes(p.name+'：'+s)).length);const max=Math.max(1,...cnt);
+      return `<div><h3 style="font-size:1.15em;margin-bottom:6px">${p.name}</h3>${p.sols.map((s,i)=>`<div class="bar"><span>${s}</span><i style="width:${cnt[i]/max*160}px"></i><b>${cnt[i]}</b></div>`).join('')}</div>`}).join('')}</div>
+    <h3 style="margin-top:18px">各組決策明細</h3><table><tr><th>組別</th><th>決策</th><th>環境</th><th>滿意</th><th>經濟</th></tr>${rows.filter(r=>r.decisions).map(r=>`<tr><td>${esc(r.seats)}</td><td>${esc(r.decisions)}</td><td>${r.env}</td><td>${r.sat}</td><td>${r.eco}</td></tr>`).join('')}</table>`;
+  }
+  if(tab==='vote'){
+    const voted=rows.filter(r=>r.vote);
+    v.innerHTML=`<h3>垃圾費隨袋徵收：該不該全國推行？（${voted.length} 組已表態）</h3>
+    <div class="vote" style="margin:14px 0">${VOTES.map(x=>`<div class="card"><div class="n">${voted.filter(r=>r.vote===x).length}</div>${x}</div>`).join('')}</div>
+    <table><tr><th>組別</th><th>角色</th><th>表態</th><th>理由</th><th>優點</th><th>缺點</th><th>建議</th><th>對別人公平嗎？</th></tr>
+    ${voted.map(r=>`<tr><td>${esc(r.seats)}</td><td>${esc(r.role)}</td><td><b>${esc(r.vote)}</b></td><td>${esc(r.reason)}</td><td>${esc(r.pros)}</td><td>${esc(r.cons)}</td><td>${esc(r.suggestion)}</td><td>${esc(r.fair)}</td></tr>`).join('')}</table>`;
+  }
+  if(tab==='refl'){
+    const done=rows.filter(r=>r.reflection);
+    v.innerHTML=`<h3>反思單（${done.length}／${rows.length} 組已交）</h3><div class="grid2" style="margin-top:12px">${done.map(r=>{let f={};try{f=JSON.parse(r.reflection)}catch(e){}
+      return `<div class="card refl"><p class="top">${esc(r.seats)}</p>
+       <p><b>1.</b> 因為${esc(f.because)}，所以${esc(f.so)}。</p>
+       <p><b>2.</b> 我做得到：${esc(f.action)}</p>
+       <p class="note">表態：${esc(r.role)}・${esc(r.vote)}</p>
+       <p class="note">自評 ${(f.stars||[]).slice(0,2).map(n=>'★'.repeat(n)+'☆'.repeat(3-n)).join('　')}</p></div>`}).join('')}</div>`;
+  }
+  if(tab==='top'){
+    const s=[...rows].sort((a,b)=>b.total-a.total);
+    const best=(k,label)=>{const r=[...rows].filter(x=>x[k]!==''&&x[k]!=null).sort((a,b)=>b[k]-a[k])[0];return r?`<div class="card"><p class="note">${label}</p><p class="top">${esc(r.seats)}（${r[k]}）</p></div>`:''};
+    v.innerHTML=`<h3>🏆 前五名</h3><table style="margin:10px 0 18px"><tr><th>名次</th><th>組別</th><th>綜合分數</th></tr>${s.slice(0,5).map((r,i)=>`<tr><td class="top">${i+1}</td><td class="top">${esc(r.seats)}</td><td><b>${r.total}</b></td></tr>`).join('')}</table>
+    <h3>特別獎</h3><div class="grid2" style="margin-top:10px">${best('env','🌳 最環保城市')}${best('sat','😊 居民最滿意')}${best('eco','💼 經濟最發達')}${best('knowledge','📖 知識王')}</div>`;
+  }
+}
+</script>
+</body>
+</html>
