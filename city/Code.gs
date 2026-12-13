@@ -7,12 +7,15 @@
  */
 const SHEET = 'records';
 const COLS = ['key','updated','cls','seats','mode','progress','total','l0','l1','city','l3','knowledge',
-  'env','sat','eco','population','decisions','role','vote','reason','pros','cons','suggestion','fair','reflection','state'];
+  'env','sat','eco','population','decisions','role','vote','reason','pros','cons','suggestion','fair','reflection','refl','bonus','graded','state'];
+const KEEP = ['bonus','graded'];
 
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(SHEET);
   if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(COLS); sh.setFrozenRows(1); }
+  const head = sh.getRange(1, 1, 1, COLS.length).getValues()[0];
+  if (head.join() !== COLS.join()) sh.getRange(1, 1, 1, COLS.length).setValues([COLS]);
   return sh;
 }
 function out_(o) {
@@ -33,9 +36,16 @@ function doPost(e) {
       const rec = Object.assign({}, p.record, { key: String(p.key), updated: new Date() });
       const sh = sheet_();
       const found = rows_().find(r => String(r.key) === rec.key);
-      const line = COLS.map(c => rec[c] == null ? '' : rec[c]);
+      const line = COLS.map(c => KEEP.includes(c) && found ? found[c] : (rec[c] == null ? '' : rec[c]));
       if (found) sh.getRange(found._row, 1, 1, COLS.length).setValues([line]);
       else sh.appendRow(line);
+      return out_({ ok: true });
+    }
+    if (p.action === 'grade') {
+      const sh = sheet_();
+      const found = rows_().find(r => String(r.key) === String(p.key));
+      if (!found) return out_({ ok: false, error: 'not found' });
+      sh.getRange(found._row, COLS.indexOf('bonus') + 1, 1, 2).setValues([[Number(p.bonus) || 0, '1']]);
       return out_({ ok: true });
     }
     if (p.action === 'load') {

@@ -216,7 +216,8 @@ function persist(){S.updated=Date.now();try{localStorage.setItem(key(),JSON.stri
 function kScore(){return Object.values(S.kq).filter(v=>v===true).length*10}
 function l1Score(){if(!S.l1)return 0;return S.l1.chain.filter(Boolean).length*10+((S.l1.pre&&S.l1.pre.score)||0)}
 function cityScore(){if(!S.l2.done)return 0;return Math.round((S.l2.env+S.l2.sat+S.l2.eco)/3)}
-function total(){return S.l0.score+l1Score()+cityScore()+S.l3.score+kScore()}
+function reflScore(){return S.submitted?20:0}
+function total(){return S.l0.score+l1Score()+cityScore()+S.l3.score+kScore()+reflScore()}
 
 /* ========== 後端 ========== */
 async function api(payload){
@@ -228,7 +229,7 @@ function record(){
   L.forEach(p=>{const c=S.l2.choices[p.id];if(c!=null)d.push(p.name+'：'+p.sols[c].name)});
   return {cls:S.cls,seats:seatLabel(),mode:S.mode==='screen'?'大螢幕':'小組',
     progress:[S.l0.done,S.l1&&S.l1.done,S.l2.done,S.l3.done].filter(Boolean).length,
-    total:total(),l0:S.l0.score,l1:l1Score(),city:cityScore(),l3:S.l3.score,knowledge:kScore(),
+    total:total(),refl:reflScore(),l0:S.l0.score,l1:l1Score(),city:cityScore(),l3:S.l3.score,knowledge:kScore(),
     env:S.l2.env,sat:S.l2.sat,eco:S.l2.eco,population:S.l1?S.l1.P:0,
     decisions:d.join('；'),role:S.l3.role!=null?ROLES[S.l3.role].name:'',vote:S.l3.vote,reason:S.l3.reason,
     pros:S.l3.pros.map(i=>PROS[i]).join('、'),cons:S.l3.cons.map(i=>CONS[i]).join('、'),
@@ -964,7 +965,7 @@ function vRefl(){
 
 /* ---------- 結果 ---------- */
 async function vResult(){
-  const rows=[['找不同',S.l0.score],['蓋一座城（因果鏈）',l1Score()],['城市指標',cityScore()],['我是決策者',S.l3.score],['知識加分題',kScore()]];
+  const rows=[['找不同',S.l0.score],['蓋一座城（因果鏈）',l1Score()],['城市指標',cityScore()],['我是決策者',S.l3.score],['知識加分題',kScore()],['反思單（交出）',reflScore()]];
   app().innerHTML=`<div class="stack" style="max-width:820px;margin:0 auto">
    <div class="card stack" style="text-align:center"><span class="stamp" style="align-self:center">任務完成</span><h2 class="title">${S.cls} 班・${seatLabel()}</h2>
     <div class="bigstat" style="font-size:3em">${total()} 分</div>
@@ -974,8 +975,10 @@ async function vResult(){
   if(!GAS_URL)return;
   try{
     const r=await (await fetch(GAS_URL+'?action=list&game='+GAME+'&cls='+S.cls)).json();
-    const list=(r.rows||[]).sort((a,b)=>b.total-a.total);
-    $('#board').innerHTML=`<h3>${S.cls} 班排行榜</h3><table class="rank"><tr><th>名次</th><th>組別</th><th>分數</th></tr>${list.slice(0,8).map((x,i)=>`<tr class="${x.key===key()?'me':''}"><td>${i+1}</td><td>${esc(x.seats)}</td><td>${x.total}</td></tr>`).join('')}</table>`;
+    const list=(r.rows||[]).map(x=>Object.assign(x,{sum:(+x.total||0)+(+x.bonus||0)})).sort((a,b)=>b.sum-a.sum);
+    const me=list.find(x=>x.key===key());
+    if(me&&+me.bonus){const t=app().querySelector('.rank');t.insertAdjacentHTML('beforeend',`<tr><td>老師評反思單</td><td style="text-align:right">＋${me.bonus}</td></tr>`);app().querySelector('.bigstat').textContent=me.sum+' 分'}
+    $('#board').innerHTML=`<h3>${S.cls} 班排行榜</h3><table class="rank"><tr><th>名次</th><th>組別</th><th>分數</th></tr>${list.slice(0,8).map((x,i)=>`<tr class="${x.key===key()?'me':''}"><td>${i+1}</td><td>${esc(x.seats)}</td><td>${x.sum}</td></tr>`).join('')}</table>`;
   }catch(e){$('#board').innerHTML='<h3>排行榜</h3><p class="note">暫時讀不到排行榜。</p>'}
 }
 
