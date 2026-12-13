@@ -38,6 +38,9 @@ th{background:var(--btint);color:var(--board);position:sticky;top:0}
 .prog.on{background:var(--board)}
 .refl p{margin:2px 0}
 .hidden{display:none}
+.grade{display:flex;gap:8px;margin-top:8px}
+.grade button{flex:1;background:#fff;border:1.5px solid #c9c6b8;border-radius:6px;padding:6px 4px}
+.grade button.on{background:var(--red);border-color:var(--red);color:#fff}
 </style>
 </head>
 <body>
@@ -68,6 +71,8 @@ const LEVEL2=[
  {name:'鄉村人口外流',sols:['推動機械化耕作','發展地方特色產業與觀光','先不處理']}
 ];
 const VOTES=['支持全國推行','有條件支持','暫不支持'];
+const GRADES=[['優',30],['良',15],['待加強',0]];
+const sum=r=>(+r.total||0)+(+r.bonus||0);
 const $=s=>document.querySelector(s);
 let rows=[],tab='overview',timer=null;
 const url=()=>localStorage.getItem('city41_gas')||GAS_URL_DEFAULT;
@@ -94,8 +99,8 @@ function render(){
   const v=$('#view');
   if(!rows.length){v.innerHTML='<p class="note">這個班還沒有紀錄。</p>';return}
   if(tab==='overview'){
-    v.innerHTML=`<h3>進度總覽（${rows.length} 組）</h3><div style="overflow:auto"><table><tr><th>組別</th><th>模式</th><th>進度</th><th>綜合</th><th>找不同</th><th>因果鏈</th><th>城市</th><th>決策者</th><th>知識</th><th>城市人口</th><th>環境/滿意/經濟</th><th>更新時間</th></tr>
-    ${rows.map(r=>`<tr><td>${esc(r.seats)}</td><td>${esc(r.mode)}</td><td>${[0,1,2,3].map(i=>`<span class="prog ${r.progress>i?'on':''}"></span>`).join('')}${r.reflection?' 📝':''}</td><td><b>${r.total}</b></td><td>${r.l0}</td><td>${r.l1}</td><td>${r.city}</td><td>${r.l3}</td><td>${r.knowledge}</td><td>${Number(r.population||0).toLocaleString()}</td><td>${r.env||'-'} / ${r.sat||'-'} / ${r.eco||'-'}</td><td class="note">${r.updated?new Date(r.updated).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):''}</td></tr>`).join('')}</table></div>
+    v.innerHTML=`<h3>進度總覽（${rows.length} 組）</h3><div style="overflow:auto"><table><tr><th>組別</th><th>模式</th><th>進度</th><th>綜合</th><th>老師加分</th><th>找不同</th><th>因果鏈</th><th>城市</th><th>決策者</th><th>知識</th><th>城市人口</th><th>環境/滿意/經濟</th><th>更新時間</th></tr>
+    ${rows.map(r=>`<tr><td>${esc(r.seats)}</td><td>${esc(r.mode)}</td><td>${[0,1,2,3].map(i=>`<span class="prog ${r.progress>i?'on':''}"></span>`).join('')}${r.reflection?' 📝':''}</td><td><b>${sum(r)}</b></td><td>${+r.bonus?'+'+r.bonus:''}</td><td>${r.l0}</td><td>${r.l1}</td><td>${r.city}</td><td>${r.l3}</td><td>${r.knowledge}</td><td>${Number(r.population||0).toLocaleString()}</td><td>${r.env||'-'} / ${r.sat||'-'} / ${r.eco||'-'}</td><td class="note">${r.updated?new Date(r.updated).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):''}</td></tr>`).join('')}</table></div>
     <p class="note">進度四格＝第 0～3 關；📝 表示已交反思單。</p>`;
   }
   if(tab==='decide'){
@@ -113,17 +118,26 @@ function render(){
   }
   if(tab==='refl'){
     const done=rows.filter(r=>r.reflection);
-    v.innerHTML=`<h3>反思單（${done.length}／${rows.length} 組已交）</h3><div class="grid2" style="margin-top:12px">${done.map(r=>{let f={};try{f=JSON.parse(r.reflection)}catch(e){}
+    v.innerHTML=`<h3>反思單（${done.length}／${rows.length} 組已交）</h3><p class="note">交出得基本分 20 分。看完內容按「優 +30」「良 +15」「待加強」，分數會加進綜合分數和排行榜，可以改。</p><div class="grid2" style="margin-top:12px">${done.map(r=>{let f={};try{f=JSON.parse(r.reflection)}catch(e){}
       return `<div class="card refl"><p class="top">${esc(r.seats)}</p>
        <p><b>1.</b> 因為${esc(f.because)}，所以${esc(f.so)}。</p>
        <p><b>2.</b> 我做得到：${esc(f.action)}</p>
        <p class="note">表態：${esc(r.role)}・${esc(r.vote)}</p>
-       <p class="note">自評 ${(f.stars||[]).slice(0,2).map(n=>'★'.repeat(n)+'☆'.repeat(3-n)).join('　')}</p></div>`}).join('')}</div>`;
+       <p class="note">自評 ${(f.stars||[]).slice(0,2).map(n=>'★'.repeat(n)+'☆'.repeat(3-n)).join('　')}</p>
+       <div class="grade" data-key="${esc(r.key)}">${GRADES.map(([g,b])=>`<button class="${String(r.bonus)===String(b)&&r.graded?'on':''}" data-b="${b}">${g}${b?' +'+b:''}</button>`).join('')}</div></div>`}).join('')}</div>`;
+    v.querySelectorAll('.grade button').forEach(btn=>btn.onclick=async()=>{
+      const box=btn.parentElement,k=box.dataset.key,b=+btn.dataset.b;
+      box.querySelectorAll('button').forEach(x=>x.disabled=true);
+      try{const r=await(await fetch(url(),{method:'POST',body:JSON.stringify({action:'grade',key:k,bonus:b})})).json();
+        if(!r.ok)throw 0;const row=rows.find(x=>x.key===k);row.bonus=b;row.graded='1';
+        box.querySelectorAll('button').forEach(x=>{x.disabled=false;x.classList.toggle('on',x===btn)});}
+      catch(e){box.querySelectorAll('button').forEach(x=>x.disabled=false);alert('評分沒有存到，請再按一次')}
+    });
   }
   if(tab==='top'){
-    const s=[...rows].sort((a,b)=>b.total-a.total);
+    const s=[...rows].sort((a,b)=>sum(b)-sum(a));
     const best=(k,label)=>{const r=[...rows].filter(x=>x[k]!==''&&x[k]!=null).sort((a,b)=>b[k]-a[k])[0];return r?`<div class="card"><p class="note">${label}</p><p class="top">${esc(r.seats)}（${r[k]}）</p></div>`:''};
-    v.innerHTML=`<h3>🏆 前五名</h3><table style="margin:10px 0 18px"><tr><th>名次</th><th>組別</th><th>綜合分數</th></tr>${s.slice(0,5).map((r,i)=>`<tr><td class="top">${i+1}</td><td class="top">${esc(r.seats)}</td><td><b>${r.total}</b></td></tr>`).join('')}</table>
+    v.innerHTML=`<h3>🏆 前五名</h3><table style="margin:10px 0 18px"><tr><th>名次</th><th>組別</th><th>綜合分數</th></tr>${s.slice(0,5).map((r,i)=>`<tr><td class="top">${i+1}</td><td class="top">${esc(r.seats)}</td><td><b>${sum(r)}</b></td></tr>`).join('')}</table>
     <h3>特別獎</h3><div class="grid2" style="margin-top:10px">${best('env','🌳 最環保城市')}${best('sat','😊 居民最滿意')}${best('eco','💼 經濟最發達')}${best('knowledge','📖 知識王')}</div>`;
   }
 }
