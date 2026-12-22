@@ -25,6 +25,17 @@ th{background:#efe9dc;position:sticky;top:0}
 .hard i{background:#c8463d}
 .msg{font-weight:700;color:#c8463d;min-height:1.3em}
 .low{background:#fdeeed}
+.live{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.kid{background:#fff;border:2px solid #d9d2c3;border-radius:12px;padding:8px 10px}
+.kid h4{margin:0 0 4px;font-size:1.05em;display:flex;justify-content:space-between}
+.kid .lv{display:flex;gap:3px;margin:6px 0}
+.kid .lv i{flex:1;height:8px;border-radius:4px;background:#e7e1d3}
+.kid .lv i.d{background:#2f8f5b}.kid .lv i.c{background:#e0a72e}
+.kid small{color:#5e6b63}
+.kid.fin{border-color:#2f8f5b;background:#f1f8f3}
+.kid.idle{opacity:.55}
+.kid.stuck{border-color:#c8463d}
+.legend{font-size:.9em;color:#5e6b63}
 </style>
 </head>
 <body>
@@ -32,11 +43,19 @@ th{background:#efe9dc;position:sticky;top:0}
  <h1>地形時光機｜教師成績後台</h1>
  <div class="panel row">
   <label>密碼 <input id="key" type="password" size="10"></label>
-  <label>班級 <input id="cls" inputmode="numeric" maxlength="3" size="4" placeholder="全部"></label>
+  <label>班級 <input id="cls" inputmode="numeric" maxlength="3" size="4" placeholder="例：501"></label>
   <label><input type="checkbox" id="best" checked style="width:auto"> 每人只看最高分</label>
   <button id="load">讀取成績</button>
   <button class="ghost" id="csv">下載 CSV</button>
   <span class="msg" id="msg"></span>
+ </div>
+ <div class="panel" id="livePanel" style="display:none">
+  <div class="row" style="justify-content:space-between">
+   <h3 style="margin:0">即時進度 <small id="liveInfo" class="legend"></small></h3>
+   <label><input type="checkbox" id="auto" checked style="width:auto"> 每 10 秒自動更新</label>
+  </div>
+  <p class="legend" style="margin:6px 0 10px">綠框＝已交卷　黃條＝正在做的關卡　紅框＝同一關停超過 5 分鐘　變淡＝超過 1 分鐘沒有回報（可能關掉頁面或斷線）</p>
+  <div class="live" id="live"></div>
  </div>
  <div class="panel" id="statPanel" style="display:none">
   <div class="stats" id="stats"></div>
@@ -52,10 +71,37 @@ const MAX={'序章':10,'山地':18,'丘陵':18,'台地':18,'盆地':18,'平原':
 let data=[];
 const $=id=>document.getElementById(id);
 try{$("key").value=localStorage.getItem("lf-key")||""}catch(e){}
-$("load").onclick=load;$("best").onchange=render;
-function load(){
+$("load").onclick=()=>load();$("best").onchange=render;
+
+/* ===== 即時進度 ===== */
+let liveTimer=null,seen={};
+function q(extra){return GAS_URL+"?key="+encodeURIComponent($("key").value)+"&cls="+encodeURIComponent($("cls").value.trim())+(extra||"")}
+function getJSON(u){return fetch(u,{credentials:"omit"}).then(r=>r.text()).then(t=>{try{return JSON.parse(t)}catch(e){throw new Error("回傳不是資料："+t.replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,80))}})}
+function loadLive(){
+  if(!$("cls").value.trim()){$("livePanel").style.display="none";return}
+  getJSON(q("&view=progress")).then(j=>{
+    if(!j.ok)throw new Error(j.error||"讀取失敗");
+    $("livePanel").style.display="";
+    const now=j.now||Date.now();
+    const list=(j.list||[]).sort((a,b)=>String(a.seat).localeCompare(String(b.seat)));
+    list.forEach(p=>{const k=p.seat+"-"+p.level;if(!seen[p.seat]||seen[p.seat].k!==k)seen[p.seat]={k,t:p.t}});
+    const fin=list.filter(p=>p.finished).length;
+    $("liveInfo").textContent=`${$("cls").value} 班｜上線 ${list.length} 人／已交卷 ${fin} 人｜更新 ${new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}`;
+    $("live").innerHTML=list.length?list.map(p=>{
+      const idle=!p.finished&&now-p.t>60000, stuck=!p.finished&&!idle&&seen[p.seat]&&now-seen[p.seat].t>300000;
+      const name=p.seat==="00"?"大螢幕":String(p.seat).startsWith("G")?`第 ${p.group||+String(p.seat).slice(1)} 組`:`${+p.seat} 號`;
+      const bars=LV.map((n,i)=>`<i class="${i<p.doneN?'d':(i===p.level&&!p.finished?'c':'')}" title="${n}"></i>`).join("");
+      const where=p.finished?(p.early?"提早交卷":"已交卷"):`${p.level===0?"序章":"第 "+p.level+" 關"}・${p.levelName}`;
+      return `<div class="kid ${p.finished?'fin':''} ${idle?'idle':''} ${stuck?'stuck':''}"><h4><span>${name}</span><span>${p.score} 分</span></h4>
+        <div class="lv">${bars}</div><small>${where}<br>${Math.floor(p.sec/60)} 分 ${p.sec%60} 秒・錯 ${p.errors} 次${p.members&&p.members.length?`<br>組員 ${p.members.join("、")}`:""}</small></div>`}).join("")
+      :'<p class="legend">這個班目前還沒有學生開始遊戲。</p>';
+  }).catch(err=>{$("msg").textContent="即時進度讀取失敗："+(err&&err.message||err)});
+}
+function startLive(){clearInterval(liveTimer);loadLive();if($("auto").checked)liveTimer=setInterval(()=>{loadLive();load(true)},10000)}
+$("auto").onchange=startLive;
+function load(quiet){
   if(!GAS_URL){$("msg").textContent="請先在 teacher.html 填入 GAS_URL";return}
-  $("msg").textContent="讀取中…";
+  if(!quiet){$("msg").textContent="讀取中…";startLive()}
   const u=GAS_URL+"?key="+encodeURIComponent($("key").value)+($("cls").value?"&cls="+$("cls").value:"");
   fetch(u,{credentials:"omit",redirect:"follow"}).then(r=>r.text()).then(t=>{let j;try{j=JSON.parse(t)}catch(e){throw new Error("回傳不是資料："+t.replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,80))}return j}).then(j=>{
     if(!j.ok){$("msg").textContent=j.error||"讀取失敗";return}

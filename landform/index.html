@@ -357,6 +357,7 @@ function start(){
   cur=0;res=NAMES.map(()=>null);finished=false;t0=Date.now();
   $("who").textContent=mode==="big"?`${player.cls} 全班｜大螢幕`:mode==="group"?`${player.cls} 第 ${player.group} 組（${player.members.join("、")} 號）`:`${player.cls} 班 ${player.seat} 號`;
   show("game");clearInterval(timerId);timerId=setInterval(tick,1000);tick();loadLevel();
+  clearInterval(hbId);ping();hbId=setInterval(()=>{if(!finished)ping()},15000);
 }
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
 function elapsed(){return Math.round((Date.now()-t0)/1000)}
@@ -721,7 +722,7 @@ function qDone(html,bad){
 }
 $("nextBtn").onclick=()=>{
   if(cur===0&&!res[0].done){proQ++;showThink();return}
-  if(cur<LEVELS.length){cur++;loadLevel();window.scrollTo(0,0)}else finish(false)};
+  if(cur<LEVELS.length){cur++;loadLevel();ping();window.scrollTo(0,0)}else finish(false)};
 function updateScore(){$("scoreChip").textContent=`${total()} 分`}
 
 /* ===== 地形關：檢查排序 ===== */
@@ -763,10 +764,20 @@ function sortDone(){
 /* ===== 提早交卷 ===== */
 $("earlyBtn").onclick=()=>ask("確定提早交卷？","已完成的關卡會計分，沒完成的關卡算 0 分。",()=>finish(true));
 
+
+/* ===== 即時進度：開始、換關、每 15 秒、交卷時回報給老師 ===== */
+let hbId=null;
+function ping(fin,early){
+  if(!GAS_URL||!player.cls)return;
+  const doneN=res.filter(r=>r&&r.done).length, err=res.reduce((a,r)=>a+(r?r.errors:0),0);
+  const p={type:"progress",cls:player.cls,seat:player.seat,group:player.group||"",members:player.members||[],
+    mode:mode==="big"?"大螢幕":mode==="group"?"小組":"個人",level:cur,levelName:NAMES[cur]||"",doneN,score:total(),errors:err,sec:elapsed(),finished:!!fin,early:!!early};
+  try{fetch(GAS_URL,{method:"POST",mode:"no-cors",keepalive:true,body:JSON.stringify(p)}).catch(()=>{})}catch(e){}
+}
 /* ===== 結果與回傳 ===== */
 function badge(s){return s>=90?"地形大師":s>=75?"土地規劃師":s>=60?"見習探險家":"再挑戰一次！"}
 function finish(early){
-  finished=true;clearInterval(timerId);
+  finished=true;clearInterval(timerId);clearInterval(hbId);ping(true,early);
   const sec=elapsed(),sc=total(),doneN=res.filter(r=>r&&r.done).length;
   $("rWho").textContent=$("who").textContent;$("rScore").textContent=sc+" 分";$("rBadge").textContent=badge(sc);
   $("rTime").textContent=`用時 ${Math.floor(sec/60)} 分 ${sec%60} 秒｜完成 ${doneN}/6 關${early?"（提早交卷）":""}`;
