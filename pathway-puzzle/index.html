@@ -55,4 +55,5 @@ $('manualAdd').onclick=()=>{const cls=$('manualClass').value.trim(),no=Number($(
 $('exportAll').onclick=()=>download('全班升學拼圖排行榜.csv',csvEncode([['班級','名次','座號','完成張數','錯誤次數','耗時秒數','競賽分數','加分'],...ranked().map(r=>[r.cls,r.rank,r.no,r.done,r.errors,r.time,r.score,r.bonus])]));
 $('publish').onclick=()=>{const rows=ranked();if(!rows.length){alert('請先匯入成績');return}const groups={};rows.forEach(r=>(groups[r.cls]??=[]).push(r));$('published').classList.remove('hidden');$('published').innerHTML='<h2>🎉 全班加分結果公布</h2>'+Object.entries(groups).map(([cls,arr])=>`<h3>${escapeHtml(cls)}班</h3><p>${arr.map(r=>`${r.rank}名：${String(r.no).padStart(2,'0')}號 +${r.bonus}分`).join('　｜　')}</p>`).join('');$('published').scrollIntoView({behavior:'smooth'})};
 initBoard();renderRanks();
-</script></body></html>
+</script><script src="/count.js"></script>
+</body></html>

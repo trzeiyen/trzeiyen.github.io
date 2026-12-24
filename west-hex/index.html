@@ -342,5 +342,6 @@ $('#resume').onclick=begin(r=>{ S=load(r.cls,r.seat); if(r.mates.length) S.mates
 try{ const w=JSON.parse(localStorage.getItem(KEY+'-who')); if(w){ $('#cls').value=w.cls; $('#seat').value=w.seat; if(w.mates[0])$('#m1').value=w.mates[0]; if(w.mates[1])$('#m2').value=w.mates[1]; check(); } }catch(e){}
 }
 </script>
+<script src="/count.js"></script>
 </body>
 </html>

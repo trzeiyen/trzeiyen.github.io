@@ -140,5 +140,6 @@ function apply(){try{bank=parse($('bankInput').value);names.L=$('nameLInput').va
 $('settingsBtn').onclick=()=>$('settingsModal').classList.add('open');$('closeBtn').onclick=()=>$('settingsModal').classList.remove('open');$('settingsModal').addEventListener('pointerdown',e=>{if(e.target===$('settingsModal'))$('settingsModal').classList.remove('open')});$('applyBtn').onclick=apply;$('startBtn').onclick=start;$('resetBtn').onclick=reset;$('againBtn').onclick=reset;$('pauseBtn').onclick=()=>{if(!running)return;paused=!paused;$('pauseBtn').textContent=paused?'繼續':'暫停';$('status').textContent=paused?'遊戲暫停':'繼續挑戰！';enable('L');enable('R')};$('importBtn').onclick=()=>$('fileInput').click();$('fileInput').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const text=await file.text();parse(text);$('bankInput').value=text;$('bankMsg').textContent='✅ 已匯入 '+file.name+'，請按「套用設定」'}catch(err){$('bankMsg').textContent='❌ 匯入失敗：'+err.message}e.target.value=''});bank=parse($('bankInput').value);reset();
 })();
 </script>
+<script src="/count.js"></script>
 </body>
 </html>

@@ -71,6 +71,9 @@
     font-size:1.05rem;
     color:rgba(246,243,232,.88);
   }
+  .uses{margin:26px 0 0;font-size:17px;}
+  .uses a{color:inherit;text-decoration:none;border-bottom:1px dashed currentColor;padding:6px 0;display:inline-block;}
+  .uses b{font-size:1.5em;margin:0 2px;font-variant-numeric:tabular-nums;}
   .header-actions{margin-top:34px;display:flex;gap:14px;flex-wrap:wrap;}
   .btn{
     display:inline-block;
@@ -262,6 +265,7 @@
       <a class="btn btn-ghost" href="#counseling">輔導專區</a>
       <a class="btn btn-ghost" href="#about">關於我</a>
     </div>
+    <p class="uses" id="uses" hidden><a href="stats.html">這些教具已經被使用 <b id="usesN"></b> 人次<span id="usesT"></span></a></p>
   </div>
 </header>
 
@@ -908,5 +912,13 @@
   });
 </script>
 
+<script src="count.js" data-read></script>
+<script>
+toolboxCount().then(function(j){
+  document.getElementById('usesN').textContent=j.total.toLocaleString();
+  if(j.today)document.getElementById('usesT').textContent='・今天 '+j.today.toLocaleString()+' 人次';
+  document.getElementById('uses').hidden=false;
+}).catch(function(){});
+</script>
 </body>
 </html>
