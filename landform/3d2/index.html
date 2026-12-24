@@ -219,6 +219,8 @@ td.l{text-align:left}
    <div class="err" id="loginErr"></div>
    <script>if(new URLSearchParams(location.search).has("share"))document.write('<div class="sub" style="margin-bottom:8px">這是分享練習版：成績只顯示在畫面上，不會傳送。</div>')</script>
    <button id="startBtn">出發！</button>
+   <p class="sub visitor" style="margin-top:10px">其他學校的老師、訪客：請用 <a href="?share=1">分享練習版</a>（成績不上傳）。</p>
+   <script>if(new URLSearchParams(location.search).has("share"))document.querySelector(".visitor").style.display="none"</script>
    <p class="sub" style="margin-top:12px">平板跑不動？可以改用 <a href="../3d/">3D 簡易版</a> 或 <a href="../">2D 版</a>，成績一樣會傳給老師。</p>
   </div>
  </div>

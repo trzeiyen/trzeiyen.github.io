@@ -247,6 +247,7 @@ table.sum{width:100%;border-collapse:collapse;font-size:.92em}table.sum th,table
    <div class="err" id="loginErr"></div>
    <div class="sub" id="shareNote" style="display:none;margin-bottom:8px">這是分享練習版：成績只顯示在畫面上，不會傳送。</div>
    <button id="startBtn">出發！</button>
+   <p class="sub visitor" style="margin-top:10px">其他學校的老師、訪客：請用 <a href="?share=1">分享練習版</a>（成績不上傳）。</p>
   </div>
  </div>
 </section>
@@ -341,7 +342,7 @@ function total(){return res.reduce((s,r)=>s+(r?r.f+r.u+r.t:0),0)+sumRes.pts}
 document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{document.querySelectorAll(".mode").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");mode=b.dataset.mode;
   $("seatField").style.display=mode==="big"?"none":"flex";$("seatLab").textContent=mode==="group"?"組別":"座號";$("seat").placeholder=mode==="group"?"1":"01";$("groupBox").style.display=mode==="group"?"block":"none";document.body.classList.toggle("big",mode==="big")});
 let members=[],hbId=null,lastPayload=null;
-if(SHARE)$("shareNote").style.display="";
+if(SHARE){$("shareNote").style.display="";document.querySelector(".visitor").style.display="none"}
 for(let i=1;i<=35;i++){const b=document.createElement("button");b.className="seatbtn";b.textContent=i;b.onclick=()=>{const k=members.indexOf(i);if(k>=0)members.splice(k,1);else if(members.length<8)members.push(i);else{$("loginErr").textContent="一組最多 8 人";return}
   members.sort((a,b)=>a-b);b.classList.toggle("on",members.includes(i));$("loginErr").textContent="";$("picked").textContent=members.length?`已選 ${members.length} 人：${members.map(pad).join("、")} 號`:"尚未選擇組員"};$("seatGrid").appendChild(b)}
 $("startBtn").onclick=()=>{const c=$("cls").value.trim(),s=$("seat").value.trim();
