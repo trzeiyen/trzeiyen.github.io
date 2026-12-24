@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地形偵探</title>
+<meta name="claude:search" content="國小四年級社會科 3D 互動遊戲。學生當地形偵探，旋轉立體模型、移動切線看剖面圖，分辨山地、丘陵、台地、盆地、平原，再找證據、幫居民找家，滿分 100。另有自由探索。Interactive 3D landform detective game for grade 4 social studies.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1f3329;--sky:#bfe3ec;--panel:#fffdf4;--line:#cfd9c6;--red:#c8402a;--leaf:#2e6b45;--pale:#e4ecd9}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{font-size:clamp(17px,1.4vw,28px)}
+body{margin:0;background:var(--sky);color:var(--ink);font:1rem/1.6 "Noto Sans TC",sans-serif;overflow-x:clip}
+h1,h2,.k{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;font-weight:700;margin:0;line-height:1.2}
+button{font:inherit;color:inherit;font-weight:700;min-height:46px;border:0;border-radius:.6rem;background:var(--pale);cursor:pointer;touch-action:manipulation;padding:.35rem .7rem}
+.go{background:var(--leaf);color:#fff;width:100%;font-size:1.1rem;padding:.6rem}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,34vw,680px);height:100vh;height:100dvh}
+#stage{position:relative}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#msg{position:absolute;inset:auto 16px 45%;text-align:center;font-weight:700}
+#bar{position:absolute;z-index:1;inset:.8rem 1rem auto;display:flex;justify-content:space-between;align-items:center;gap:.6rem;pointer-events:none}
+#bar h1{font-size:1.7rem}#bar button{pointer-events:auto;background:#ffffffc0;font-size:.9rem}
+#tip{position:absolute;inset:auto 0 .6rem;text-align:center;font-size:.875rem;pointer-events:none}
+aside{background:var(--panel);padding:1.1rem 1.2rem 1.4rem;overflow-y:auto}
+#cutbox svg{display:block;width:100%;height:7.4rem;background:#e6f2f3;border-radius:.5rem}
+label{display:flex;justify-content:space-between;font-weight:700;margin-top:.5rem}label span{font-weight:400}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red);touch-action:pan-y}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.4rem}.top b{white-space:nowrap}
+.pips{display:flex;gap:.3rem}.pips i{width:.85rem;height:.85rem;border-radius:50%;background:#dfe5d4}.pips .y{background:var(--leaf)}.pips .n{background:#e2a23b}.pips .now{outline:2px solid var(--ink);outline-offset:1px}
+h2{font-size:1.6rem}p{margin:.4rem 0}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.35rem;margin:.6rem 0}.five button{padding:.3rem 0;font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;font-size:1.15rem}
+[aria-pressed=true]{background:var(--ink);color:#fff}
+.list{display:grid;gap:.45rem;margin:.6rem 0}.list button{text-align:start;padding:.45rem .8rem}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin:.6rem 0}
+.pics button{padding:.3rem}.pics svg{display:block;width:100%;background:#e6f2f3;border-radius:.4rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin:.6rem 0}
+.hint{background:none;text-decoration:underline;padding:.2rem 0;font-weight:400}
+.note{background:#fdf0c4;border-radius:.6rem;padding:.55rem .8rem;margin:.5rem 0}
+.ok{background:#dcefd8}.no{background:#fbe3d6}
+.say{background:#fff;border:2px solid var(--ink);border-radius:1rem 1rem 1rem .2rem;padding:.6rem .9rem;font-size:1.08rem}
+.k{font-size:1.35rem;display:block}
+.num{font-size:4.2rem;line-height:1;font-weight:700;color:var(--red)}
+.steps{padding-inline-start:1.3rem;margin:.5rem 0 1rem}
+#key{display:flex;gap:.5rem;align-items:center;font-size:.875rem;margin-top:.5rem}#key i{flex:1;height:.85rem;border-radius:.25rem;background:linear-gradient(90deg,#5fa35a 0 16%,#a5c96a 16% 32%,#ecdf8c 32% 50%,#dfa85a 50% 68%,#b5713c 68% 84%,#7d4a2c 84%)}
+footer{font-size:.8125rem;margin-top:1rem;border-top:1px solid var(--line);padding-top:.5rem}a{color:inherit}
+@media(max-width:900px){html{font-size:clamp(16px,2.3vw,20px)}main{display:block;height:auto}#stage{height:40vh;height:40svh;min-height:260px;position:sticky;top:0;z-index:2;background:var(--sky)}aside{overflow:visible;min-height:60svh}#bar{inset:.4rem .7rem auto}#bar h1{font-size:1.35rem}#cutbox svg{height:6.2rem}}
+</style></head><body>
+<main>
+<div id="stage"><div id="bar"><h1>地形偵探</h1><button id="home" hidden>回首頁</button></div><div id="msg" role="status">地形載入中…</div><div id="tip">用手指轉動模型，兩指可以放大</div></div>
+<aside>
+<div id="top"></div>
+<div id="cutbox" hidden><svg id="pf" role="img" aria-label="紅線切開的剖面圖"></svg>
+<label for="cut">移動紅線，看切開的樣子<span>後 ↔ 前</span></label><input type="range" id="cut" min="3" max="117" value="60"></div>
+<div id="q" aria-live="polite"></div>
+<footer>由 Zeiyen 老師製作・<a href="../island/">⛵ 時光社會島</a>｜四年級社會「家鄉的地形」，各版本通用<br>地形由電腦隨機產生，高度是示意，不是真實地點。使用 <a href="https://github.com/IceCreamYou/THREE.Terrain">THREE.Terrain</a>（MIT，Isaac Sukin）與 three.js。</footer>
+</aside></main>
+<script>setTimeout(()=>{if(!window.ready)msg.textContent='還沒載入完成，請檢查網路後重新整理。'},15000)</script>
+<script type="module">
+import * as THREE from './lib/three.module.js';
+import {OrbitControls} from './lib/OrbitControls.js';
+import Terrain,{TerrainNS,createSeededRandom} from './lib/three.terrain.js';
+const $=i=>document.getElementById(i),N=120,XL=N+1,S=200,BASE=-16,KM=38; // KM：示意的 1,000 公尺高度
+const st={k:0,seed:7,cut:60,layer:false,man:false};
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const mix=(a,b,t)=>a+(b-a)*t,rint=n=>Math.random()*n|0;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rint(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ===== 題庫：老師可以直接改這一段文字 ===== */
+const F=[
+ {n:'山地',d:'高度超過 1,000 公尺，起伏大、坡度陡。',hint:'看看剖面圖：最高的地方有沒有超過虛線？',f:3.6,h:(n,m)=>7+70*sm(.12,1,n)*(.5+.5*(1-Math.abs(2*m-1)))+8*m,like:[1,3],
+  rec:'最高處 2,400 公尺',vs:'丘陵',ev:['超過 1,000 公尺，坡度又陡','地面有高有低，不是平的','山坡上長了樹木和青草','一座山連著另外一座山'],
+  why:'丘陵也有高低起伏、也有樹。能分出山地的，是高度超過 1,000 公尺，而且坡度陡。',
+  tf:[['只要地面有高有低，就一定是山地。',0],['一座 1,800 公尺高、坡很陡的山，屬於山地。',1]],
+  who:[['菜農阿姨','我種高麗菜。這裡很高，夏天也涼涼的，上山的路又彎又陡。'],['登山導覽員','我帶遊客爬山看雲海。這裡的山頂有兩千多公尺高。']]},
+ {n:'丘陵',d:'高度不超過 1,000 公尺，起伏比較小，坡度比較和緩。',hint:'它有起伏，但是有沒有高過虛線？坡陡不陡？',f:4.5,h:(n,m)=>5+21*sm(.1,.95,n)+m*2,like:[0,4],
+  rec:'最高處 600 公尺',vs:'山地',ev:['不到 1,000 公尺，坡度較緩','站在高處可以看到遠方','地面起起伏伏，有上下坡','山坡上可以種植農作物'],
+  why:'山地也有上下坡、也能種東西。丘陵比較低，不超過 1,000 公尺，坡度也比較和緩。',
+  tf:[['丘陵的坡度通常比山地和緩。',1],['丘陵的高度會超過 1,000 公尺。',0]],
+  who:[['茶農伯伯','我種茶。茶園在坡度和緩的小山坡上，高度大約三百公尺。'],['果園主人','我種柑橘。果園在一座座小山上，坡緩緩的，山頂不到五百公尺。']]},
+ {n:'台地',d:'高度不超過 1,000 公尺，比四周高，頂部寬廣平坦。',hint:'看看頂部平不平？再看看邊緣是什麼樣子。',f:3,h:(n,m,u,v)=>3+m*1.5+27*sm(.8,.66,Math.hypot(u,v*1.15)+(n-.5)*.35),like:[4,1],
+  rec:'頂部 250 公尺，山腳 30 公尺',vs:'平原',ev:['比四周高，邊緣有陡坡','地面寬廣，看起來平坦','適合蓋房子和種農作物','地上有草地，也有樹木'],
+  why:'平原也又寬又平。台地是「高起來的平地」，走到邊緣會遇到陡坡。',
+  tf:[['台地的頂部寬廣平坦，但是比四周高。',1],['地面平坦的地方，一定都是平原。',0]],
+  who:[['村長爺爺','我們村子的地面很平，可是走到村子邊緣，往下看是陡陡的坡。'],['鳳梨農夫','我種鳳梨。田地又寬又平，卻比旁邊的城鎮高了一大截。']]},
+ {n:'盆地',d:'四周比較高，中間低平，像一個盆子。',hint:'比一比四周和中間，哪裡比較高？',f:4,r:1,h:(n,m,u,v)=>4+m+52*sm(.5,1.05,Math.hypot(u,v)+(n-.5)*.3)*(.45+.4*n+.3*m),like:[4,0],
+  rec:'中間 20 公尺，四周 900～1,200 公尺',vs:'平原',ev:['四周比較高，中間低平','中間有一條河流經過','中間的地面寬廣平坦','適合許多人居住生活'],
+  why:'平原也很平坦、也可能有河流。盆地特別的地方，是四周被比較高的地形圍起來。',
+  tf:[['盆地的四周比中間高。',1],['有河流經過的平地，就一定是盆地。',0]],
+  who:[['上班族姐姐','我住在城市裡。不管往哪個方向看，遠處都是山，我們在中間的平地。'],['河邊的居民','河水從山邊流進來，穿過我家附近的平地，再從群山的缺口流出去。']]},
+ {n:'平原',d:'地勢低，地面寬廣平坦，常在河流出口或沿海地區。',hint:'找找看，有沒有明顯高起來的地方？',f:2,r:1,h:(n,m)=>4+n*1.6+m*.6,like:[2,3],
+  rec:'各處都在 10～30 公尺',vs:'台地',ev:['地勢低平，邊緣沒有陡坡','地面寬廣，看起來平坦','有許多人住在這個地方','地上有草地，也有樹木'],
+  why:'台地的頂部也很平坦。平原的地勢低，往四周走也不會遇到往下的陡坡。',
+  tf:[['平原的地勢低，而且寬廣平坦。',1],['平原的邊緣一定有往下的陡坡。',0]],
+  who:[['稻農叔叔','我種稻。這裡地勢很低，一路騎車到海邊，幾乎沒有上下坡。'],['工廠老闆','我開工廠。這裡靠近河流出海口，土地寬廣，大貨車進出都不用爬坡。']]}];
+/* ===== 題庫結束 ===== */
+const river=u=>.28*Math.sin(3*u+.6);
+let R;
+try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('msg').textContent='這台裝置無法顯示 3D 畫面，請換瀏覽器試試。';window.ready=1;throw e}
+R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;$('stage').prepend(R.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,1,2000),oc=new OrbitControls(cam,R.domElement);
+cam.position.set(165,235,310);oc.target.set(0,8,0);oc.enablePan=false;oc.maxPolarAngle=1.5;oc.minDistance=160;oc.maxDistance=600;oc.update();
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a58,1.5));
+const sun=new THREE.DirectionalLight(0xfff1d0,2.6);sun.position.set(-140,150,70);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0008;sun.shadow.normalBias=1;
+Object.assign(sun.shadow.camera,{left:-150,right:150,top:150,bottom:-150,far:500});scene.add(sun);
+const root=new THREE.Group();root.rotation.x=-Math.PI/2;scene.add(root);
+const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}),UL={value:0},UC={value:[]};
+// 分層設色：在每個像素依高度上色，邊界才會平滑
+mat.onBeforeCompile=q=>{q.uniforms.uL=UL;q.uniforms.uC=UC;q.vertexShader='varying float vH;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvH=position.z;');
+ q.fragmentShader='varying float vH;uniform float uL;uniform vec3 uC[6];\n'+q.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(uL>.5)diffuseColor.rgb=vH<6.?uC[0]:vH<14.?uC[1]:vH<24.?uC[2]:vH<38.?uC[3]:vH<54.?uC[4]:uC[5];')};
+const water=new THREE.Mesh(new THREE.PlaneGeometry(S-.3,S-.3),new THREE.MeshStandardMaterial({color:0x3b9ec2,roughness:.25}));water.position.z=2;root.add(water);
+// 四面切開的土層
+const W=4*XL,wp=new Float32Array(W*6),wc=new Float32Array(W*6),wi=[];
+const edge=[];for(let i=0;i<XL;i++)edge.push(N*XL+i);for(let j=N;j>=0;j--)edge.push(j*XL+N);for(let i=N;i>=0;i--)edge.push(i);for(let j=0;j<XL;j++)edge.push(j*XL);
+for(let q=0;q<W;q++){const t=new THREE.Color(0x9a6a40),b=new THREE.Color(0x5f3f2a);t.toArray(wc,q*6);b.toArray(wc,q*6+3);if((q+1)%XL)wi.push(q*2,q*2+1,q*2+2,q*2+1,q*2+3,q*2+2)}
+const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.BufferAttribute(wp,3));wg.setAttribute('color',new THREE.BufferAttribute(wc,3));wg.setIndex(wi);
+root.add(new THREE.Mesh(wg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true,side:THREE.DoubleSide})));
+// 紅色切線
+const lg=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(XL*18),3));
+const lix=[];for(let i=0;i<N;i++)for(let k=0;k<6;k++){const a=i*6+k,b=i*6+(k+1)%6;lix.push(a,b,a+6,b,b+6,a+6)}lg.setIndex(lix);
+const line=new THREE.Mesh(lg,new THREE.MeshBasicMaterial({color:0xd8321c,side:THREE.DoubleSide}));line.frustumCulled=false;root.add(line);
+const cone=new THREE.ConeGeometry(1.5,5,6);cone.translate(0,2.6,0);
+const treeMesh=new THREE.Mesh(cone,new THREE.MeshStandardMaterial({color:0x2f6b3c,roughness:1,flatShading:true}));
+let mesh=null,trees=null,cur=null,from=null,to=null,t0=0,dirty=true;
+const BAND=[0x5fa35a,0xa5c96a,0xecdf8c,0xdfa85a,0xb5713c,0x7d4a2c].map(c=>new THREE.Color(c));UC.value=BAND;
+const G=['#8fbf5a','#5f9a48','#9a8a70','#7c776c','#c9b98a'].map(c=>new THREE.Color(c)),C=new THREE.Color();
+
+function target(k,seed){
+ const s=F[k],rnd=createSeededRandom((seed*7919+k*104729)>>>0);for(let i=0;i<9;i++)rnd();
+ const o={heightmap:TerrainNS.Perlin,frequency:s.f,random:rnd,xSegments:N,ySegments:N,xSize:S,ySize:S,minHeight:0,maxHeight:1,material:mat};
+ o.after=z=>{const g=new Float32Array(z.length);TerrainNS.PerlinLayers(g,{...o,frequency:s.f});let lo=1e9,hi=-1e9;for(const q of g){lo=Math.min(lo,q);hi=Math.max(hi,q)}
+  for(let i=0;i<z.length;i++){const u=(i%XL)/N*2-1,v=(i/XL|0)/N*2-1;let h=s.h(z[i],(g[i]-lo)/(hi-lo),u,v);
+   if(s.r){const d=Math.abs(v-river(u));h=mix(Math.min(h,.2),h,sm(.035,h>8?.3:.075,d))}else h=Math.max(h,2.4);z[i]=h}};
+ return Terrain(o).children[0];
+}
+const heights=m=>TerrainNS.toArray1D(m.geometry.attributes.position.array);
+// 只採用特徵清楚的地形，避免模稜兩可
+function fair(k,z){let hi=0,over=0;for(const h of z){hi=Math.max(hi,h);if(h>KM)over++}
+ const mid=z[60*XL+60],at=(x,y)=>z[y*XL+x];
+ if(k==0)return hi>KM+16&&over/z.length>.1;
+ if(k==1)return hi>20&&hi<KM-6;
+ if(k==2)return mid>26&&[at(1,1),at(119,1),at(1,119),at(119,119)].every(h=>h<9);
+ if(k==3)return at(60,75)<11&&[at(2,2),at(60,1),at(118,2),at(2,118),at(60,119),at(118,118)].every(h=>h>15);
+ return hi<8}
+function pick(k){let s;for(let t=0;t<25;t++){s=1+rint(99999);const m=target(k,s),ok=fair(k,heights(m));m.geometry.dispose();if(ok)break}return s}
+function profile(z,j,w,H,col){let d='';const sc=(H-14)/92,Y=h=>H-8-h*sc;for(let i=0;i<XL;i++)d+=`L${(i/N*w).toFixed(1)} ${Y(z[j*XL+i]).toFixed(1)}`;
+ return `<path d="M0 ${H}${d}L${w} ${H}Z" fill="#9a6a40"/><path d="M${d.slice(1)}" fill="none" stroke="#d8321c" stroke-width="3" stroke-linejoin="round"/><path d="M0 ${Y(KM)}H${w}" stroke="#1f3329" stroke-width="1.5" stroke-dasharray="6 5"/>`}
+function apply(z){
+ const p=mesh.geometry.attributes.position,c=mesh.geometry.attributes.color;for(let k=0;k<z.length;k++)p.array[k*3+2]=z[k];
+ p.needsUpdate=true;mesh.geometry.computeVertexNormals();const nn=mesh.geometry.attributes.normal.array;
+ for(let k=0;k<z.length;k++){const h=z[k],sl=nn[k*3+2];C.copy(G[0]).lerp(G[1],sm(6,28,h));C.lerp(G[2],sm(.72,.42,sl)*.85);C.lerp(G[3],sm(44,62,h)*.8);if(h<2.6&&F[st.k].r)C.lerp(G[4],.8);C.toArray(c.array,k*3)}
+ c.needsUpdate=true;
+ for(let q=0;q<W;q++){const k=edge[q];for(let b=0;b<2;b++){wp[q*6+b*3]=p.array[k*3];wp[q*6+b*3+1]=p.array[k*3+1];wp[q*6+b*3+2]=b?BASE:z[k]}}
+ wg.attributes.position.needsUpdate=true;wg.computeBoundingSphere();cutLine();
+}
+function cutLine(){
+ dirty=true;if(!cur)return;const a=lg.attributes.position,j=+st.cut,y=S/2-j*S/N;
+ for(let i=0;i<XL;i++){const h=cur[j*XL+i];for(let k=0;k<6;k++){const q=k*Math.PI/3;a.setXYZ(i*6+k,-S/2+i*S/N,y+Math.cos(q)*.8,Math.max(h,2)+.5+Math.sin(q)*.8)}}
+ a.needsUpdate=true;line.visible=man.visible=!$('cutbox').hidden;man.position.set(0,y,Math.max(2,cur[j*XL+60]));
+ if($('cutbox').hidden)return;const w=$('pf').clientWidth||340,H=$('pf').clientHeight||118;$('pf').setAttribute('viewBox',`0 0 ${w} ${H}`);
+ const Y=H-8-KM*(H-14)/92;$('pf').innerHTML=profile(cur,j,w,H)+`<text x="${w-6}" y="${Y-5}" text-anchor="end" font-size="13" fill="#1f3329">1,000 公尺</text>`;
+}
+// 小人與房子
+const M=(c,x)=>new THREE.MeshStandardMaterial({color:c,roughness:.9,flatShading:!!x});
+function person(coat,hat){const g=new THREE.Group(),a=(geo,c,y)=>{const m=new THREE.Mesh(geo,M(c));m.position.y=y;m.castShadow=true;g.add(m);return m};
+ a(new THREE.ConeGeometry(2.6,7,14),coat,3.5);a(new THREE.SphereGeometry(1.9,16,12),0xf1c9a0,8);a(new THREE.CylinderGeometry(2.9,2.9,.4,18),hat,9.2);a(new THREE.CylinderGeometry(1.6,1.9,1.7,16),hat,10.1);
+ const r=new THREE.Group();r.rotation.x=Math.PI/2;r.add(g);return r}
+const man=person(0xb98a4e,0x6d4a28);man.scale.setScalar(1.7);root.add(man);
+const home=new THREE.Group();{const g=new THREE.Group();g.rotation.x=Math.PI/2;const b=new THREE.Mesh(new THREE.BoxGeometry(9,6,8),M(0xfff4dc));b.position.y=2.4;const f=new THREE.Mesh(new THREE.ConeGeometry(8.2,5,4),M(0xc8402a,1));f.position.y=7.8;f.rotation.y=Math.PI/4;const d=new THREE.Mesh(new THREE.BoxGeometry(2,3.6,.4),M(0x7d4a2c));d.position.set(0,1.6,4.1);for(const m of[b,f,d]){m.castShadow=true;g.add(m)}home.add(g);const w=person(0x2b6c9e,0xe2b23b);w.position.set(8.5,-3,0);home.add(w)}
+home.scale.setScalar(1.5);home.visible=false;root.add(home);
+function settle(k){const nn=mesh.geometry.attributes.normal.array;let best=-1e9,at=0;for(let j=30;j<104;j++)for(let i=18;i<100;i++){const q=j*XL+i,h=to[q];let s=nn[q*3+2]*60-Math.abs(i-58)*(k==3?.5:.12)+(k==3?-Math.abs(j-50)*.8:j*.12);
+  if(k==0&&(h<22||h>46))s-=99;if(k==1&&h<13)s-=99;if(k==2&&h<27)s-=99;if(k>2&&(h>9||Math.abs(j/N*2-1-river(i/N*2-1))<.22))s-=99;if(s>best){best=s;at=q}}
+ home.position.set(-S/2+(at%XL)*S/N,S/2-(at/XL|0)*S/N,to[at]-.3);home.visible=true;
+ if(trees)trees.traverse(o=>{if(!o.isInstancedMesh)return;const m=new THREE.Matrix4(),v=new THREE.Vector3();for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);v.setFromMatrixPosition(m);if(Math.hypot(v.x-home.position.x-3,v.y-home.position.y)<19)o.setMatrixAt(i,m.makeScale(0,0,0))}o.instanceMatrix.needsUpdate=true});dirty=true}
+function noTrees(){if(trees){root.remove(trees);trees.traverse(o=>o.isInstancedMesh&&o.dispose());trees=null}}
+function plant(){noTrees();dirty=true;if(st.layer)return;const dens=[.5,.45,.16,.4,.035][st.k],r=createSeededRandom(st.seed*31+5);
+ trees=TerrainNS.ScatterMeshes(mesh.geometry,{mesh:treeMesh,w:N,h:N,instanced:true,random:r,randomDistribution:true,sampleCount:1500,spread:(v,i,n)=>v.z>3.4&&v.z<50&&n.z>.45&&Math.max(Math.abs(v.x),Math.abs(v.y))<97&&r()<dens*(st.k==3?sm(5,16,v.z)+.08:1),maxTilt:0});
+ trees.traverse(o=>{if(o.isMesh)o.castShadow=true});root.add(trees);if(pend!=null){settle(pend);pend=null}}
+let pend=null;
+function show(k,seed,anim=1){
+ home.visible=false;pend=null;UL.value=st.layer?1:0;if(mesh&&st.k==k&&st.seed==seed&&to){noTrees();plant();cutLine();return}
+ st.k=k;st.seed=seed;const m=target(k,seed),z=heights(m);m.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(z.length*3),3));m.receiveShadow=m.castShadow=true;
+ if(mesh){root.remove(mesh);mesh.geometry.dispose()}mesh=m;root.add(m);noTrees();to=z;water.visible=!!F[k].r;
+ if(anim&&cur&&!matchMedia('(prefers-reduced-motion:reduce)').matches){from=cur.slice();t0=performance.now();apply(cur)}else{from=null;cur=z.slice();apply(cur);plant()}
+}
+const house=k=>{if(from)pend=k;else settle(k)};
+function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1.25?35*Math.min(1.45,1.25/(w/h)):35;cam.updateProjectionMatrix();cutLine()}
+function loop(t){
+ if(from){const q=Math.min(1,(t-t0)/750),e=sm(0,1,q);for(let k=0;k<to.length;k++)cur[k]=mix(from[k],to[k],e);if(q==1)from=null;apply(cur);if(!from)plant()}
+ if(dirty){dirty=false;R.render(scene,cam)}requestAnimationFrame(loop)}
+
+/* ===== 遊戲 ===== */
+const KEY='terrain-detective-1',PT=[8,6,6],BACK=[4,3,3],HC=2;
+const LV=['第一關　認地形','第二關　找證據','第三關　誰住這裡'];
+let g=null; // 進度
+const save=()=>{try{g?localStorage.setItem(KEY,JSON.stringify(g)):localStorage.removeItem(KEY)}catch(e){}};
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return d&&d.items?d:null}catch(e){return null}};
+const total=()=>g.items.flat().reduce((a,x)=>a+x.got,0);
+function fresh(){const ks=[0,1,2,3,4],mk=f=>shuf(ks).map(k=>({k,s:'ask',hint:0,got:0,fix:0,...f(k)}));
+ const seeds=ks.map(pick);
+ return{lv:0,i:0,view:'intro',refl:{mix:[],how:null},seeds,items:[mk(()=>({seed:0})).map(x=>({...x,seed:pick(x.k)})),mk(()=>({ord:shuf([0,1,2,3])})).map(x=>({...x,seed:pick(x.k)})),mk(()=>({w:rint(2),sel:null}))]}}
+const it=()=>g.items[g.lv][g.i];
+function head(){const x=g.items[g.lv];return`<div class="top"><b>${LV[g.lv]}</b><div class="pips" aria-label="第 ${g.i+1} 題，共 5 題">${x.map((q,i)=>`<i class="${q.s=='done'?(q.wrong?'n':'y'):''} ${i==g.i?'now':''}"></i>`).join('')}</div><b>${total()} 分</b></div>`}
+function panel(t,q,cut){$('top').innerHTML=t;$('cutbox').hidden=!cut;$('q').innerHTML=q;$('home').hidden=!g&&!free;$('tip').hidden=false;cutLine()}
+const names=(f,on)=>`<div class="five">${F.map((x,i)=>`<button data-a="${f}" data-v="${i}" ${on!=null?`aria-pressed="${on===i}"`:''}>${x.n}</button>`).join('')}</div>`;
+let free=false,lastWrong='';
+function start(){free=false;st.layer=false;const old=g||load();g=null;show(0,7,0);
+ panel(`<h2>你能認出五種地形嗎？</h2>`,`<p>每次出現的地形都長得不一樣。偵探要靠證據，不能靠背圖片。</p><ol class="steps"><li><b>認地形</b>：轉一轉、切一刀，說出它的名字</li><li><b>找證據</b>：說明為什麼是這種地形</li><li><b>誰住這裡</b>：聽居民說話，幫他找到家</li></ol>
+ <div class="list">${old&&old.view!='end'?'<button class="go" data-a="resume">繼續上次的偵探任務</button><button data-a="new">重新開始</button>':'<button class="go" data-a="new">開始辦案</button>'}<button data-a="free">自由探索五種地形</button></div>`,0);$('home').hidden=true}
+function draw(scroll){
+ if(!g)return;save();
+ if(g.view=='intro'){st.layer=false;const T=['轉動模型、移動紅線，再選出地形的名字。虛線是 1,000 公尺。','兩種地形有時候很像。請選出「最能分辨它們」的證據。','先聽居民說話，再點地形看看模型，找到合適的就按「住這裡」。'];
+  const f=g.items[g.lv][0];if(g.lv<2)show(f.k,f.seed);else show(0,g.seeds[0]);
+  panel(`<h2>${LV[g.lv]}</h2>`,`<p>${T[g.lv]}</p><p>共 5 題，每題 ${PT[g.lv]} 分。看提示會少 ${HC} 分；答錯了，訂正成功可以拿回 ${BACK[g.lv]} 分。</p><button class="go" data-a="play">出發</button>`,0)}
+ else if(g.view=='end')end();
+ else{const x=it(),k=x.k,o=F[k];let q='';
+  if(g.lv<2)show(k,x.seed);else if(x.s=='ask')show(x.sel??0,g.seeds[x.sel??0]);else{show(k,g.seeds[k]);if(x.s=='done')house(k)}
+  const done=x.wrong?`<div class="note ok"><b>訂正成功！</b>拿回 ${x.got} 分。<br>${o.n}：${o.d}</div>`:`<div class="note ok"><b>答對了！</b>得到 ${x.got} 分。<br>${g.lv==1?o.why:o.n+'：'+o.d}</div>`;
+  const next=`<button class="go" data-a="next">${g.i<4?'下一題':g.lv<2?'前往下一關':'看偵探報告'}</button>`;
+  const hint=t=>x.hint?`<div class="note">提示：${t}</div>`:`<button class="hint" data-a="hint">看提示（少 ${HC} 分）</button>`;
+  if(g.lv==0){
+   if(x.s=='ask')q=`<h2>這是哪一種地形？</h2>${names('ans')}${hint(o.hint)}`;
+   else if(x.s=='fix')q=`<div class="note no">你選了${F[x.pick].n}，正確答案是<b>${o.n}</b>。<br>${o.n}：${o.d}</div><p><b>訂正題：哪一張剖面圖是${o.n}？</b></p><div class="three pics">${x.fx.map((f,i)=>`<button data-a="fix" data-v="${i}" aria-label="剖面圖 ${i+1}">${pic(f)}</button>`).join('')}</div>${lastWrong}`;
+   else q=`<h2>${o.n}</h2>${done}${next}`;
+   panel(head(),q,1)
+  }else if(g.lv==1){
+   const rec=`<p>測量紀錄：${o.rec}</p>`;
+   if(x.s=='ask')q=`<h2>這是${o.n}，不是${o.vs}</h2>${rec}<p><b>哪一項證據最能分辨？</b></p><div class="list">${x.ord.map(i=>`<button data-a="ans" data-v="${i}">${o.ev[i]}</button>`).join('')}</div>${hint(`有些選項${o.vs}也有，那就分不出來喔。`)}`;
+   else if(x.s=='fix')q=`<div class="note no">「${o.ev[x.pick]}」還不能分辨。<br>${o.why}</div><p><b>訂正題：這句話對不對？</b></p><div class="say">${o.tf[x.fx][0]}</div><div class="two"><button data-a="fix" data-v="1">對</button><button data-a="fix" data-v="0">不對</button></div>${lastWrong}`;
+   else q=`<h2>${o.n}</h2>${done}${next}`;
+   panel(head(),q,1)
+  }else{
+   const p=o.who[x.s=='fix'||x.wrong?1-x.w:x.w],sel=x.sel;
+   const ask=`<span class="k">${p[0]}</span><div class="say">${p[1]}</div>${names('sel',sel??-1)}${sel!=null?`<button class="go" data-a="ans" data-v="${sel}">住這裡：${F[sel].n}</button>`:'<p>點一種地形，看看模型。</p>'}`;
+   if(x.s=='ask')q=ask+hint(o.d.split('，')[0]+'。');
+   else if(x.s=='fix'){if(sel!=null)show(sel,g.seeds[sel]);q=`<div class="note no">你選了${F[x.pick].n}，剛才那位居民住在<b>${o.n}</b>。<br>${o.n}：${o.d}</div><p><b>訂正題：換一位居民，他住在哪裡？</b></p>${ask}${lastWrong}`}
+   else q=`<h2>${p[0]}住在${o.n}</h2>${done}${next}`;
+   panel(head(),q,0)}
+ }
+ if(scroll){document.querySelector('aside').scrollTop=0;if(innerWidth<=900)scrollTo(0,0)}
+}
+function pic(f){const m=target(f.k,f.seed),z=heights(m);m.geometry.dispose();let j=60;if(f.k==0){let hi=0;z.forEach((h,i)=>{if(h>hi){hi=h;j=i/XL|0}})}return`<svg viewBox="0 0 150 90" aria-hidden="true">${profile(z,j,150,90)}</svg>`}
+const pics=k=>shuf([k,...F[k].like]).map(k=>({k,seed:pick(k)}));
+function end(){const s=total(),miss=F.map((f,k)=>g.items.flat().filter(x=>x.k==k&&(x.wrong||x.s!='done')).length),r=g.refl;
+ show(3,g.seeds[3]);const rank=s>=90?'金牌地形偵探':s>=70?'正式地形偵探':'見習地形偵探';
+ const again=F.filter((f,k)=>miss[k]).map(f=>f.n);
+ panel(`<h2>偵探報告</h2>`,`<div class="num">${s}<span style="font-size:1.1rem"> 分</span></div><span class="k">${rank}</span><p>${again.length?'可以再多看看：'+again.join('、')+'。':'五種地形你都一次認出來了！'}</p>
+ <p><b>想一想：哪兩種地形你覺得最像？</b>（點兩個）</p><div class="five">${F.map((f,i)=>`<button data-a="mix" data-v="${i}" aria-pressed="${r.mix.includes(i)}">${f.n}</button>`).join('')}</div>
+ ${r.mix.length==2?`<p><b>你會用什麼線索分辨${F[r.mix[0]].n}和${F[r.mix[1]].n}？</b></p><div class="two">${['看高度','看坡度陡不陡','看頂部平不平','比四周和中間'].map((t,i)=>`<button data-a="how" data-v="${i}" aria-pressed="${r.how===i}">${t}</button>`).join('')}</div>`:''}
+ ${r.how!=null&&r.mix.length==2?`<div class="note ok">我的偵探筆記：分辨${F[r.mix[0]].n}和${F[r.mix[1]].n}時，我會${['看高度','看坡度陡不陡','看頂部平不平','比較四周和中間的高低'][r.how]}。<br>跟同學說說看，你是怎麼看出來的？</div>`:''}
+ <div class="list"><button class="go" data-a="new">再玩一次（換新的地形）</button><button data-a="free">自由探索五種地形</button></div><p><a href="../island/">⛵ 回到時光社會島</a></p>`,0)}
+function explore(k=st.k,seed=st.seed){free=true;show(k,seed);
+ panel(`<h2>${F[k].n}</h2><p>${F[k].d}</p>${names('fk',k)}`,`<div class="two"><button data-a="again">換一座</button><button data-a="layer" aria-pressed="${st.layer}">分層設色</button></div>${st.layer?'<div id="key"><span>低</span><i></i><span>高</span></div><p>最深的兩種棕色，是 1,000 公尺以上。</p>':''}`,1)}
+const A={
+ new(){free=false;st.layer=false;g=fresh();draw(1)},resume(){g=load();draw(1)},play(){g.view='q';st.cut=$('cut').value=60;draw(1)},
+ free(){save();g=null;st.layer=false;explore(0,pick(0))},fk(v){explore(v,pick(v))},again(){explore(st.k,pick(st.k))},layer(){st.layer=!st.layer;explore()},
+ hint(){it().hint=1;draw()},sel(v){it().sel=v;draw()},
+ ans(v){const x=it();lastWrong='';if(x.s=='fix')return A.fix(v);const ok=g.lv==1?v===0:v===x.k;
+  if(ok){x.s='done';x.got=PT[g.lv]-(x.hint?HC:0)}else{x.s='fix';x.wrong=1;x.pick=v;x.sel=null;x.fx=g.lv==0?pics(x.k):g.lv==1?rint(2):0}draw(1)},
+ fix(v){const x=it(),ok=g.lv==0?x.fx[v].k==x.k:g.lv==1?v===F[x.k].tf[x.fx][1]:v===x.k;
+  if(ok){x.s='done';x.got=BACK[g.lv];lastWrong=''}else{lastWrong='<div class="note no">再想一想，看看上面的說明，換一題試試。</div>';if(g.lv==0)x.fx=pics(x.k);else if(g.lv==1)x.fx=1-x.fx;else{x.w=1-x.w;x.sel=null}}draw()},
+ next(){lastWrong='';st.cut=$('cut').value=60;if(g.i<4)g.i++;else if(g.lv<2){g.lv++;g.i=0;g.view='intro'}else g.view='end';draw(1)},
+ mix(v){const m=g.refl.mix,i=m.indexOf(v);if(i>=0)m.splice(i,1);else{if(m.length==2)m.shift();m.push(v)}g.refl.how=null;draw()},how(v){g.refl.how=v;draw()}};
+document.querySelector('aside').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v==null?undefined:+b.dataset.v)});
+$('home').onclick=()=>{save();start()};
+$('cut').oninput=e=>{st.cut=+e.target.value;cutLine()};
+function boot(d){oc.addEventListener('change',()=>dirty=true);const ro=new ResizeObserver(size);ro.observe($('stage'));ro.observe($('pf'));start();size();if(d&&d.g){g=d.g;draw()}$('msg').remove();window.ready=1;window.peek=()=>g;requestAnimationFrame(loop)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({g}));hot?.ready?hot.ready(boot):boot(hot?.data);
+</script>
+<script src="/count.js"></script>
+</body></html>
