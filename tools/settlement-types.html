@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>都市與鄉村配對遊戲（聚落類型分類）</title>
+<style>body{max-width:900px;margin:0 auto;padding:0 14px 24px;background:#fff}</style>
+</head>
+<body>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.wrap { padding: 1rem 0; font-family: sans-serif; }
+.header { text-align: center; margin-bottom: 1rem; }
+.header h2 { font-size: 24px; font-weight: 500; color: #1a1a1a; }
+.header p { font-size: 16px; color: #666; margin-top: 4px; }
+
+.progress-bar-wrap { background: #f0f0f0; border-radius: 8px; height: 7px; margin: 0.75rem 0 4px; overflow: hidden; }
+.progress-bar { height: 7px; background: #1D9E75; border-radius: 8px; transition: width 0.4s; }
+.progress-label { font-size: 12px; color: #888; text-align: right; margin-bottom: 1rem; }
+
+.pool-wrap { border: 1.5px dashed #ccc; border-radius: 12px; padding: 12px; min-height: 56px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 1rem; }
+.fcard { padding: 8px 18px; border-radius: 20px; font-size: 17px; font-weight: 500; background: #fff; border: 1.5px solid #ccc; color: #1a1a1a; cursor: pointer; user-select: none; transition: transform 0.1s; }
+.fcard:hover { transform: scale(1.05); }
+.fcard.sel { border-color: #378ADD; background: #E6F1FB; color: #0C447C; }
+
+.step-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 1rem; font-size: 13px; color: #888; }
+.step-pill { padding: 6px 14px; border-radius: 14px; font-size: 15px; font-weight: 500; background: #f0f0f0; color: #888; border: 1px solid #ddd; }
+.step-pill.active { background: #E6F1FB; color: #0C447C; border-color: #378ADD; }
+.step-pill.done { background: #EAF3DE; color: #3B6D11; border-color: #97C459; }
+
+.cat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1rem; }
+.cat-btn { padding: 14px 4px; border-radius: 8px; font-size: 17px; font-weight: 500; text-align: center; cursor: pointer; border: 2px solid transparent; transition: transform 0.1s; user-select: none; }
+.cat-btn:hover { transform: scale(1.03); }
+.cat-btn[data-cat="人口"] { background: #EEEDFE; color: #3C3489; border-color: #AFA9EC; }
+.cat-btn[data-cat="建設"] { background: #E1F5EE; color: #085041; border-color: #5DCAA5; }
+.cat-btn[data-cat="交通"] { background: #FAEEDA; color: #633806; border-color: #EF9F27; }
+.cat-btn[data-cat="產業"] { background: #FAECE7; color: #4A1B0C; border-color: #F0997B; }
+.cat-btn.sel-cat { outline: 3px solid #378ADD; outline-offset: 2px; }
+.cat-btn.disabled { opacity: 0.4; pointer-events: none; }
+
+.zones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+
+.zone { border-radius: 12px; border: 2px solid #ddd; overflow: hidden; }
+.zone.urban { border-color: #378ADD; }
+.zone.rural { border-color: #1D9E75; }
+.zone-hd { padding: 10px 14px; font-size: 20px; font-weight: 500; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.zone.urban .zone-hd { background: #E6F1FB; color: #0C447C; }
+.zone.rural .zone-hd { background: #E1F5EE; color: #085041; }
+.zone-body { padding: 8px; min-height: 80px; }
+.zone-cat { margin-bottom: 8px; }
+.zone-cat-label { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 10px; display: inline-block; margin-bottom: 4px; }
+.zone-cat-label[data-cat="人口"] { background: #EEEDFE; color: #3C3489; }
+.zone-cat-label[data-cat="建設"] { background: #E1F5EE; color: #085041; }
+.zone-cat-label[data-cat="交通"] { background: #FAEEDA; color: #633806; }
+.zone-cat-label[data-cat="產業"] { background: #FAECE7; color: #4A1B0C; }
+.zone-cards { display: flex; flex-wrap: wrap; gap: 5px; }
+.pcard { padding: 5px 12px; border-radius: 14px; font-size: 15px; font-weight: 500; }
+.pcard.correct { background: #EAF3DE; color: #3B6D11; border: 1px solid #97C459; }
+.pcard.wrong { background: #FCEBEB; color: #791F1F; border: 1px solid #F09595; cursor: pointer; }
+
+.feedback-row { text-align: center; min-height: 36px; margin-bottom: 0.5rem; }
+.fbmsg { font-size: 16px; font-weight: 500; padding: 6px 16px; border-radius: 16px; display: inline-block; }
+.fbmsg.ok { background: #EAF3DE; color: #3B6D11; }
+.fbmsg.err { background: #FCEBEB; color: #791F1F; }
+
+.action-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 0.75rem; }
+button { padding: 7px 18px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-size: 14px; }
+button:hover { background: #f5f5f5; }
+
+.result-wrap { text-align: center; padding: 1.25rem; background: #f5f5f5; border-radius: 12px; }
+.result-score { font-size: 38px; font-weight: 500; }
+.result-msg { font-size: 14px; color: #666; margin: 6px 0 12px; }
+</style>
+
+<div class="wrap">
+<div class="header">
+<h2>都市 vs 鄉村 魚骨圖先備知識配對</h2>
+<p>先選特徵卡片 → 選面向 → 選都市或鄉村</p>
+</div>
+
+<div class="progress-bar-wrap"><div class="progress-bar" id="pbar" style="width:0%"></div></div>
+<div class="progress-label" id="plabel">0 / 20 完成</div>
+
+<div class="pool-wrap" id="pool"></div>
+
+<div class="step-row">
+<div class="step-pill" id="step1">步驟 1：選卡片</div>
+<span>→</span>
+<div class="step-pill" id="step2">步驟 2：選面向</div>
+<span>→</span>
+<div class="step-pill" id="step3">步驟 3：選都市／鄉村</div>
+</div>
+
+<div class="cat-row" id="cat-row">
+<div class="cat-btn disabled" data-cat="人口" onclick="selectCat('人口')">👥 人口</div>
+<div class="cat-btn disabled" data-cat="建設" onclick="selectCat('建設')">🏗 建設</div>
+<div class="cat-btn disabled" data-cat="交通" onclick="selectCat('交通')">🚌 交通</div>
+<div class="cat-btn disabled" data-cat="產業" onclick="selectCat('產業')">🌾 產業</div>
+</div>
+
+<div class="feedback-row" id="fb"></div>
+
+<div class="zones">
+<div class="zone urban" id="zone-urban" onclick="placeZone('urban')">
+<div class="zone-hd">🏙 都市</div>
+<div class="zone-body" id="body-urban"></div>
+
+</div>
+<div class="zone rural" id="zone-rural" onclick="placeZone('rural')">
+<div class="zone-hd">🌾 鄉村</div>
+<div class="zone-body" id="body-rural"></div>
+</div>
+</div>
+
+<div class="action-row">
+<button onclick="resetGame()">重新開始</button>
+</div>
+
+<div id="result-wrap" class="result-wrap" style="display:none"></div>
+</div>
+
+<script>
+const ITEMS = [
+{ id:1, text:'人口密度高', answer:'urban', cat:'人口' },
+{ id:2, text:'人口密度低', answer:'rural', cat:'人口' },
+{ id:3, text:'人口集中', answer:'urban', cat:'人口' },
+{ id:4, text:'人口高齡化', answer:'rural', cat:'人口' },
+{ id:5, text:'人口外移', answer:'rural', cat:'人口' },
+{ id:6, text:'建築物密度高', answer:'urban', cat:'建設' },
+{ id:7, text:'實質建設規模大', answer:'urban', cat:'建設' },
+{ id:8, text:'正式行政管理組織', answer:'urban', cat:'建設' },
+{ id:9, text:'自然景觀為主', answer:'rural', cat:'建設' },
+{ id:10, text:'建築物樓層較低', answer:'rural', cat:'建設' },
+{ id:11, text:'大眾運輸種類多', answer:'urban', cat:'交通' },
+{ id:12, text:'上下班易交通壅塞', answer:'urban', cat:'交通' },
+{ id:13, text:'共享單車普遍', answer:'urban', cat:'交通' },
+{ id:14, text:'自家交通工具為主', answer:'rural', cat:'交通' },
+{ id:15, text:'大眾運輸班次少', answer:'rural', cat:'交通' },
+{ id:16, text:'交通較不便利', answer:'rural', cat:'交通' },
+
+{ id:17, text:'工業、商業為主', answer:'urban', cat:'產業' },
+{ id:18, text:'服務業發達', answer:'urban', cat:'產業' },
+{ id:19, text:'農業、林業為主', answer:'rural', cat:'產業' },
+{ id:20, text:'漁業為主要產業', answer:'rural', cat:'產業' },
+];
+
+let selCard=null, selCat=null, placements={};
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function getStep(){if(!selCard)return 1;if(!selCat)return 2;return 3;}
+
+function updateStepUI(){
+const s=getStep();
+['step1','step2','step3'].forEach((id,i)=>{
+const el=document.getElementById(id);
+el.className='step-pill'+(i+1===s?' active':(i+1<s?' done':''));
+});
+document.querySelectorAll('.cat-btn').forEach(b=>{b.classList.toggle('disabled',s<2);});
+}
+
+function renderPool(){
+const pool=document.getElementById('pool');
+const unplaced=ITEMS.filter(it=>!placements[it.id]);
+if(!unplaced.length){pool.innerHTML='<span style="font-size:13px;color:#888">全部配對完成！</span>';return;}
+pool.innerHTML='';
+unplaced.forEach(it=>{
+const el=document.createElement('div');
+el.className='fcard'+(selCard===it.id?' sel':'');
+el.textContent=it.text;
+el.onclick=()=>selectCard(it.id);
+pool.appendChild(el);
+
+});
+}
+
+function selectCard(id){
+selCard=selCard===id?null:id;
+selCat=null;
+document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('sel-cat'));
+clearFb();renderPool();updateStepUI();
+}
+
+function selectCat(cat){
+if(!selCard)return;
+selCat=selCat===cat?null:cat;
+document.querySelectorAll('.cat-btn').forEach(b=>b.classList.toggle('sel-cat',b.dataset.cat===selCat));
+clearFb();updateStepUI();
+}
+
+function placeZone(zone){
+if(!selCard||!selCat){showFb(!selCard?'請先選一張特徵卡片':'請先選擇面向',false);return;}
+const item=ITEMS.find(i=>i.id===selCard);
+const catOk=item.cat===selCat;
+const zoneOk=item.answer===zone;
+const correct=catOk&&zoneOk;
+placements[selCard]={zone,cat:selCat,correct};
+if(!correct){
+let msg=!catOk?`面向不對，「${item.text}」屬於【${item.cat}】面向`:'都市／鄉村選錯囉，再想想看';
+showFb(msg,false);
+} else {showFb('✓ 正確！',true);}
+renderZonePlaced(zone,item,selCat,correct);
+selCard=null;selCat=null;
+document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('sel-cat'));
+renderPool();updateProgress();updateStepUI();
+
+if(Object.keys(placements).length===ITEMS.length)setTimeout(showResult,800);
+}
+
+function renderZonePlaced(zone,item,cat,correct){
+const body=document.getElementById('body-'+zone);
+let catSec=body.querySelector(`.zone-cat[data-cat="${cat}"]`);
+if(!catSec){
+catSec=document.createElement('div');
+catSec.className='zone-cat';catSec.dataset.cat=cat;
+const lbl=document.createElement('div');
+lbl.className='zone-cat-label';lbl.dataset.cat=cat;lbl.textContent=cat;
+const cards=document.createElement('div');cards.className='zone-cards';
+catSec.appendChild(lbl);catSec.appendChild(cards);body.appendChild(catSec);
+}
+const cardsDiv=catSec.querySelector('.zone-cards');
+const el=document.createElement('span');
+el.className='pcard '+(correct?'correct':'wrong');
+el.textContent=item.text;
+if(!correct)el.onclick=()=>{delete placements[item.id];el.remove();renderPool();updateProgress();clearFb();updateStepUI();};
+cardsDiv.appendChild(el);
+}
+
+function showFb(msg,ok){document.getElementById('fb').innerHTML=`<span class="fbmsg ${ok?'ok':'err'}">${msg}</span>`;}
+function clearFb(){document.getElementById('fb').innerHTML='';}
+
+function updateProgress(){
+const done=Object.keys(placements).length;
+document.getElementById('pbar').style.width=Math.round(done/ITEMS.length*100)+'%';
+document.getElementById('plabel').textContent=done+' / '+ITEMS.length+' 完成';
+}
+
+function showResult(){
+
+const correct=Object.values(placements).filter(p=>p.correct).length;
+const pct=Math.round(correct/ITEMS.length*100);
+const msg=pct===100?'🎉 全部正確，超棒的！':pct>=80?'👏 表現很好！':pct>=60?'😊 不錯喔，再複習一次！':'📚 繼續加油！';
+const rw=document.getElementById('result-wrap');
+rw.style.display='block';
+rw.innerHTML=`<div class="result-score">${correct} / ${ITEMS.length}</div><div class="result-msg">${msg}</div><button onclick="resetGame()">再玩一次</button>`;
+}
+
+function resetGame(){
+placements={};selCard=null;selCat=null;
+document.getElementById('body-urban').innerHTML='';
+document.getElementById('body-rural').innerHTML='';
+document.getElementById('result-wrap').style.display='none';
+document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('sel-cat'));
+clearFb();updateProgress();updateStepUI();shuffle(ITEMS);renderPool();
+}
+
+resetGame();
+</script>
+</body>
+</html>

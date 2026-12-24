@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>臺灣大解密：總督的超級任務</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans TC',sans-serif;background:#f5ead6;min-height:100vh;color:#3a2a10;}
+.paper{background:#fdf6e3;border:2px solid #c8a96e;border-radius:4px;box-shadow:3px 3px 0 rgba(0,0,0,0.15);}
+.screen{display:none;}.screen.active{display:block;}
+
+#screen-intro{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;}
+.stamp{background:#c0392b;color:#fff;font-size:1.3rem;font-weight:700;padding:.4rem 1.2rem;border:3px solid #fff;outline:3px solid #c0392b;transform:rotate(-8deg);display:inline-block;margin-bottom:1.5rem;letter-spacing:4px;}
+.intro-card{max-width:580px;width:100%;padding:2.5rem 2rem;text-align:center;position:relative;}
+.intro-card h1{font-size:1.7rem;color:#5a3a10;line-height:1.6;margin-bottom:.8rem;}
+.intro-card p{font-size:.95rem;color:#7a5a20;line-height:2;margin-bottom:2rem;}
+.wax{width:70px;height:70px;background:#c0392b;border-radius:50%;margin:1.2rem auto;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.6rem;box-shadow:0 3px 8px rgba(0,0,0,.3);}
+.btn-main{background:#5a3a10;color:#fdf6e3;border:none;padding:.9rem 2.5rem;font-size:1.05rem;cursor:pointer;border-radius:3px;letter-spacing:2px;transition:background .2s;}
+.btn-main:hover{background:#3a2008;}
+
+#screen-game{max-width:700px;margin:0 auto;padding:1.5rem 1rem;}
+.prog-wrap{display:flex;align-items:center;gap:8px;margin-bottom:1.5rem;}
+.prog-dot{width:32px;height:32px;border-radius:50%;border:2px solid #c8a96e;background:#fdf6e3;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#8a6a30;font-weight:700;flex-shrink:0;transition:all .3s;}
+.prog-dot.done{background:#5a3a10;color:#fdf6e3;border-color:#5a3a10;}
+.prog-dot.active{background:#c0392b;color:#fff;border-color:#c0392b;}
+.prog-line{flex:1;height:2px;background:#c8a96e;}
+.prog-line.done{background:#5a3a10;}
+
+.scene-card{padding:2rem 1.8rem;margin-bottom:1.5rem;position:relative;}
+.mission-label{display:inline-block;background:#c0392b;color:#fff;font-size:.7rem;padding:3px 10px;letter-spacing:2px;font-weight:700;margin-bottom:1rem;}
+.scene-icon{position:absolute;right:1.5rem;top:1.5rem;font-size:3rem;opacity:.12;}
+.scene-title{font-size:1.35rem;color:#3a2a10;margin-bottom:1rem;line-height:1.6;font-weight:700;}
+
+.situation{background:rgba(200,169,110,.15);border-left:4px solid #c8a96e;padding:1rem 1.2rem;margin-bottom:1.2rem;font-size:.93rem;line-height:2;color:#4a3415;}
+.question{background:#fff9e6;border:2px dashed #c8a96e;padding:1rem 1.2rem;margin-bottom:1.5rem;font-size:.93rem;line-height:1.9;color:#4a3415;font-weight:500;}
+.choices{display:flex;flex-direction:column;gap:10px;}
+.choice-btn{background:#fdf6e3;border:2px solid #c8a96e;border-radius:4px;padding:1rem 1.2rem;cursor:pointer;text-align:left;font-size:.9rem;color:#3a2a10;line-height:1.8;transition:all .2s;display:flex;gap:10px;align-items:flex-start;}
+.choice-btn:hover:not(:disabled){background:#f5e8c0;border-color:#a07830;transform:translateX(3px);}
+.choice-btn:disabled{cursor:default;transform:none;}
+.clabel{background:#5a3a10;color:#fdf6e3;width:26px;height:26px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex-shrink:0;margin-top:1px;}
+.choice-btn.sel-ok{background:#e8f5e9;border-color:#388e3c;border-width:3px;}
+.choice-btn.sel-ok .clabel{background:#388e3c;}
+.choice-btn.sel-bad{background:#ffebee;border-color:#c0392b;border-width:3px;}
+.choice-btn.sel-bad .clabel{background:#c0392b;}
+.choice-btn.show-ok{background:#e8f5e9;border-color:#388e3c;opacity:.8;}
+.choice-btn.show-ok .clabel{background:#388e3c;}
+
+.feedback{display:none;margin-top:1.2rem;border-radius:4px;padding:1.2rem 1.4rem;font-size:.9rem;line-height:1.9;}
+.feedback.ok{display:block;background:#e8f5e9;border:2px solid #388e3c;}
+.feedback.bad{display:block;background:#fff3e0;border:2px solid #e67e22;}
+.fb-title{font-weight:700;font-size:1rem;margin-bottom:.5rem;}
+.ok .fb-title{color:#2e7d32;}.bad .fb-title{color:#e65100;}
+.history{background:rgba(255,255,255,.6);border-left:3px solid #5a3a10;margin-top:.8rem;padding:.6rem .8rem;font-size:.86rem;line-height:1.9;}
+
+.btn-next{margin-top:1.2rem;background:#5a3a10;color:#fdf6e3;border:none;padding:.75rem 2rem;font-size:1rem;cursor:pointer;border-radius:3px;letter-spacing:1px;display:none;transition:background .2s;}
+.btn-next:hover{background:#3a2008;}
+.btn-next.show{display:inline-block;}
+
+#screen-result{max-width:700px;margin:0 auto;padding:2rem 1rem;text-align:center;}
+.result-card{padding:2.5rem 2rem;position:relative;}
+.r-badge{font-size:2rem;font-weight:700;color:#5a3a10;margin-bottom:.4rem;}
+.r-score{font-size:3rem;font-weight:700;color:#c0392b;margin:.8rem 0;}
+.r-title{font-size:1.2rem;color:#3a2a10;margin-bottom:1.5rem;line-height:1.7;}
+.sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1.2rem 0;text-align:left;}
+.sum-item{border:1px solid #c8a96e;border-radius:4px;padding:.8rem;}
+
+.sum-item.ok{background:rgba(56,142,60,.08);border-color:#388e3c;}
+.sum-item.bad{background:rgba(192,57,43,.08);border-color:#c0392b;}
+.sum-item .sl{font-size:.75rem;color:#8a6a30;margin-bottom:4px;}
+.sum-item .sv{font-size:.85rem;font-weight:700;color:#3a2a10;}
+.insight{background:#fdf6e3;border:2px solid #c8a96e;border-radius:4px;padding:1.2rem;text-align:left;margin:1.5rem 0;font-size:.9rem;line-height:2;color:#3a2a10;}
+.btn-replay{background:#c0392b;color:#fff;border:none;padding:.9rem 2.5rem;font-size:1rem;cursor:pointer;border-radius:3px;letter-spacing:2px;transition:background .2s;margin-top:1rem;}
+.btn-replay:hover{background:#a93226;}
+.corner{position:absolute;top:12px;right:12px;color:rgba(192,57,43,.12);font-size:4rem;font-weight:700;line-height:1;pointer-events:none;}
+@media(max-width:500px){.sum-grid{grid-template-columns:1fr;}.intro-card h1{font-size:1.35rem;}}
+</style>
+</head>
+<body>
+
+<div id="screen-intro" class="screen active">
+<div class="intro-card paper">
+<div class="corner">機</div>
+<div class="stamp">極機密</div>
+<div class="wax">★</div>
+<h1>臺灣大解密：<br>總督的超級任務！</h1>
+<p>1895年，你剛接任台灣總督。<br>
+這座島嶼完全陌生，語言、土地、資源、習慣……<br>
+一切都是謎。你要怎麼治理它？<br><br>
+🗂️ 三大關卡等你破解，歷史就看你怎麼選！</p>
+<button class="btn-main" id="startBtn">接受任務 →</button>
+</div>
+</div>
+
+<div id="screen-game" class="screen">
+<div class="prog-wrap" id="progWrap"></div>
+<div id="gameArea"></div>
+</div>
+
+<div id="screen-result" class="screen">
+<div class="result-card paper" id="resultContent"></div>
+</div>
+
+<script>
+var scenes = [
+{
+id:1,
+mission:"任務一：三大陋習大對決",
+icon:"⚖️",
+title:"辮髮、纏足、鴉片，怎麼辦？",
+situation:"調查員回報：台灣漢人有三大習慣讓日本官員頭大——男人留辮子、女人纏足、很多人吸鴉片。這些習慣影響生產力與衛生。你急著現代化，但台灣人對日本統治已經很不滿了……",
+question:"面對這「三大陋習」，你會採取什麼政策？",
+choices:[
+{label:"A", text:"立刻派警察強制大家一天內改掉，快速現代化！", ok:false},
+{label:"B", text:"完全不管，尊重台灣人的傳統文化。", ok:false},
+{label:"C", text:"透過「宣導與鼓勵」的軟性方式，利用保甲制度與學校慢慢勸導，讓民眾自願改變。", ok:true}
+],
+fbOk:{
+title:"✅ 聰明的「軟性政策」！",
+text:"總督府選擇了宣導與鼓勵，透過保甲制度（保正與甲長）和學校，一點一點地勸導民眾改變。這樣避免了引發大規模反抗，也讓改變能夠持久。",
+history:"📜 歷史結果：男性剪辮換西裝，女性解除纏足行動自由，還建立公共衛生觀念。但對原住民族的文面傳統，總督府卻採「強迫禁止」，導致珍貴文化逐漸流失……"
+},
+fbBad:{
+title:"💡 歷史的教訓！",
+text:"強制執行只會引發全台暴動——當時台灣人對日本統治早已不滿！完全放任則無法達到現代化目標。歷史選擇的是聰明的中間路線。",
+history:"⚖️ 歷史的選擇：宣導與鼓勵（軟）對漢人習慣成功了，但總督府對原住民族文面卻採強迫禁止（硬），導致傳統文化流失，令後人惋惜。"
+}
+},
+{
+id:2,
+mission:"任務二：土地大調查",
+
+icon:"🗺️",
+title:"找不到地主，怎麼收稅？",
+situation:"清朝留下的台灣土地紀錄亂成一鍋粥——大租戶、小租戶分不清，大片田地沒有登記，政府根本找不到地主。你的金庫快見底了，但稅收收不到半毛錢。你是總督，你來決定！",
+question:"面對台灣土地產權混亂、無法收稅的困境，你會怎麼做？",
+choices:[
+{label:"A", text:"直接套用日本本土的稅收制度，誰繳誰就是地主，省時省力！", ok:false},
+{label:"B", text:"派出800多位調查員，帶著儀器走遍全台，測量每一塊田地，繪製精確的地籍地圖！", ok:true},
+{label:"C", text:"暫時不收地租，等台灣人習慣了日本統治再說。", ok:false}
+],
+fbOk:{
+title:"✅ 正是歷史上的選擇！",
+text:"總督府動員了800多位調查員，拿著專業儀器走遍全台灣，測量每一塊田地，把過去藏起來的「隱田」全部抓出來，確認土地到底有多大、主人是誰！",
+history:"📋 歷史結果：調查後確認「小租戶」就是土地真正主人，土地可以安心買賣，政府的稅收大幅增加，財政收入一口氣大豐收！"
+},
+fbBad:{
+title:"💡 好想法，但有個大問題！",
+text:"台灣的土地制度跟日本完全不同，強套日本規定只會更混亂，還可能引發民眾反抗。暫緩收稅則會讓政府財政持續虧損。",
+history:"🔍 歷史的選擇：總督府決定「先調查，再統治」，派人徹底摸清台灣的土地狀況，才能制定最適合的政策！"
+}
+},
+{
+id:3,
+mission:"任務三：森林大解密",
+icon:"🌲",
+title:"深山裡藏著什麼寶藏？",
+situation:"台灣中央山脈高聳險峻，日本官員看著地圖，只知道裡面一片黑漆漆。冒著生命危險派人進去，值得嗎？有人建議說：「山裡的樹木可能就是黃金！」你要不要派人進去調查？",
+question:"關於深山的森林調查，你會採取什麼策略？",
+choices:[
+{label:"A", text:"太危險了！山區原住民族會抵抗，先管好平地就好。", ok:false},
+{label:"B", text:"派少數人進去探路就好，省點人力和錢。", ok:false},
+{label:"C", text:"全力展開森林調查！將森林分門別類，畫出完整的「森林資源寶圖」，標記每種樹木的分布。", ok:true}
+],
+
+fbOk:{
+title:"✅ 正確！知識就是財富！",
+text:"調查員將森林分門別類，用顏色標示——深綠色是針葉林、淺綠色是闊葉林。總督府徹底弄清楚了台灣的森林資源分布，為後來的木材開發奠定了基礎！",
+history:"📊 歷史結果：有了這張「森林資源寶圖」，總督府知道哪裡有巨木可以砍，再鋪設山地鐵路把木材運下山，台灣的森林收入在短短不到20年內，成長了整整100倍！"
+},
+fbBad:{
+title:"💡 可惜了寶藏！",
+text:"沒有完整調查，就無法精準開發。不知道資源在哪裡，就算想賺錢也無從下手。歷史告訴我們：知識與情報，就是統治的力量！",
+history:"🌲 歷史的選擇：總督府大規模展開森林調查，這份精確的資源地圖後來讓台灣的木材收益暴增100倍！"
+}
+}
+];
+
+var cur = 0, score = 0, results = [];
+
+function showScreen(id) {
+document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+document.getElementById('screen-'+id).classList.add('active');
+}
+
+document.getElementById('startBtn').addEventListener('click', function(){
+cur = 0; score = 0; results = [];
+showScreen('game');
+renderScene();
+});
+
+function renderProg() {
+var html = '';
+for (var i = 0; i < scenes.length; i++) {
+if (i > 0) html += '<div class="prog-line'+(i <= cur ? ' done':'')+'"></div>';
+var cls = i < cur ? 'done' : (i === cur ? 'active' : '');
+html += '<div class="prog-dot '+cls+'">'+(i < cur ? '✓' : (i+1))+'</div>';
+
+}
+document.getElementById('progWrap').innerHTML = html;
+}
+
+function renderScene() {
+renderProg();
+var s = scenes[cur];
+var cHtml = '';
+for (var i = 0; i < s.choices.length; i++) {
+var c = s.choices[i];
+cHtml += '<button class="choice-btn" data-idx="'+i+'">'
++'<span class="clabel">'+c.label+'</span><span>'+c.text+'</span></button>';
+}
+var isLast = cur === scenes.length - 1;
+var html = '<div class="scene-card paper">'
++'<div class="corner">'+s.icon+'</div>'
++'<div class="mission-label">'+s.mission+'</div>'
++'<div class="scene-title">'+s.title+'</div>'
++'<div class="situation">'+s.situation+'</div>'
++'<div class="question">🔍 <strong>如果你是總督：</strong><br>'+s.question+'</div>'
++'<div class="choices">'+cHtml+'</div>'
++'<div class="feedback" id="fb"></div>'
++'<button class="btn-next" id="btnNext">'+(isLast ? '查看最終報告 →' : '繼續下一個任務 →')+'</button>'
++'</div>';
+document.getElementById('gameArea').innerHTML = html;
+
+document.querySelectorAll('.choice-btn').forEach(function(btn){
+btn.addEventListener('click', function(){
+selectChoice(parseInt(this.getAttribute('data-idx')));
+});
+});
+document.getElementById('btnNext').addEventListener('click', function(){
+
+cur++;
+if (cur >= scenes.length) { showResult(); }
+else { renderScene(); window.scrollTo(0,0); }
+});
+}
+
+function selectChoice(idx) {
+var s = scenes[cur];
+var chosen = s.choices[idx];
+results.push({scene: s, correct: chosen.ok, idx: idx});
+if (chosen.ok) score++;
+
+document.querySelectorAll('.choice-btn').forEach(function(btn, i){
+btn.disabled = true;
+if (i === idx) { btn.classList.add(chosen.ok ? 'sel-ok' : 'sel-bad'); }
+else if (s.choices[i].ok) { btn.classList.add('show-ok'); }
+});
+
+var fb = document.getElementById('fb');
+var data = chosen.ok ? s.fbOk : s.fbBad;
+fb.className = 'feedback ' + (chosen.ok ? 'ok' : 'bad');
+fb.innerHTML = '<div class="fb-title">'+data.title+'</div>'
++'<div>'+data.text+'</div>'
++'<div class="history">'+data.history+'</div>';
+
+document.getElementById('btnNext').classList.add('show');
+}
+
+function showResult() {
+showScreen('result');
+var titles = ['總督新手','見習總督','稱職總督','傑出總督'];
+var comments = [
+
+'台灣對你來說還是個謎！多讀讀歷史，再來挑戰吧！',
+'有一定的判斷力，但還需要多了解台灣的真實情況。',
+'相當不錯！你掌握了「先調查，再統治」的核心精神。',
+'完美！你深刻理解了「知識與情報，就是統治的力量」！'
+];
+var sumHtml = '';
+for (var i = 0; i < results.length; i++) {
+var r = results[i];
+sumHtml += '<div class="sum-item '+(r.correct?'ok':'bad')+'">'
++'<div class="sl">任務 '+(i+1)+'</div>'
++'<div class="sv">'+(r.correct?'✅ 符合歷史':'❌ 與歷史不同')+'</div></div>';
+}
+document.getElementById('resultContent').innerHTML =
+'<div class="corner">結</div>'
++'<div class="stamp" style="transform:rotate(3deg)">任務總結</div>'
++'<div class="r-badge">🏛️ '+titles[score]+'</div>'
++'<div class="r-score">'+score+' / 3</div>'
++'<div class="r-title">「'+comments[score]+'」</div>'
++'<div class="sum-grid">'+sumHtml+'</div>'
++'<div class="insight"><strong>📖 核心洞察：統治者的魔法公式</strong><br><br>'
++'🔍 <strong>詳細調查</strong>（了解當地的資源與習慣）<br>'
++'⚖️ <strong>制定政策</strong>（看對象與目的，決定用「軟」還是「硬」）<br>'
++'🏠 <strong>改變生活</strong>（透過警察與保甲落實，達成統治目的）<br><br>'
++'總督府的調查不是隨便看看，而是統治台灣的超強武器！</div>'
++'<button class="btn-replay" id="replayBtn">再玩一次</button>';
+
+document.getElementById('replayBtn').addEventListener('click', function(){
+cur = 0; score = 0; results = [];
+showScreen('game');
+renderScene();
+});
+window.scrollTo(0,0);
+
+}
+</script>
+</body>
+</html>

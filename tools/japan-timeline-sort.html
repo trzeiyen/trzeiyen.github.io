@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日治時期時序排列</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Noto Sans TC', sans-serif; background: #fce4ec; min-height: 100vh; padding: 12px; }
+h1 { text-align: center; font-size: 18px; font-weight: 700; color: #880e4f; margin-bottom: 2px; }
+.subtitle { text-align: center; font-size: 12px; color: #ad1457; margin-bottom: 10px; }
+
+#pool {
+display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+margin-bottom: 12px; min-height: 40px;
+padding: 8px; background: rgba(255,255,255,0.6); border-radius: 12px;
+}
+.event-card {
+background: #e91e63; color: white;
+font-size: 12px; font-weight: 600;
+padding: 6px 10px; border-radius: 8px;
+cursor: grab; user-select: none; touch-action: none;
+text-align: center; line-height: 1.3;
+box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+.event-card.correct { background: #2e7d32; cursor: default; }
+.event-card.wrong { background: #c62828; cursor: grab; }
+
+/* Horizontal timeline */
+.tl-outer {
+overflow-x: auto;
+background: rgba(255,255,255,0.7);
+border-radius: 12px;
+
+padding: 12px 8px 16px;
+}
+.tl-inner {
+display: flex;
+align-items: flex-start;
+min-width: max-content;
+gap: 0;
+padding: 0 8px;
+}
+.tl-col {
+display: flex;
+flex-direction: column;
+align-items: center;
+width: 90px;
+flex-shrink: 0;
+}
+
+/* card slot above the axis */
+.drop-zone {
+width: 82px;
+min-height: 64px;
+border: 2px dashed #f48fb1;
+border-radius: 8px;
+display: flex; align-items: center; justify-content: center;
+font-size: 11px; color: #ad1457;
+background: rgba(255,255,255,0.4);
+text-align: center; line-height: 1.3;
+padding: 4px;
+margin-bottom: 6px;
+position: relative;
+transition: background 0.2s, border-color 0.2s;
+}
+
+.drop-zone.over { background: #fce4ec; border-color: #e91e63; }
+.drop-zone.has-card { border-style: solid; border-color: #e91e63; background: rgba(255,255,255,0.6); }
+
+.result-badge {
+position: absolute; top: -10px; right: -10px;
+width: 20px; height: 20px; border-radius: 50%;
+display: flex; align-items: center; justify-content: center;
+font-size: 12px; font-weight: 700; z-index: 2;
+}
+.result-badge.ok { background: #2e7d32; color: white; }
+.result-badge.ng { background: #c62828; color: white; }
+
+/* axis row */
+.axis-row {
+display: flex; align-items: center;
+width: 100%; height: 20px;
+position: relative;
+}
+.dot {
+width: 12px; height: 12px; border-radius: 50%;
+background: #e91e63; flex-shrink: 0; z-index: 1;
+}
+.h-line {
+flex: 1; height: 2px; background: #f48fb1;
+}
+.h-line.first { background: transparent; }
+
+.year-label {
+font-size: 11px; font-weight: 700; color: #880e4f;
+margin-top: 4px; text-align: center;
+}
+
+/* hint & buttons */
+.hint-box {
+background: #fff3e0; border: 1.5px solid #ff9800;
+border-radius: 8px; padding: 8px 10px;
+font-size: 13px; color: #e65100;
+margin-top: 8px; display: none; text-align: center; line-height: 1.6;
+}
+.btn-wrap { text-align: center; margin-top: 10px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+button {
+background: #e91e63; color: white; border: none;
+padding: 9px 20px; font-size: 14px; font-weight: 700;
+border-radius: 24px; cursor: pointer;
+box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+button.secondary { background: #888; }
+
+#win-banner {
+display: none;
+background: #e8f5e9; border: 2px solid #2e7d32;
+border-radius: 12px; padding: 14px;
+text-align: center; margin-top: 12px;
+}
+#win-banner .trophy { font-size: 36px; }
+#win-banner h2 { font-size: 18px; color: #1b5e20; margin: 6px 0 4px; }
+#win-banner p { font-size: 13px; color: #2e7d32; }
+
+#ghost {
+position: fixed; pointer-events: none;
+z-index: 1000; opacity: 0.85; display: none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🗓 日治時期時序排列</h1>
+<p class="subtitle">將事件拖曳到正確的年份位置！</p>
+
+<div id="pool"></div>
+
+<div class="tl-outer">
+<div class="tl-inner" id="timeline"></div>
+</div>
+
+<div id="hint-box" class="hint-box"></div>
+
+<div class="btn-wrap">
+<button onclick="checkAnswers()">檢查答案</button>
+<button class="secondary" onclick="resetWrong()">再放一次</button>
+</div>
+
+<div id="win-banner">
+<div class="trophy">🎉</div>
+<h2>全部正確！恭喜過關！</h2>
+<p id="elapsed" style="font-size:15px;font-weight:700;color:#1b5e20;margin:4px 0;"></p>
+<p>📸 請截圖將畫面回傳給老師</p>
+</div>
+
+<div id="ghost" class="event-card"></div>
+
+<script>
+const EVENTS = [
+{ id:'e1', text:'簽訂馬關條約', year:1895 },
+{ id:'e2', text:'臺灣第一次人口普查', year:1905 },
+{ id:'e3', text:'噍吧哖事件', year:1915 },
+
+{ id:'e4', text:'臺灣文化協會成立', year:1921 },
+{ id:'e5', text:'臺灣民報創刊', year:1923 },
+{ id:'e6', text:'霧社事件', year:1930 },
+{ id:'e7', text:'臺灣舉行第一次地方議員選舉', year:1935 },
+{ id:'e8', text:'中日戰爭爆發，積極推動皇民化政策', year:1937 },
+{ id:'e9', text:'二次大戰結束，日本投降', year:1945 },
+];
+const YEARS = [1895,1905,1915,1921,1923,1930,1935,1937,1945];
+
+let placed = {}, checked = false;
+let dragging = null, dragOffX = 0, dragOffY = 0;
+let startTime = Date.now();
+const ghost = document.getElementById('ghost');
+
+function shuffle(arr){ let a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function getById(id){ return EVENTS.find(e=>e.id===id); }
+function getByYear(y){ return EVENTS.find(e=>e.year===y); }
+
+function getHint(placedId, targetYear){
+const correct = getByYear(targetYear);
+if(!correct) return '再想想看！';
+const sorted=[...EVENTS].sort((a,b)=>a.year-b.year);
+const idx=sorted.findIndex(e=>e.year===correct.year);
+const before=idx>0?sorted[idx-1]:null;
+const after=idx<sorted.length-1?sorted[idx+1]:null;
+if(before&&after) return `提示：「${correct.text}」發生在「${before.text}」之後，「${after.text}」之前。`;
+if(before) return `提示：「${correct.text}」發生在「${before.text}」之後，是日治時期最後的事件。`;
+if(after) return `提示：「${correct.text}」是日治時期第一個事件，發生在「${after.text}」之前。`;
+return '再想想看！';
+}
+
+function buildPool(){
+
+const pool=document.getElementById('pool');
+pool.innerHTML='';
+const placedIds=Object.values(placed);
+shuffle(EVENTS).forEach(ev=>{
+if(placedIds.includes(ev.id)) return;
+pool.appendChild(createCard(ev));
+});
+}
+
+function createCard(ev){
+const c=document.createElement('div');
+c.className='event-card'; c.dataset.id=ev.id; c.textContent=ev.text;
+c.addEventListener('pointerdown',onPointerDown);
+return c;
+}
+
+function buildTimeline(){
+const tl=document.getElementById('timeline');
+tl.innerHTML='';
+YEARS.forEach((y,i)=>{
+const col=document.createElement('div'); col.className='tl-col';
+
+const zone=document.createElement('div');
+zone.className='drop-zone'; zone.dataset.year=y; zone.textContent='放到這裡';
+
+const axRow=document.createElement('div'); axRow.className='axis-row';
+const lineL=document.createElement('div'); lineL.className='h-line'+(i===0?' first':'');
+const dot=document.createElement('div'); dot.className='dot';
+const lineR=document.createElement('div'); lineR.className='h-line'+(i===YEARS.length-1?' last':'');
+axRow.appendChild(lineL); axRow.appendChild(dot); axRow.appendChild(lineR);
+
+const lbl=document.createElement('div'); lbl.className='year-label'; lbl.textContent=y;
+
+col.appendChild(zone); col.appendChild(axRow); col.appendChild(lbl);
+tl.appendChild(col);
+});
+}
+
+function render(){
+document.querySelectorAll('.drop-zone').forEach(zone=>{
+const y=parseInt(zone.dataset.year);
+const evId=placed[y];
+zone.innerHTML='';
+if(evId){
+const ev=getById(evId);
+zone.classList.add('has-card');
+const card=createCard(ev);
+zone.appendChild(card);
+if(checked){
+const ok=ev.year===y;
+card.classList.add(ok?'correct':'wrong');
+if(ok){ card.removeEventListener('pointerdown',onPointerDown); card.style.cursor='default'; }
+const badge=document.createElement('div');
+badge.className='result-badge '+(ok?'ok':'ng');
+badge.textContent=ok?'○':'✕';
+zone.appendChild(badge);
+}
+} else {
+zone.classList.remove('has-card');
+zone.textContent='放到這裡';
+}
+});
+buildPool();
+}
+
+function onPointerDown(e){
+const card=e.currentTarget;
+if(card.classList.contains('correct')) return;
+dragging=card.dataset.id;
+for(let y in placed){ if(placed[y]===dragging) delete placed[y]; }
+ghost.textContent=card.textContent;
+ghost.style.display='block';
+ghost.style.width='90px';
+dragOffX=e.clientX-card.getBoundingClientRect().left;
+dragOffY=e.clientY-card.getBoundingClientRect().top;
+moveGhost(e); render();
+document.addEventListener('pointermove',onPointerMove);
+document.addEventListener('pointerup',onPointerUp);
+e.preventDefault();
+}
+
+function moveGhost(e){
+ghost.style.left=(e.clientX-dragOffX)+'px';
+ghost.style.top=(e.clientY-dragOffY)+'px';
+}
+
+function onPointerMove(e){
+moveGhost(e);
+document.querySelectorAll('.drop-zone').forEach(z=>{
+const r=z.getBoundingClientRect();
+if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)
+z.classList.add('over');
+else z.classList.remove('over');
+});
+}
+
+function onPointerUp(e){
+ghost.style.display='none';
+document.removeEventListener('pointermove',onPointerMove);
+document.removeEventListener('pointerup',onPointerUp);
+let target=null;
+document.querySelectorAll('.drop-zone').forEach(z=>{
+z.classList.remove('over');
+const r=z.getBoundingClientRect();
+if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom) target=z;
+});
+if(target&&dragging){
+const yr=parseInt(target.dataset.year);
+if(placed[yr]) delete placed[yr];
+placed[yr]=dragging;
+document.getElementById('hint-box').style.display='none';
+}
+render(); dragging=null;
+}
+
+function checkAnswers(){
+if(YEARS.some(y=>!placed[y])){
+const hb=document.getElementById('hint-box');
+hb.textContent='還有空格尚未填入，請繼續完成所有位置！';
+hb.style.display='block'; return;
+}
+checked=true; render();
+let allOk=true, hintMsg='';
+YEARS.forEach(y=>{ const ev=getById(placed[y]); if(ev.year!==y){ allOk=false; if(!hintMsg) hintMsg=getHint(placed[y],y); }});
+if(allOk){
+document.getElementById('hint-box').style.display='none';
+const secs=Math.floor((Date.now()-startTime)/1000);
+const m=Math.floor(secs/60),s=secs%60;
+
+document.getElementById('elapsed').textContent='⏱ 完成時間：'+(m>0?`${m} 分 ${s} 秒`:`${s} 秒`);
+setTimeout(()=>{ document.getElementById('win-banner').style.display='block'; },400);
+} else {
+const hb=document.getElementById('hint-box');
+hb.textContent='❗ '+hintMsg+' 按「再放一次」可移動錯誤的卡片。';
+hb.style.display='block';
+}
+}
+
+function resetWrong(){
+YEARS.forEach(y=>{ if(placed[y]&&getById(placed[y]).year!==y) delete placed[y]; });
+checked=false;
+document.getElementById('hint-box').style.display='none';
+render();
+}
+
+function resetAll(){
+placed={}; checked=false;
+document.getElementById('win-banner').style.display='none';
+document.getElementById('hint-box').style.display='none';
+buildTimeline(); render();
+}
+
+buildTimeline(); render();
+</script>
+</body>
+</html>

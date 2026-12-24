@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>殖民統治下的抉擇</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:sans-serif;background:var(--color-background-tertiary,#f5f5f0);color:var(--color-text-primary,#1a1a18);min-height:100vh}
+.screen{display:none;padding:1.5rem 1rem;max-width:680px;margin:0 auto}
+.screen.active{display:block}
+
+/* Top bar */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:1.5rem}
+.topbar-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.topbar h1{font-size:18px;font-weight:500;line-height:1.3}
+.topbar p{font-size:13px;color:var(--color-text-secondary,#666);margin-top:2px}
+
+/* Event cards */
+.event-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:1rem}
+.event-card{background:var(--color-background-primary,#fff);border:0.5px solid var(--color-border-tertiary,rgba(0,0,0,.15));border-radius:14px;padding:1.25rem;cursor:pointer;transition:border-color .2s,transform .1s}
+.event-card:hover{border-color:var(--color-border-secondary,rgba(0,0,0,.3));transform:translateY(-1px)}
+.event-card:active{transform:scale(.98)}
+.event-year{font-size:12px;font-weight:500;padding:3px 10px;border-radius:6px;display:inline-block;margin-bottom:10px}
+.event-card h2{font-size:17px;font-weight:500;margin-bottom:6px}
+.event-card p{font-size:13px;color:var(--color-text-secondary,#666);line-height:1.6}
+.tag-orange{background:#faeeda;color:#633806}
+.tag-green{background:#eaf3de;color:#27500a}
+
+/* Role cards */
+.role-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:1rem}
+.role-card{background:var(--color-background-primary,#fff);border:2px solid var(--color-border-tertiary,rgba(0,0,0,.1));border-radius:14px;padding:1.1rem 1.2rem;cursor:pointer;transition:border-color .2s,transform .1s;display:flex;align-items:flex-start;gap:14px}
+.role-card:hover{border-color:var(--color-border-secondary,rgba(0,0,0,.25))}
+
+.role-card.selected{border-color:#7f77dd;background:#f4f3fd}
+.role-avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.role-info h3{font-size:16px;font-weight:500;margin-bottom:3px}
+.role-info p{font-size:13px;color:var(--color-text-secondary,#666);line-height:1.5}
+.role-tip{font-size:12px;margin-top:5px;padding:4px 8px;background:var(--color-background-secondary,#f5f5f5);border-radius:6px;color:var(--color-text-secondary,#666)}
+
+/* Situation */
+.situation-box{background:var(--color-background-primary,#fff);border-left:3px solid #7f77dd;border-radius:0 12px 12px 0;padding:1rem 1.2rem;margin:1rem 0;font-size:15px;line-height:1.8}
+.situation-box strong{color:#3c3489}
+.who-am-i{background:#f4f3fd;border:0.5px solid #afa9ec;border-radius:10px;padding:.8rem 1rem;margin-bottom:1rem;font-size:14px;line-height:1.6}
+.who-am-i b{color:#3c3489}
+
+/* Question */
+.question-num{font-size:12px;font-weight:500;color:#5f4fb5;letter-spacing:.05em;margin-bottom:.4rem}
+.question-text{font-size:17px;font-weight:500;line-height:1.5;margin-bottom:1.2rem}
+.options-list{display:grid;gap:10px}
+.option-btn{background:var(--color-background-primary,#fff);border:0.5px solid var(--color-border-tertiary,rgba(0,0,0,.15));border-radius:12px;padding:.9rem 1.1rem;text-align:left;cursor:pointer;font-size:14px;line-height:1.5;transition:border-color .15s,background .15s;color:var(--color-text-primary,#1a1a18)}
+.option-btn:hover{border-color:#7f77dd;background:#f4f3fd}
+.option-btn.chosen{border-color:#7f77dd;background:#f4f3fd;color:#3c3489}
+.option-btn.correct{border-color:#1d9e75;background:#e1f5ee;color:#085041}
+.option-btn.wrong{border-color:#d85a30;background:#faece7;color:#4a1b0c}
+.option-label{font-size:11px;font-weight:500;margin-right:8px;opacity:.6}
+
+/* Feedback */
+.feedback-box{border-radius:12px;padding:1rem 1.2rem;margin-top:1rem;font-size:14px;line-height:1.7;display:none}
+.feedback-box.show{display:block}
+.feedback-good{background:#e1f5ee;border:0.5px solid #5dcaa5;color:#04342c}
+.feedback-bad{background:#faece7;border:0.5px solid #f0997b;color:#4a1b0c}
+.feedback-icon{font-size:18px;margin-bottom:6px}
+
+/* Perspectives */
+.perspectives{margin-top:1.2rem;display:none}
+
+.perspectives.show{display:block}
+.persp-title{font-size:13px;font-weight:500;color:var(--color-text-secondary,#666);margin-bottom:8px;letter-spacing:.04em}
+.persp-card{border-radius:10px;padding:.8rem 1rem;margin-bottom:8px;font-size:13px;line-height:1.6}
+.persp-resist{background:#eaf3de;color:#27500a}
+.persp-civil{background:#faeeda;color:#633806}
+.persp-japan{background:#e6f1fb;color:#0c447c}
+
+/* Progress */
+.progress-bar{height:4px;background:var(--color-border-tertiary,rgba(0,0,0,.1));border-radius:2px;margin-bottom:1.2rem;overflow:hidden}
+.progress-fill{height:100%;background:#7f77dd;border-radius:2px;transition:width .4s}
+
+/* Nav buttons */
+.btn{display:inline-block;padding:.65rem 1.4rem;border-radius:10px;font-size:15px;cursor:pointer;border:0.5px solid var(--color-border-secondary,rgba(0,0,0,.2));background:var(--color-background-primary,#fff);color:var(--color-text-primary,#1a1a18);transition:background .15s;margin-top:1rem}
+.btn:hover{background:var(--color-background-secondary,#f5f5f5)}
+.btn-primary{background:#7f77dd;color:#fff;border-color:#7f77dd}
+.btn-primary:hover{background:#534ab7}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:1.2rem}
+
+/* Results */
+.score-circle{width:90px;height:90px;border-radius:50%;border:3px solid #7f77dd;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:1rem auto}
+.score-num{font-size:28px;font-weight:500;color:#534ab7}
+.score-label{font-size:11px;color:var(--color-text-secondary,#666)}
+.result-row{display:flex;align-items:flex-start;gap:10px;padding:.75rem 0;border-bottom:0.5px solid var(--color-border-tertiary,rgba(0,0,0,.1));font-size:14px;line-height:1.5}
+.result-row:last-child{border-bottom:none}
+.badge{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:1px}
+.badge-ok{background:#e1f5ee;color:#085041}
+.badge-no{background:#faece7;color:#4a1b0c}
+.reflect-box{background:var(--color-background-secondary,#f5f5f5);border-radius:12px;padding:1rem 1.2rem;margin-top:1.2rem;font-size:14px;line-height:1.7}
+.reflect-box h4{font-size:14px;font-weight:500;margin-bottom:.5rem}
+
+.back-btn{background:none;border:none;color:var(--color-text-secondary,#666);font-size:14px;cursor:pointer;padding:0;display:flex;align-items:center;gap:4px}
+.back-btn:hover{color:var(--color-text-primary,#1a1a18)}
+
+.section-label{font-size:13px;font-weight:500;color:var(--color-text-secondary,#666);margin-bottom:.6rem;margin-top:1.2rem}
+</style>
+</head>
+<body>
+
+<!-- SCREEN 0: Welcome -->
+<div class="screen active" id="s-welcome">
+<div style="text-align:center;padding:2rem 0 1rem">
+<div style="font-size:36px;margin-bottom:.8rem">🏯</div>
+<h1 style="font-size:22px;font-weight:500;margin-bottom:.5rem">殖民統治下的抉擇</h1>
+<p style="font-size:15px;color:var(--color-text-secondary,#666);line-height:1.6;max-width:380px;margin:0 auto">日治時期，你是臺灣的其中一員。<br>面對壓迫，你會怎麼做？</p>
+</div>
+<div style="background:var(--color-background-primary,#fff);border-radius:14px;border:0.5px solid var(--color-border-tertiary,rgba(0,0,0,.15));padding:1.1rem 1.3rem;margin:1rem 0;font-size:14px;line-height:1.8">
+<div style="font-weight:500;margin-bottom:.4rem">📋 活動說明</div>
+<div style="color:var(--color-text-secondary,#666)">
+1. 選擇一個歷史事件<br>
+2. 選擇你的身份角色<br>
+3. 從角色的立場回答問題<br>
+4. 看看其他角色的不同觀點
+</div>
+</div>
+<button class="btn btn-primary" style="width:100%;margin-top:.5rem" onclick="show('s-events')">開始活動 →</button>
+</div>
+
+<!-- SCREEN 1: Choose Event -->
+<div class="screen" id="s-events">
+<button class="back-btn" onclick="show('s-welcome')">← 返回</button>
+<div class="topbar" style="margin-top:.8rem">
+<div>
+<h1 style="font-size:19px">選擇歷史事件</h1>
+<p>選一個你想深入探討的事件</p>
+</div>
+
+</div>
+<div class="event-grid">
+<div class="event-card" onclick="selectEvent('xilai')">
+<span class="event-year tag-orange">1915 年</span>
+<h2>西來庵事件</h2>
+<p>漢人武裝抗日的最後一次大規模行動，領導人余清芳以民間信仰號召民眾反抗。</p>
+<div style="margin-top:.8rem;font-size:12px;color:var(--color-text-secondary,#666)">📍 臺南噍吧哖（今玉井區）</div>
+</div>
+<div class="event-card" onclick="selectEvent('wushe')">
+<span class="event-year tag-green">1930 年</span>
+<h2>霧社事件</h2>
+<p>賽德克族馬赫坡社領導人莫那·魯道，帶領族人以武力反抗長期壓迫。</p>
+<div style="margin-top:.8rem;font-size:12px;color:var(--color-text-secondary,#666)">📍 霧社（今南投仁愛鄉）</div>
+</div>
+</div>
+</div>
+
+<!-- SCREEN 2: Choose Role -->
+<div class="screen" id="s-roles">
+<button class="back-btn" onclick="show('s-events')">← 換一個事件</button>
+<div class="topbar" style="margin-top:.8rem">
+<div>
+<h1 style="font-size:19px" id="role-title">選擇你的身份</h1>
+<p>不同角色有不同的處境與想法</p>
+</div>
+</div>
+<div class="role-grid" id="role-list"></div>
+<button class="btn btn-primary" id="confirm-role-btn" style="width:100%;margin-top:1.2rem;display:none" onclick="startQuiz()">確認身份，進入情境 →</button>
+</div>
+
+<!-- SCREEN 3: Quiz -->
+<div class="screen" id="s-quiz">
+
+<div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+<div class="who-am-i" id="who-am-i-box"></div>
+<div class="situation-box" id="situation-box"></div>
+<div class="question-num" id="q-num"></div>
+<div class="question-text" id="q-text"></div>
+<div class="options-list" id="options-list"></div>
+<div class="feedback-box" id="feedback-box"></div>
+<div class="perspectives" id="perspectives-box"></div>
+<div class="btn-row">
+<button class="btn btn-primary" id="next-btn" style="display:none" onclick="nextQ()">下一題 →</button>
+<button class="btn btn-primary" id="finish-btn" style="display:none" onclick="showResults()">看結果 →</button>
+</div>
+</div>
+
+<!-- SCREEN 4: Results -->
+<div class="screen" id="s-results">
+<div class="topbar">
+<div>
+<h1 style="font-size:19px">你的回答結果</h1>
+<p id="result-role-label"></p>
+</div>
+</div>
+<div class="score-circle">
+<span class="score-num" id="score-num">0</span>
+<span class="score-label">分</span>
+</div>
+<div id="result-list" style="margin-top:.5rem"></div>
+<div class="reflect-box">
+<h4>🤔 歷史反思</h4>
+<div id="reflect-text"></div>
+</div>
+<div class="btn-row">
+
+<button class="btn" onclick="show('s-roles')">換個角色再試</button>
+<button class="btn" onclick="show('s-events')">換一個事件</button>
+</div>
+</div>
+
+<script>
+const DATA = {
+xilai: {
+name: "西來庵事件",
+roles: [
+{id:"leader", emoji:"⚔️", color:"#faeeda", name:"抗日志士", sub:"跟隨余清芳的漢人民眾", tip:"你認為武裝行動是爭取自由的唯一出路"},
+{id:"farmer", emoji:"🌾", color:"#eaf3de", name:"一般農民", sub:"臺南地區的普通農家人", tip:"你的生活因林野調查、颱風而十分困苦"},
+{id:"official", emoji:"🎌", color:"#e6f1fb", name:"日本官員", sub:"負責管理臺南地區的總督府官員", tip:"你認為維持秩序是第一要務"}
+],
+qs: [
+{
+situation:"西元 1915 年，臺南地區的農民因林野調查失去林地使用權，加上連年颱風使甘蔗收穫量大減，生活非常困苦。余清芳以西來庵為基地，藉民間信仰力量秘密組織民眾，計畫驅逐日本人。",
+q:"余清芳向你說明起事計畫，希望你加入。你的第一個念頭是什麼？",
+opts:[
+"我也忍夠了！林地被收走，收成又差，正是反抗的時候！",
+"我很同情，但這樣做恐怕會連累家人，我要先想清楚。",
+"這是危險的叛亂行為，我必須向派出所舉報。",
+"我支持改變，但武裝行動風險太大，應該找更安全的方式。"
+],
+answers:{leader:0, farmer:1, official:2},
+feedback:{
+leader:"身為跟隨者，你感受到壓迫最直接，武裝反抗是你認為最有力的出路。但這條路風險極高，一旦事機洩露，將面臨嚴厲鎮壓。",
+farmer:"一般農民最在意家人的安危。支持改變，但不輕易冒險，是當時許多人的真實心境。",
+official:"日本官員的職責是維護殖民統治秩序，任何反抗行動都必須被壓制。"
+},
+perspectives:{
+resist:"我們流離失所、生活困苦，若再不行動，只會被繼續壓榨！",
+
+civil:"起義風險太大，萬一失敗，被牽連的人會更多。",
+japan:"這是擾亂秩序的叛亂，必須依法處置，絕不容忍。"
+}
+},
+{
+situation:"事機洩露，余清芳等人與日軍在噍吧哖爆發衝突。由於雙方實力懸殊，抗日民眾傷亡慘重，事件即將被平定。",
+q:"聽說余清芳被捕，起事失敗了。你現在最擔心的是什麼？",
+opts:[
+"我的同伴們白白犧牲了，這份抗爭精神不能就此消失！",
+"我的家人會不會被牽連？聽說被告人多達一千多人……",
+"這次行動規模太大，為什麼情報系統沒有提早發現？",
+"武裝行動根本不可行，只會讓更多無辜百姓受苦。"
+],
+answers:{leader:0, farmer:1, official:2},
+feedback:{
+leader:"即使失敗，抗日志士仍想延續這份精神。西來庵事件後，漢人意識到武裝行動代價太高，運動方向因此轉型。",
+farmer:"一般民眾最直接的恐懼是「被牽連」。這次事件確實造成超過千人受到處分。",
+official:"總督府方面會反省情報與治理漏洞，加強對殖民地的管控。"
+},
+perspectives:{
+resist:"即使失敗，讓日本人知道我們不會輕易屈服，也是一種勝利。",
+civil:"這一千多個家庭，有多少人因此家破人亡？代價太沉重了。",
+japan:"此事件暴露出保甲制度有漏洞，必須加強管控才能防止再發生。"
+}
+},
+{
+situation:"西來庵事件後，漢人的抗日運動逐漸從武裝行動轉向非武裝的政治、社會運動。蔣渭水等人正在籌組臺灣文化協會。",
+q:"如果你是當時的臺灣知識分子，你認為接下來應該怎麼做？",
+opts:[
+"繼續準備武裝行動，只是需要更周密的計畫。",
+"轉向非武裝行動，透過教育和請願來爭取權利。",
+"臺灣人應該乖乖接受統治，減少衝突。",
+
+"先觀望，看其他地方的殖民地如何爭取獨立。"
+],
+answers:{leader:1, farmer:1, official:2},
+feedback:{
+leader:"歷史告訴我們，西來庵事件後，臺灣漢人的確轉向以非武裝方式抗爭，例如臺灣文化協會和議會設置請願運動。",
+farmer:"非武裝抗爭的風險相對較低，也能讓更多人參與，是當時許多人認同的路線。",
+official:"對總督府而言，臺灣人若接受統治、減少抵抗，自然是最理想的狀況。"
+},
+perspectives:{
+resist:"武裝行動代價太高，我們要用更聰明的方式，喚醒更多人一起爭取權利！",
+civil:"非武裝行動更安全，教育與請願是普通老百姓也能參與的方式。",
+japan:"若民眾願意配合統治，總督府也樂見穩定，但絕不允許任何威脅統治的行動。"
+}
+}
+]
+},
+wushe: {
+name: "霧社事件",
+roles: [
+{id:"warrior", emoji:"🗡️", color:"#faeeda", name:"賽德克族勇士", sub:"莫那·魯道部落的族人", tip:"你的土地、獵槍都被管制，傳統生活方式遭到破壞"},
+{id:"child", emoji:"🎒", color:"#eaf3de", name:"部落孩童", sub:"霧社地區賽德克族的小孩", tip:"你在學校被強制接受日本教育，說族語會被處罰"},
+{id:"police", emoji:"👮", color:"#e6f1fb", name:"日本警察", sub:"駐守霧社地區的日本警察", tip:"你負責管理原住民族，要求他們服從規定"}
+],
+qs: [
+{
+situation:"日本總督府管制賽德克族的獵槍、強迫族人服勞役、掠奪林木樟腦資源，並以武力迫使族人服從。莫那·魯道見族人長期受到壓迫，開始秘密籌備行動。",
+q:"莫那·魯道召集族人討論反抗計畫，說「與其活得不像人，不如死得像個英雄」。你的感受是？",
+opts:[
+"對！我的獵槍被沒收，祖先的土地被掠奪，活著也沒有尊嚴！",
+"我很害怕，但看著長輩受苦，心裡也燃起了憤怒。",
+"這種煽動言論很危險，必須立刻阻止，回報上級。",
+"我不確定，起義可能帶來更大的傷亡。"
+
+],
+answers:{warrior:0, child:1, police:2},
+feedback:{
+warrior:"賽德克族文化中，尊嚴與名譽比生命更重要。長期的壓迫讓族人選擇以行動捍衛尊嚴，這是文化與生存意志的碰撞。",
+child:"孩子的世界受到雙重影響——在學校被要求忘記自己的語言文化，回到家卻看見長輩的憤怒與無奈。",
+police:"日本警察的職責是維護秩序，任何反抗跡象都必須上報壓制。"
+},
+perspectives:{
+resist:"我們的祖靈之地、我們的語言、我們的生活方式都被奪走了，這是我們最後的尊嚴！",
+civil:"我好怕，但我也看不下去了……長輩說，做一個真正的賽德克人，要勇敢。",
+japan:"這裡的原住民越來越難管理，必須加強管控，防止任何反抗情緒擴散。"
+}
+},
+{
+situation:"西元 1930 年 10 月 27 日，莫那·魯道帶領族人在霧社公學校運動會上起事。總督府隨即調派大量軍警及軍機前往鎮壓。",
+q:"鎮壓行動展開，莫那·魯道的族人面對遠比自己強大的軍力。你認為他們為什麼仍然堅持抵抗？",
+opts:[
+"就算知道可能失敗，守護族人尊嚴和土地的信念讓我無法退縮。",
+"我只想讓阿公阿嬤和父母平安，但族人說這是為了我們的未來。",
+"這根本是不自量力，以卵擊石，只會造成更大的傷亡。",
+"他們別無選擇，再退讓只會失去更多。"
+],
+answers:{warrior:0, child:1, police:2},
+feedback:{
+warrior:"賽德克族相信，以英勇的姿態戰鬥，死後才能跨過彩虹橋回到祖靈之地。這種文化信仰支撐著他們面對絕境。",
+child:"孩子往往是被動捲入戰爭的那方，卻也在這場衝突中被迫快速成長。",
+police:"從殖民統治者的角度，任何武裝對抗都是「不自量力」；但這個判斷忽略了壓迫本身的責任。"
+},
+perspectives:{
+resist:"我們是賽德克人，死在戰場上，才能看見祖靈的彩虹橋。絕不低頭！",
+civil:"我聽不懂大人說的那些，但我知道他們是為了保護我們才這樣做的。",
+japan:"這場叛亂規模超乎預期，必須全力鎮壓，否則其他地區也會效仿。"
+
+}
+},
+{
+situation:"霧社事件後，總督府強迫賽德克族遷居到集中管理的地點（今清流部落），並加強教育同化政策，推廣日式生活與精神，要求原住民族放棄原有的語言和習俗。",
+q:"你認為總督府的這些措施，對原住民族來說意味著什麼？",
+opts:[
+"這是在消滅我們的文化，讓我們忘記自己是誰，比奪走土地更可怕。",
+"老師說要我們學日本話、穿日本衣，但我還是記得媽媽教我的族語……",
+"遷村和教育是讓原住民族融入現代社會的必要措施，有助於維持穩定。",
+"無論哪個角度，這都是一場強迫人們放棄自身文化的政策。"
+],
+answers:{warrior:0, child:1, police:2},
+feedback:{
+warrior:"文化滅絕是殖民統治最深遠的傷害之一。強迫同化不只改變了生活方式，更試圖切斷一個民族與祖先、土地之間的連結。",
+child:"孩子是文化傳承的關鍵，也是同化政策最直接的對象。透過教育改造下一代，是殖民統治的慣用手段。",
+police:"殖民統治者往往以「現代化」「文明化」為由，合理化同化政策；但這些政策的本質是消除差異、強化控制。"
+},
+perspectives:{
+resist:"他們奪走了我們的土地、我們的獵槍，現在還要奪走我們的靈魂。",
+civil:"我很想記得我們的語言和歌謠，但在學校說族語會被罰……",
+japan:"推廣教育、改善生活，才能讓原住民族真正進入現代文明。（但這個說法忽略了誰有權定義「文明」。）"
+}
+}
+]
+}
+};
+
+let curEvent="", curRole="", qIdx=0, score=0, answers=[];
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
+
+function selectEvent(ev){curEvent=ev;curRole="";qIdx=0;score=0;answers=[];buildRoles();show('s-roles')}
+
+function buildRoles(){
+const e=DATA[curEvent];
+document.getElementById('role-title').textContent="選擇你的身份——"+e.name;
+const list=document.getElementById('role-list');
+list.innerHTML="";
+e.roles.forEach(r=>{
+const d=document.createElement('div');
+d.className="role-card";d.onclick=()=>pickRole(r.id,d);
+d.innerHTML=`<div class="role-avatar" style="background:${r.color}">${r.emoji}</div><div class="role-info"><h3>${r.name}</h3><p>${r.sub}</p><div class="role-tip">${r.tip}</div></div>`;
+list.appendChild(d);
+});
+document.getElementById('confirm-role-btn').style.display="none";
+}
+
+function pickRole(id,el){
+curRole=id;
+document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('selected'));
+el.classList.add('selected');
+document.getElementById('confirm-role-btn').style.display="block";
+}
+
+function startQuiz(){if(!curRole)return;qIdx=0;score=0;answers=[];renderQ()}
+
+function renderQ(){
+show('s-quiz');
+const e=DATA[curEvent],q=e.qs[qIdx],total=e.qs.length;
+document.getElementById('progress-fill').style.width=((qIdx/total)*100)+'%';
+const role=e.roles.find(r=>r.id===curRole);
+document.getElementById('who-am-i-box').innerHTML=`<b>你的身份：</b>${role.emoji} ${role.name}──${role.tip}`;
+document.getElementById('situation-box').innerHTML=q.situation;
+document.getElementById('q-num').textContent=`問題 ${qIdx+1} ／ ${total}`;
+
+document.getElementById('q-text').textContent=q.q;
+const ol=document.getElementById('options-list');
+ol.innerHTML="";
+const labels=['甲','乙','丙','丁'];
+q.opts.forEach((o,i)=>{
+const b=document.createElement('button');
+b.className="option-btn";
+b.innerHTML=`<span class="option-label">${labels[i]}</span>${o}`;
+b.onclick=()=>selectOpt(i,b);
+ol.appendChild(b);
+});
+document.getElementById('feedback-box').className='feedback-box';
+document.getElementById('feedback-box').innerHTML='';
+document.getElementById('perspectives-box').className='perspectives';
+document.getElementById('perspectives-box').innerHTML='';
+document.getElementById('next-btn').style.display='none';
+document.getElementById('finish-btn').style.display='none';
+}
+
+function selectOpt(i,btn){
+const e=DATA[curEvent],q=e.qs[qIdx];
+if(document.querySelector('.option-btn.chosen'))return;
+btn.classList.add('chosen');
+const correct=q.answers[curRole];
+const isOk=(i===correct);
+if(isOk){score++;btn.classList.add('correct')}else{btn.classList.add('wrong');document.querySelectorAll('.option-btn')[correct].classList.add('correct')}
+answers.push({q:q.q,chosen:i,correct:correct,ok:isOk,opts:q.opts});
+const fb=document.getElementById('feedback-box');
+fb.innerHTML=`<div class="feedback-icon">${isOk?'✓ 這符合你的角色立場！':'這個選項不太符合你的角色立場。'}</div>${q.feedback[curRole]}`;
+fb.className=`feedback-box show ${isOk?'feedback-good':'feedback-bad'}`;
+buildPerspectives(q.perspectives);
+const isLast=(qIdx===e.qs.length-1);
+
+document.getElementById('next-btn').style.display=isLast?'none':'inline-block';
+document.getElementById('finish-btn').style.display=isLast?'inline-block':'none';
+window.scrollTo(0,document.body.scrollHeight);
+}
+
+function buildPerspectives(p){
+const box=document.getElementById('perspectives-box');
+box.innerHTML=`<div class="persp-title">👁 其他角色的看法</div><div class="persp-card persp-resist"><b>⚔️ 抗日者說：</b>${p.resist}</div><div class="persp-card persp-civil"><b>🌾 一般民眾說：</b>${p.civil}</div><div class="persp-card persp-japan"><b>🎌 日本官員說：</b>${p.japan}</div>`;
+box.className='perspectives show';
+}
+
+function nextQ(){qIdx++;renderQ()}
+
+function showResults(){
+show('s-results');
+const e=DATA[curEvent];
+const role=e.roles.find(r=>r.id===curRole);
+document.getElementById('result-role-label').textContent=`${e.name}・${role.emoji} ${role.name}`;
+document.getElementById('score-num').textContent=score;
+const total=e.qs.length;
+const list=document.getElementById('result-list');
+list.innerHTML=`<div class="section-label">答題紀錄（共 ${total} 題，答對 ${score} 題）</div>`;
+answers.forEach((a,i)=>{
+const labels=['甲','乙','丙','丁'];
+const div=document.createElement('div');div.className='result-row';
+div.innerHTML=`<div class="badge ${a.ok?'badge-ok':'badge-no'}">${a.ok?'✓':'✗'}</div><div><div style="font-weight:500;margin-bottom:2px">第 ${i+1} 題</div><div style="color:var(--color-text-secondary,#666)">你選：${labels[a.chosen]}. ${a.opts[a.chosen]}</div>${!a.ok?`<div style="color:#1d9e75;margin-top:2px">符合角色：${labels[a.correct]}. ${a.opts[a.correct]}</div>`:''}</div>`;
+list.appendChild(div);
+});
+const reflectMap={
+xilai:"西來庵事件是漢人武裝抗日最後一次大規模行動。事件的失敗讓臺灣人意識到：軍事力量懸殊之下，武裝行動代價太大。此後，抗日運動轉向非武裝的政治與文化行動，如臺灣文化協會的成立和臺灣議會設置請願運動。",
+wushe:"霧社事件是原住民族對長期壓迫的集體反抗。它讓世界看見殖民統治下原住民族所承受的不公。事件後，總督府改以遷村和教育同化政策加強控制，但這場起義所展現的尊嚴與勇氣，在今日仍被賽德克族後裔視為重要的歷史記憶。"
+};
+
+document.getElementById('reflect-text').textContent=reflectMap[curEvent];
+}
+</script>
+</body>
+</html>

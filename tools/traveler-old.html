@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>穿越時空的旅人</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0e0c08;font-family:'Noto Serif TC',serif;color:#f0e6d0;min-height:100vh;display:flex;justify-content:center;padding:10px;font-size:18px}
+#game{max-width:800px;width:100%;background:linear-gradient(170deg,#1c1208,#0e0c08);border:2px solid #7a5c14;border-radius:14px;overflow:hidden;box-shadow:0 0 50px rgba(150,100,0,0.2)}
+#hdr{background:linear-gradient(90deg,#32180a,#6e340e,#32180a);padding:16px;text-align:center;border-bottom:2px solid #7a5c14}
+#hdr h1{font-size:1.6em;color:#ffd060;letter-spacing:4px;text-shadow:0 0 10px rgba(255,170,0,0.4)}
+#hdr p{font-size:.8em;color:#b08040;margin-top:3px;letter-spacing:2px}
+#sbar{display:flex;align-items:center;justify-content:center;background:#140e04;border-bottom:1px solid #3a2800;padding:8px 12px;gap:0}
+.sd{display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.3;transition:opacity .35s}
+.sd.active{opacity:1}.sd.done{opacity:.75}
+.sd .dot{width:30px;height:30px;border-radius:50%;background:#2e1800;border:2px solid #6a4c10;display:flex;align-items:center;justify-content:center;font-size:1em}
+.sd.active .dot{background:#6a3010;border-color:#ffd060;box-shadow:0 0 7px rgba(255,190,0,.35)}
+.sd.done .dot{background:#1e3818;border-color:#509040}
+.sd .sl{font-size:.6em;color:#a07030;white-space:nowrap;margin-top:2px}
+.sline{width:26px;height:2px;background:#2e2000;margin-bottom:16px}.sline.done{background:#509040}
+#sbanner{width:100%;height:140px;display:flex;align-items:center;justify-content:center;font-size:4.5em;transition:background .5s}
+#cnt{padding:20px}
+#ltag{display:inline-block;background:#2e1800;border:1px solid #6a4c10;color:#ffd060;font-size:.72em;padding:4px 12px;border-radius:20px;margin-bottom:10px;letter-spacing:2px}
+#story{font-size:1em;line-height:2.2em;color:#e8d8b0;min-height:60px;margin-bottom:12px;white-space:pre-line}
+#tipbox{background:rgba(255,185,40,.07);border-left:3px solid #ffb828;padding:10px 14px;margin-bottom:14px;font-size:.82em;color:#ffb828;line-height:2em;border-radius:0 6px 6px 0;display:none}
+#choices{display:flex;flex-direction:column;gap:10px}
+.btn{background:linear-gradient(90deg,#281400,#422000);border:1px solid #6a4c10;color:#e8d8b0;padding:13px 16px;border-radius:8px;cursor:pointer;font-family:'Noto Serif TC',serif;font-size:.95em;text-align:left;transition:all .2s;line-height:1.8em}
+.btn:hover{background:linear-gradient(90deg,#503000,#6e4200);border-color:#ffd060;transform:translateX(4px)}
+.btn.green{background:linear-gradient(90deg,#142010,#203018);border-color:#509040}
+.btn.green:hover{background:linear-gradient(90deg,#203018,#2e4020);border-color:#70c050}
+
+.btn.back{background:linear-gradient(90deg,#1a1408,#2a2010);border-color:#6a5020;color:#c0a860;font-size:.88em}
+.btn.back:hover{background:linear-gradient(90deg,#2a2010,#3a3018);border-color:#ffd060}
+.char-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.ctab{background:#281400;border:2px solid #4a3010;color:#c09050;padding:8px 16px;border-radius:8px;cursor:pointer;font-family:'Noto Serif TC',serif;font-size:.88em;transition:all .2s}
+.ctab.active{background:#5a3010;border-color:#ffd060;color:#ffd060}
+.chat-box{background:#180e04;border:1px solid #3a2800;border-radius:10px;min-height:180px;max-height:300px;overflow-y:auto;padding:14px;margin-bottom:10px;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:85%;padding:9px 13px;border-radius:10px;font-size:.88em;line-height:1.9em}
+.msg.user{background:#2a1800;border:1px solid #5a3800;align-self:flex-end;color:#f0dfc0}
+.msg.ai{background:#1a2a18;border:1px solid #3a5030;align-self:flex-start;color:#c0e0b0}
+.msg.sys{background:#1a1808;border:1px solid #3a3020;align-self:center;color:#a09060;font-size:.8em;text-align:center;max-width:95%}
+.msg.typing{color:#708060;font-style:italic;align-self:flex-start}
+.pq-label{font-size:.78em;color:#806040;margin-bottom:6px}
+.preset-qs{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.pq-btn{background:#1e1208;border:1px solid #4a3810;color:#d0b878;padding:10px 14px;border-radius:8px;cursor:pointer;font-family:'Noto Serif TC',serif;font-size:.88em;text-align:left;transition:all .2s;line-height:1.7em}
+.pq-btn:hover{background:#2e1e10;border-color:#ffd060;color:#fff}
+.pq-btn.used{opacity:.45;cursor:default;text-decoration:line-through}
+/* 韋恩圖 */
+.venn-wrap{position:relative;width:100%;height:320px;margin:14px 0}
+.venn-circle{position:absolute;border-radius:50%;opacity:.18}
+.vc-left{width:260px;height:260px;background:#4a8fc0;top:30px;left:10px}
+.vc-right{width:260px;height:260px;background:#c08040;top:30px;right:10px}
+.venn-text{position:absolute;font-size:.78em;line-height:1.8em}
+.vt-left{left:18px;top:50px;width:160px;color:#90c8f0}
+.vt-mid{left:50%;transform:translateX(-50%);top:40px;width:140px;text-align:center;color:#ffd060}
+.vt-right{right:18px;top:50px;width:160px;text-align:right;color:#f0b860}
+.vt-label{font-size:.92em;font-weight:bold;margin-bottom:6px}
+/* 比較表格 */
+.compare-table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.88em}
+.compare-table th{background:#2e1800;color:#ffd060;padding:9px 11px;text-align:left;border:1px solid #4a3010}
+.compare-table td{padding:9px 11px;border:1px solid #3a2800;line-height:1.9em;vertical-align:top;color:#d8c8a0}
+.compare-table tr:nth-child(even) td{background:#1a1208}
+/* 測驗 */
+
+.quiz-q{margin-bottom:20px}
+.qtext{font-size:.95em;color:#f0dfc0;line-height:1.9em;margin-bottom:10px;font-weight:bold}
+.opts label{display:flex;align-items:flex-start;gap:9px;padding:9px 12px;margin-bottom:6px;border-radius:7px;border:1px solid #3a2800;cursor:pointer;font-size:.9em;color:#d8c8a0;line-height:1.8em;transition:background .15s}
+.opts label:hover{background:#2a1800}
+.opts label.selected{background:#2a2010;border-color:#ffd060;color:#fff}
+.opts label.correct{background:#1a3018;border-color:#50a040;color:#90e080}
+.opts label.wrong{background:#3a1010;border-color:#b04040;color:#e08080}
+.opts input[type=radio]{margin-top:4px;flex-shrink:0}
+textarea.sa{width:100%;background:#180e04;border:1px solid #4a3010;color:#f0dfc0;padding:11px;border-radius:8px;font-family:'Noto Serif TC',serif;font-size:.9em;line-height:1.9em;resize:vertical;min-height:96px;outline:none}
+textarea.sa:focus{border-color:#ffd060}
+.fb-box{background:rgba(255,185,40,.07);border:1px solid #6a5020;border-radius:8px;padding:12px 14px;margin-top:9px;font-size:.86em;color:#d8c070;line-height:2em}
+.score-summary{margin-top:14px;text-align:center;padding:14px;background:rgba(255,190,0,.07);border:1px solid #6a4c10;border-radius:10px}
+/* 學生資料輸入 */
+.student-form{background:#1a1208;border:2px solid #7a5c14;border-radius:12px;padding:20px;margin:10px 0}
+.student-form h3{color:#ffd060;font-size:1em;margin-bottom:14px;letter-spacing:2px;text-align:center}
+.student-form label{display:block;font-size:.85em;color:#c0a060;margin-bottom:5px}
+.student-form input{width:100%;background:#0e0804;border:1px solid #5a3c10;color:#f0dfc0;padding:10px 12px;border-radius:8px;font-family:'Noto Serif TC',serif;font-size:.9em;outline:none;margin-bottom:12px}
+.student-form input:focus{border-color:#ffd060}
+/* 徽章 */
+.badge{display:inline-block;background:#2e1800;border:1px solid #ffd060;color:#ffd060;padding:5px 14px;border-radius:20px;font-size:.8em;margin:3px}
+.badge.special{background:#2a1040;border-color:#c080ff;color:#d0a0ff;font-size:.9em;padding:6px 16px}
+.sumbox{background:rgba(255,190,40,.05);border:1px solid #6a4c10;border-radius:10px;padding:14px;margin-top:12px;text-align:left}
+.sumbox h3{color:#ffd060;font-size:.95em;margin-bottom:8px;letter-spacing:2px}
+.sumbox p{font-size:.86em;color:#c8b888;line-height:2em;margin-top:8px}
+.sumq{background:#1e1408;border-left:3px solid #ffa030;padding:9px 13px;margin-top:10px;border-radius:0 6px 6px 0;font-size:.86em;color:#ffb848;line-height:2em}
+.fade{animation:fi .4s ease}
+@keyframes fi{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div id="game">
+<div id="hdr"><h1>⚔️ 穿越時空的旅人</h1><p>牡丹社事件後……清帝國積極統治臺灣的三個關鍵時刻</p></div>
+
+<div id="sbar">
+<div class="sd active" id="sd0"><div class="dot">🦚</div><div class="sl">第一關<br>牡丹社</div></div>
+<div class="sline" id="sl01"></div>
+<div class="sd" id="sd1"><div class="dot">🚂</div><div class="sl">第二關<br>清法戰爭</div></div>
+<div class="sline" id="sl12"></div>
+<div class="sd" id="sd2"><div class="dot">🌿</div><div class="sl">第三關<br>山林之聲</div></div>
+<div class="sline" id="sl23"></div>
+<div class="sd" id="sd3"><div class="dot">📖</div><div class="sl">學習<br>總結</div></div>
+</div>
+<div id="sbanner" style="background:linear-gradient(135deg,#101828,#0d1020)">🗺️</div>
+<div id="cnt">
+<div id="ltag">序章</div>
+<div id="story"></div>
+<div id="tipbox"></div>
+<div id="choices"></div>
+</div>
+</div>
+<script>
+const CHARS = {
+shen:{name:'沈葆楨',icon:'🎖️',
+presets:[
+{q:'你為什麼要來臺灣？',a:'本官奉皇上之命，前來臺灣處理牡丹社事件。日本藉口琉球人在臺灣遭害，出兵攻打，清帝國不可坐視不管。本官的任務，是保衛臺灣、與日本交涉，並加強臺灣的防禦建設，讓此事不再發生。'},
+{q:'你怎麼解決和日本的衝突？',a:'此事棘手。日本威脅強硬，清帝國兵力有限。本官與日本代表幾經交涉，最終以賠款換取日軍撤退。雖然賠款是無奈之舉，但保住了臺灣，未被日本佔領。更重要的是，此事讓朝廷意識到——臺灣的防禦必須加強！'},
+{q:'你在臺灣蓋了哪些重要的建設？',a:'本官在臺灣期間，最重要的建設是在臺南安平興建「二鯤鯓砲臺」，這是臺灣第一座西式砲臺，以現代武器保衛海岸。此外，本官增設了恆春縣、修建恆春城，加強南部防禦；也在北部增設臺北府，加強統治。這些建設，都是為了讓臺灣更強壯、更安全。'}
+]},
+mudanjia:{name:'牡丹社頭目',icon:'🏹',
+presets:[
+{q:'琉球人來的時候發生了什麼事？',a:'那群外來人闖入了我們的領地。我們的族人招待他們飲食，但他們拿走了我們的東西，又在黑夜偷偷逃走。按照我們排灣族的規矩，這是極大的不尊重。族人追上去質問，雙方語言不通，最終爆發了衝突。我們保衛的，是祖先傳下來的領地。'},
+{q:'你們為什麼要抵抗日本軍隊？',a:'日本人來攻打我們，說是為了替琉球人報仇。但琉球人闖入的是我們的領地，我們依族人的規矩行事，何錯之有？日本人的到來，是外來的侵略。我們的勇士為了保衛家園英勇抵抗，雖然不敵他們的槍砲，但我們沒有一刻放棄守護這片土地的決心。'},
+{q:'你對清帝國的做法有什麼感受？',a:'清帝國……他們管我們叫「生番」，說我們是「未開化的人」，說他們無法管束我們。日本人就用這句話當藉口來打我們。我心中充滿憤怒——清帝國既然說臺灣是他們的土地，卻不保護住在這裡的族人。事後他們用錢把日本人打發走，卻沒有人來問過我們一句話。'}
+]},
+liu:{name:'劉銘傳',icon:'🪖',
+
+presets:[
+{q:'你是怎麼守住淡水的？',a:'本帥棄守基隆，集中兵力固守淡水——這是以退為進的策略！在河口插下木樁、設置障礙，讓法國大船無法靠近；再以砲臺轟擊，義勇軍從旁配合，法軍的登陸行動被我們徹底粉碎！淡水一役，是清法戰爭中臺灣守軍最重要的勝仗，本帥引以為傲。'},
+{q:'你在臺灣推動了哪些新建設？',a:'臺灣建省之後，本帥積極推動現代化！首先是鐵路——從基隆修到臺北，再延伸到新竹，臺灣有了第一條火車路線；其次是電報線，讓各地可以快速傳遞消息；還有新式郵政和輪船，改善交通運輸。本帥也創辦新式學堂，聘請外國老師教英語、地理、數學，為臺灣培育現代人才。'},
+{q:'你覺得臺灣建省有什麼重要意義？',a:'臺灣建省，是臺灣歷史上的重大轉折！從此臺灣不再只是福建省的一部分，而是獨立的一省，地位大幅提升。朝廷開始認真投入資源建設臺灣，各項現代化工程才能推動。本帥深信，臺灣地處海防要衝，物產豐富，只要好好建設，必能成為清帝國東南最重要的根基。'}
+]},
+yimin:{name:'臺灣義民',icon:'⚔️',
+presets:[
+{q:'你為什麼要加入義民軍？',a:'因為這是我的家鄉！我在淡水出生、長大，在這片土地耕作、捕魚。法國人的大船出現在海面上，砲聲震天，我的鄰居都嚇壞了。官府說需要熟悉地形的人幫忙，我想都沒想就報名了。保護家鄉，不需要理由，是每個人應該做的事。'},
+{q:'打仗的時候你最害怕什麼？',a:'說不怕是騙人的……法國軍艦那麼大，砲火那麼猛，看得我腿都軟了。我最害怕的，是萬一我回不來，家裡的老母親和孩子怎麼辦。但當我看到身邊的兄弟們都咬牙撐著，我也不能退縮。我們都清楚——如果淡水失守，整個臺北都保不住了。'},
+{q:'守住臺灣之後，你有什麼感受？',a:'法軍撤退那天，我跑到海邊，望著空蕩蕩的海面，眼淚就這樣流下來了。我們守住了！那種感覺，沒有辦法用言語形容。後來劉銘傳大人特地感謝義勇軍，說沒有我們，淡水不一定守得住。我只是個普通的農民，但我也為保護臺灣盡了一份力，這輩子值了。'}
+]},
+amis:{name:'阿美族族人',icon:'🐟',
+presets:[
+{q:'清帝國官員來的時候，你們部落發生了什麼事？',a:'官員帶著士兵來，說要我們幫他們開墾土地、修建道路。我們的族人世代在這片海岸捕魚、耕作，這裡是我們祖先傳下來的家。但官員說這是皇帝的命令，不能違抗。有的族人反抗，卻遭到武力鎮壓；有的族人被迫離開世代居住的地方，遷往更偏遠的山區。'},
+{q:'你們的土地對你們來說有多重要？',a:'土地，就是我們的生命。我們阿美族人靠著這片海岸生活——海裡有魚，山邊有獵物，平地可以種小米。每一個地方都有我們祖先的故事，都是我們部落記憶的一部分。把我們從土地上趕走，就像把樹連根拔起。我們可以在別的地方生存，但那裡不是我們的家。'},
+{q:'被迫遷居之後，你的心情怎麼樣？',a:'說不清楚……有憤怒、有悲傷、有不甘心。我們沒有做錯任何事，卻要離開世代居住的地方。最難過的，是看著老人家離開時，一步三回頭，眼淚流個不停。他們說，這片土地上有祖先的靈，我們走了，誰來守護他們？這個問題，我到現在還沒有答案。'}
+]},
+atayal:{name:'泰雅族族人',icon:'🌲',
+presets:[
+{q:'樟樹對你們族人來說有什麼用途？',a:'樟樹是我們生活的一部分！我們用樟木蓋房子，它堅固又防蟲；燒柴取暖的時候加入樟木，煙霧能驅趕蚊蟲；有人生病，長老會用樟樹的葉子和樹皮煮藥。山林裡的樟樹，不只是一棵樹，是我們族人幾百年來依賴的朋友。外來的人只看到它能賣錢，卻不知道它對我們有多珍貴。'},
+{q:'清帝國為什麼要來砍你們的樟樹？',a:'聽說外國人要用樟腦做藥品和炸藥，賣出去可以賺很多錢。劉銘傳大人要增加政府的收入，就派軍隊進入山區採集樟腦。他們根本沒有問過我們——這片山林住了我們多少代人？我們願不願意讓他們進來？就這樣闖進來，開始大量砍伐我們的樟樹，毫無商量的餘地。'},
+{q:'大嵙崁戰役打了七年，你們為什麼還是繼續抵抗？',a:'因為這是我們唯一的家。如果我們不抵抗，山林就會被奪走，我們的族人就會失去生存的根基。七年……很漫長，也很痛苦。我們的勇士一個一個犧牲，部落的人越來越少。但每次想要放棄，就想到祖先說的話：「山林是族人的骨血，守護它，就是守護我們自己。」我們抵抗到最後一刻，雖然敗了，但我們沒有愧對祖先。'}
+]}
+};
+
+const GRADE_RULES=[
+{keywords:[['抵抗','保護','保衛','家園','領地','族人','傳統'],['合理','不合理','公平','不公平','理解','立場','感受']],tips:['說說他們保護的是什麼（家園、領地、族人）','也說說你覺得他們的做法合不合理，以及原因']},
+{keywords:[['劉銘傳','義民','官員','農民','身份'],['相同','都','一樣','不同','差異','但是','而']],tips:['說說他們的相同點（都想保護臺灣）','再說說不同點（身份、動機、做法）']},
+{keywords:[['影響','遷居','殺害','生活','土地','山林','衝突'],['方法','建議','如果','可以','尊重','溝通','協商','補償']],tips:['先說清帝國開發山林對原住民族造成了什麼影響','再想想有沒有更好的方法，例如先溝通、給予補償等']}
+];
+
+function gradeAnswer(idx,ans){
+
+const rule=GRADE_RULES[idx];
+if(!ans||ans.trim().length<10)return{score:2,comment:'答案太短了，請多寫幾句話！',tip:rule.tips[0]};
+let matched=0;
+rule.keywords.forEach(function(g){if(g.some(function(k){return ans.includes(k);}))matched++;});
+let score=Math.min(10,4+matched*3+(ans.length>60?1:0));
+let comment,tip;
+if(score>=9){comment='太棒了！你的答案非常完整，清楚說明了不同角度的想法，繼續保持！';tip='非常完整，繼續保持！';}
+else if(score>=7){comment='答得很好！你掌握了重要的概念，再補充一點就更完整了。';tip=rule.tips[matched<2?1:0];}
+else if(score>=5){comment='有基本的想法，不錯喔！試著再多說明一些細節。';tip=rule.tips[0];}
+else{comment='繼續加油！可以想想課本學到的內容，再試著說明。';tip=rule.tips[0]+'；'+rule.tips[1];}
+return{score,comment,tip};
+}
+
+const SC={
+intro:{bg:'linear-gradient(135deg,#101828,#0d1020)',em:'🗺️',loc:'序章・臺灣的故事',
+text:'清帝國統治臺灣超過兩百年。\n\n在這段時間裡，發生了三個改變臺灣命運的關鍵時刻。\n\n你將體驗每個時刻、與歷史人物對話、完成比較表格，並接受測驗——準備好了嗎？',
+tip:null,choices:[{t:'▶ 出發！進入第一關：牡丹社事件',n:'s1a'}]},
+
+s1a:{bg:'linear-gradient(135deg,#1a1000,#2a1800)',em:'⛵',loc:'第一關｜1874年・牡丹社事件',
+text:'西元1871年，琉球人因颱風漂流到臺灣南端，與排灣族因誤解發生衝突，多人遭到殺害。\n\n1874年，日本以此為藉口，派兵攻打臺灣南部牡丹社！\n\n你是沈葆楨，清帝國派你來臺灣處理這件大事。你要怎麼做？',
+tip:'📖 課本連結（P.52-53）：牡丹社事件促使清帝國意識到臺灣對外防禦不足，開始改變治理態度。',
+choices:[{t:'⚔️「先加強南部軍事！在安平建砲臺、增設恆春縣！」',n:'s1b'},{t:'📜「先與日本展開談判，用外交手段解決！」',n:'s1b'}]},
+
+s1b:{bg:'linear-gradient(135deg,#1a1000,#2a1800)',em:'🏰',loc:'第一關｜沈葆楨的決策',
+text:'沈葆楨與日本交涉，最終以清帝國賠款換取日軍撤退。\n\n同時積極在臺灣推動建設：\n🏰 安平建造「二鯤鯓砲臺（億載金城）」——臺灣第一座西式砲臺\n🏙️ 增設恆春縣、修建恆春城\n🏛️ 增設臺北府，加強北部統治\n\n現在，來和這段歷史的兩位主角對話吧！',
+tip:'📖 課本連結（P.53-54）：二鯤鯓砲臺現在臺南安平仍可參觀（億載金城）。',
+choices:[{t:'💬 與歷史人物對話',n:'s1_chat'}]},
+
+s1_chat:{bg:'linear-gradient(135deg,#0e1a0e,#101808)',em:'💬',loc:'第一關｜與歷史人物對話',
+text:'選一位人物，點選預設問題聽聽他們的想法！',
+tip:null,isChat:true,stageKey:'s1',chars:['shen','mudanjia'],
+nextBtn:{t:'📊 前往人物比較表格',n:'s1_table'}},
+
+s1_table:{bg:'linear-gradient(135deg,#1a1000,#2a1800)',em:'📊',loc:'第一關｜人物比較表格',
+text:'整理這兩位人物的不同立場：',
+tip:null,isTable:true,backTo:'s1_chat',
+tableData:{heads:['比較項目','🎖️ 沈葆楨（清帝國官員）','🏹 牡丹社頭目（排灣族）'],
+rows:[['身份與角色','清帝國官員，奉命來臺處理牡丹社事件','排灣族牡丹社部落頭目，守護族人的領袖'],
+['對這件事的看法','清帝國需加強防禦；賠款是不得已的選擇','族人依傳統保衛領地；日本出兵是外來侵略'],
+['採取的行動','與日本談判交涉；建設砲臺、城池','帶領族人英勇抵抗日軍，保衛家園'],
+['最後的結果','推動臺灣防禦建設，為臺灣建省打下基礎','英勇抵抗但不敵日本武力，族人付出慘重代價']]},
+choices:[{t:'📝 前往第一關測驗',n:'s1_quiz'}]},
+
+s1_quiz:{bg:'linear-gradient(135deg,#1a1000,#2a1800)',em:'📝',loc:'第一關｜知識測驗',
+text:'根據你的學習成果，回答以下問題：',
+tip:null,isQuiz:true,stageIdx:0,
+questions:[
+{type:'mc',q:'牡丹社事件的導火線是什麼？',opts:['清帝國攻打日本','琉球人漂流臺灣後與排灣族因誤解發生衝突','法國軍隊攻打臺灣南部','沈葆楨拒絕日本使節'],ans:1,exp:'1871年，琉球人因颱風漂流到臺灣南端，與排灣族因誤解發生衝突，日本後來以此為藉口出兵。'},
+{type:'mc',q:'沈葆楨在臺灣南部建造的第一座西式砲臺叫做什麼？',opts:['億載金城（二鯤鯓砲臺）','淡水砲臺','二沙灣砲臺','恆春城砲臺'],ans:0,exp:'沈葆楨在臺南安平建造了「二鯤鯓砲臺」（又名億載金城），是臺灣第一座西式砲臺。'},
+{type:'mc',q:'清帝國最後用什麼方式讓日本撤兵？',opts:['打敗日本軍隊','派更多清軍來臺灣','賠款給日本','答應日本管理臺灣南部'],ans:2,exp:'沈葆楨與日軍交涉，最終清帝國以賠款換取日本撤兵。'},
+{type:'sa',q:'從牡丹社排灣族頭目的角度來看，他們為什麼要抵抗？你覺得他們的行為合理嗎？請說說你的想法。',stageIdx:0}],
+nextStage:{t:'▶ 第一關完成！前往第二關',n:'s2a',stageIdx:0,badge:'🏆 牡丹社探究者'}},
+
+s2a:{bg:'linear-gradient(135deg,#001828,#001020)',em:'💥',loc:'第二關｜1884年・清法戰爭',
+text:'1884年，法國出兵侵擾基隆、淡水與澎湖！\n\n你是劉銘傳，清帝國派你來守護臺灣。砲聲轟隆，基隆冒起大火……你要怎麼指揮？',
+tip:'📖 課本連結（P.56）：清法戰爭後，清帝國宣布臺灣建省（1885年），劉銘傳成為第一任巡撫。',
+choices:[{t:'🧠「集中兵力守淡水！放棄基隆，以退為進！」',n:'s2b'},{t:'💪「基隆、淡水兩邊死守，一步不退！」',n:'s2b'}]},
+
+s2b:{bg:'linear-gradient(135deg,#001020,#001828)',em:'🏗️',loc:'第二關｜劉銘傳的建設',
+text:'清法戰爭結束，1885年臺灣正式建省，劉銘傳成為第一任巡撫！\n\n積極推動現代化建設：\n🚂 修建鐵路（基隆→臺北→新竹）\n📡 架設電報線\n✉️ 開辦新式郵政\n🏫 創辦新式學堂\n\n臺灣的新時代，正式開始！',
+tip:'📖 課本連結（P.57-58）：劉銘傳修建的「騰雲號」是臺灣第一個蒸汽火車頭，保存在臺北二二八和平公園。',
+choices:[{t:'💬 與歷史人物對話',n:'s2_chat'}]},
+
+s2_chat:{bg:'linear-gradient(135deg,#001020,#001828)',em:'💬',loc:'第二關｜與歷史人物對話',
+
+text:'劉銘傳和臺灣義民等著你的提問！',
+tip:null,isChat:true,stageKey:'s2',chars:['liu','yimin'],
+nextBtn:{t:'📊 前往人物比較表格',n:'s2_table'}},
+
+s2_table:{bg:'linear-gradient(135deg,#001828,#001020)',em:'📊',loc:'第二關｜人物比較表格',
+text:'整理兩位人物的不同立場，並看看沈葆楨與劉銘傳的韋恩圖比較：',
+tip:null,isTable:true,backTo:'s2_chat',hasVenn:true,
+tableData:{heads:['比較項目','🪖 劉銘傳（清帝國巡撫）','⚔️ 臺灣義民（本地居民）'],
+rows:[['身份與角色','清帝國官派的臺灣第一任巡撫','臺灣本地漢人，自願加入義勇軍保衛家鄉'],
+['來臺的目的','守護臺灣、建設臺灣、推動現代化','保衛自己在臺灣的家鄉和家人'],
+['對這場戰爭的看法','法國覬覦臺灣，必須展現守臺決心','臺灣是我們的家，外敵入侵義不容辭'],
+['戰後的貢獻','推動鐵路、電報、學堂等現代化建設','協助守住臺灣，展現保衛家園的精神']]},
+choices:[{t:'📝 前往第二關測驗',n:'s2_quiz'}]},
+
+s2_quiz:{bg:'linear-gradient(135deg,#001828,#001020)',em:'📝',loc:'第二關｜知識測驗',
+text:'測驗時間！',tip:null,isQuiz:true,stageIdx:1,
+questions:[
+{type:'mc',q:'清法戰爭中，劉銘傳決定重點守衛哪個地方？',opts:['基隆','澎湖','淡水','恆春'],ans:2,exp:'劉銘傳採取「棄守基隆、固守淡水」的策略，成功守住淡水，擊退法軍。'},
+{type:'mc',q:'臺灣正式建省是在哪一年？',opts:['1874年','1884年','1885年','1895年'],ans:2,exp:'1885年，清帝國宣布原屬福建省的臺灣正式建省，劉銘傳成為第一任巡撫。'},
+{type:'mc',q:'下列哪一項是劉銘傳在臺灣推動的建設？',opts:['修建萬里長城','修建鐵路和架設電報線','開採黃金礦場','建造軍艦'],ans:1,exp:'劉銘傳修建了基隆到新竹的鐵路、架設電報線、開辦新式郵政和學堂，為臺灣現代化奠定基礎。'},
+{type:'sa',q:'臺灣義民和劉銘傳都參與了守衛臺灣的行動，但他們的身份和動機不同。請比較這兩個人，說說他們的相同點和不同點。',stageIdx:1}],
+nextStage:{t:'▶ 第二關完成！前往第三關',n:'s3a',stageIdx:1,badge:'🚂 現代化建設家'}},
+
+s3a:{bg:'linear-gradient(135deg,#0a2010,#081808)',em:'🌿',loc:'第三關｜山林的聲音',
+text:'清帝國建設臺灣的同時，也積極開發山林資源——尤其是樟腦，是重要的出口商品。\n\n但山林是原住民族世代居住的家園……\n\n清帝國官員和軍隊進入山區，引發了花蓮的「大港口事件」（阿美族）和桃園的「大嵙崁戰役」（泰雅族）。',
+tip:'📖 課本連結（P.55，P.58-59）：大港口事件（花蓮）和大嵙崁戰役（桃園）都是族人保衛生存權利的抵抗行動。',
+choices:[{t:'💬 與歷史人物對話',n:'s3_chat'}]},
+
+s3_chat:{bg:'linear-gradient(135deg,#0a2010,#081808)',em:'💬',loc:'第三關｜與歷史人物對話',
+text:'阿美族族人和泰雅族族人等著你的提問！',
+tip:null,isChat:true,stageKey:'s3',chars:['amis','atayal'],
+nextBtn:{t:'📊 前往人物比較表格',n:'s3_table'}},
+
+s3_table:{bg:'linear-gradient(135deg,#0a2010,#081808)',em:'📊',loc:'第三關｜人物比較表格',
+text:'整理兩位族人的處境與立場：',
+tip:null,isTable:true,backTo:'s3_chat',
+tableData:{heads:['比較項目','🐟 阿美族族人（大港口）','🌲 泰雅族族人（大嵙崁）'],
+rows:[['居住地點','花蓮縣豐濱鄉大港口一帶','桃園市復興區大嵙崁山區'],
+['衝突原因','清帝國強迫阿美族協助開墾，侵犯族人生活空間','清帝國為採集樟腦，派軍隊進入泰雅族山林'],
+['族人的遭遇','部分族人遭殺害，其餘被迫遷居','歷經七年大嵙崁戰役，最終各部落陸續投降'],
+['對這件事的感受','生活空間被侵犯，被迫離開祖先的土地','山林是祖先傳下來的家，為了保護它抵抗了很久']]},
+choices:[{t:'📝 前往第三關測驗',n:'s3_quiz'}]},
+
+s3_quiz:{bg:'linear-gradient(135deg,#0a2010,#081808)',em:'📝',loc:'第三關｜知識測驗',
+text:'最後一關測驗！',tip:null,isQuiz:true,stageIdx:2,
+questions:[
+{type:'mc',q:'清帝國在臺灣山林中最主要想採集的資源是什麼？',opts:['黃金','樟腦','煤炭','茶葉'],ans:1,exp:'樟腦是重要出口商品，外國商人用它製作藥品和炸藥，清帝國為增加收入大量派人進入山區採集。'},
+{type:'mc',q:'「大港口事件」發生在臺灣哪個地區？',opts:['桃園市復興區','花蓮縣豐濱鄉','臺南市安平區','基隆市中正區'],ans:1,exp:'大港口事件發生在花蓮縣豐濱鄉，至今當地設有紀念碑。'},
+{type:'mc',q:'「大嵙崁戰役」歷時多久？最終結果是什麼？',opts:['一年，清帝國撤退','三年，雙方和解','七年，各部落陸續投降','十年，泰雅族勝利'],ans:2,exp:'大嵙崁戰役歷經七年，各泰雅族部落最終不敵清帝國武力，陸續投降。'},
+{type:'sa',q:'清帝國開發山林對原住民族造成了哪些影響？如果你是當時的清帝國官員，你覺得有沒有更好的方法，既能開發資源，又能尊重原住民族的生活空間？',stageIdx:2}],
+nextStage:{t:'▶ 第三關完成！前往感想題',n:'final_sa',stageIdx:2,badge:'🌿 多角度思考者'}},
+
+final_sa:{bg:'linear-gradient(135deg,#1a1408,#100e04)',em:'💭',loc:'最終感想題',
+text:'三個關鍵時刻都體驗完了！\n\n最後一題，請說說你的感受：',
+tip:null,isFinalSA:true},
+
+student_info:{bg:'linear-gradient(135deg,#1a1408,#100e04)',em:'📋',loc:'填寫學生資料',
+text:'請填寫你的資料，方便老師核對成績：',
+tip:null,isStudentForm:true},
+
+summary:{bg:'linear-gradient(135deg,#1a1408,#100e04)',em:'📖',loc:'學習總結',isSummary:true}
+};
+
+const G={scene:'intro',cleared:[false,false,false],badges:[],mcScores:[0,0,0],
+
+presetUsed:{s1:{},s2:{},s3:{}},recordedAnswers:{},saScores:{},
+finalSA:'',finalSAScore:0,
+student:{name:'',class:'',seat:''}};
+
+function render(){
+const sc=SC[G.scene];if(!sc)return;
+document.getElementById('sbanner').textContent=sc.em;
+document.getElementById('sbanner').style.background=sc.bg;
+document.getElementById('ltag').textContent=sc.loc;
+document.getElementById('story').textContent=sc.text||'';
+const tb=document.getElementById('tipbox');
+if(sc.tip){tb.innerHTML=sc.tip;tb.style.display='block';}else tb.style.display='none';
+const ch=document.getElementById('choices');ch.innerHTML='';
+if(sc.isSummary){renderSummary(ch);return;}
+if(sc.isFinalSA){renderFinalSA(ch);return;}
+if(sc.isStudentForm){renderStudentForm(ch);return;}
+if(sc.isChat){renderChat(sc,ch);return;}
+if(sc.isTable){renderTable(sc,ch);return;}
+if(sc.isQuiz){renderQuiz(sc,ch);return;}
+(sc.choices||[]).forEach(function(o){
+const b=document.createElement('button');b.className='btn fade';b.textContent=o.t;
+b.onclick=function(){go(o.n);};ch.appendChild(b);
+});
+}
+function go(n){G.scene=n;render();window.scrollTo({top:0,behavior:'smooth'});}
+
+// ── 最終感想題 ──
+function renderFinalSA(ch){
+const wrap=document.createElement('div');wrap.className='fade';
+const qbox=document.createElement('div');qbox.className='quiz-q';
+const qt=document.createElement('div');qt.className='qtext';
+qt.textContent='體驗完清代臺灣這三個關鍵時刻之後，你有什麼感想或想法？\n\n可以說說：哪個故事讓你印象最深？你覺得歷史給了我們什麼啟示？';
+
+qbox.appendChild(qt);
+const ta=document.createElement('textarea');ta.className='sa';
+ta.placeholder='請在這裡寫下你的感想……（至少寫2-3句）';
+ta.id='final-sa';
+qbox.appendChild(ta);
+wrap.appendChild(qbox);
+ch.appendChild(wrap);
+const sub=document.createElement('button');sub.className='btn green fade';sub.style.marginTop='8px';
+sub.textContent='✅ 提交感想，前往填寫資料';
+sub.onclick=function(){
+const ans=document.getElementById('final-sa').value.trim();
+if(ans.length<5){alert('請多寫幾個字再繼續！');return;}
+G.finalSA=ans;
+// 感想評分
+const keywords=[['印象','深刻','感動','難過','難忘','震撼','意外'],['啟示','學到','讓我','讓我們','告訴','提醒','反思','思考'],['歷史','臺灣','原住民','族人','保護','公平','尊重','犧牲']];
+let matched=0;
+keywords.forEach(function(g){if(g.some(function(k){return ans.includes(k);}))matched++;});
+G.finalSAScore=Math.min(10,3+matched*2+(ans.length>60?1:0)+(ans.length>120?1:0));
+go('student_info');
+};
+ch.appendChild(sub);
+}
+
+function renderStudentForm(ch){
+const div=document.createElement('div');div.className='student-form fade';
+div.innerHTML='<h3>📋 請填寫你的資料</h3>'+
+'<label>班級（例如：501）</label><input id="f-class" placeholder="例如：501" value="'+G.student.class+'">'+
+'<label>座號</label><input id="f-seat" placeholder="請輸入座號" value="'+G.student.seat+'">'+
+'<label>姓名</label><input id="f-name" placeholder="請輸入姓名" value="'+G.student.name+'">';
+ch.appendChild(div);
+const btn=document.createElement('button');btn.className='btn green fade';btn.style.marginTop='8px';
+
+btn.textContent='✅ 確認，前往學習總結';
+btn.onclick=function(){
+const cls=document.getElementById('f-class').value.trim();
+const seat=document.getElementById('f-seat').value.trim();
+const name=document.getElementById('f-name').value.trim();
+if(!cls||!seat||!name){alert('請填寫完整資料！');return;}
+G.student={class:cls,seat:seat,name:name};go('summary');
+};
+ch.appendChild(btn);
+}
+
+// ── 對話 ──
+function renderChat(sc,ch){
+const [cA,cB]=sc.chars;
+if(!G.presetUsed[sc.stageKey][cA])G.presetUsed[sc.stageKey][cA]=new Set();
+if(!G.presetUsed[sc.stageKey][cB])G.presetUsed[sc.stageKey][cB]=new Set();
+let active=cA;
+const wrap=document.createElement('div');wrap.className='fade';
+function build(){
+wrap.innerHTML='';
+const tabs=document.createElement('div');tabs.className='char-tabs';
+[cA,cB].forEach(function(cid){
+const t=document.createElement('button');t.className='ctab'+(cid===active?' active':'');
+t.textContent=CHARS[cid].icon+' '+CHARS[cid].name;
+t.onclick=function(){active=cid;build();};tabs.appendChild(t);
+});
+wrap.appendChild(tabs);
+const box=document.createElement('div');box.className='chat-box';
+const used=G.presetUsed[sc.stageKey][active];
+if(!used.size){const m=document.createElement('div');m.className='msg sys';m.textContent=CHARS[active].icon+' '+CHARS[active].name+'，等待你的提問！';box.appendChild(m);}
+CHARS[active].presets.forEach(function(p,i){
+if(used.has(i)){
+
+const mu=document.createElement('div');mu.className='msg user';mu.textContent='你：'+p.q;box.appendChild(mu);
+const ma=document.createElement('div');ma.className='msg ai';ma.textContent=CHARS[active].icon+' '+p.a;box.appendChild(ma);
+}
+});
+wrap.appendChild(box);
+const pLabel=document.createElement('div');pLabel.className='pq-label';pLabel.textContent='💡 點選問題，聽聽歷史人物怎麼說：';wrap.appendChild(pLabel);
+const pqs=document.createElement('div');pqs.className='preset-qs';
+CHARS[active].presets.forEach(function(p,i){
+const pb=document.createElement('button');pb.className='pq-btn';
+const isUsed=used.has(i);if(isUsed)pb.classList.add('used');
+pb.textContent=(isUsed?'✓ ':'❓ ')+p.q;
+if(!isUsed)pb.onclick=function(){
+used.add(i);
+const mu=document.createElement('div');mu.className='msg user';mu.textContent='你：'+p.q;box.appendChild(mu);
+const ma=document.createElement('div');ma.className='msg typing';ma.textContent=CHARS[active].icon+' 思考中……';box.appendChild(ma);
+box.scrollTop=box.scrollHeight;pb.classList.add('used');pb.textContent='✓ '+p.q;
+setTimeout(function(){ma.classList.remove('typing');ma.classList.add('ai');ma.textContent=CHARS[active].icon+' '+p.a;box.scrollTop=box.scrollHeight;},800);
+};
+pqs.appendChild(pb);
+});
+wrap.appendChild(pqs);
+setTimeout(function(){box.scrollTop=box.scrollHeight;},50);
+}
+build();ch.appendChild(wrap);
+const nb=document.createElement('button');nb.className='btn green fade';nb.style.marginTop='12px';
+nb.textContent=sc.nextBtn.t;nb.onclick=function(){go(sc.nextBtn.n);};ch.appendChild(nb);
+}
+
+// ── 表格（含韋恩圖＋回上一步） ──
+function renderTable(sc,ch){
+// 回上一步按鈕
+if(sc.backTo){
+
+const back=document.createElement('button');back.className='btn back fade';
+back.textContent='← 回上一步，繼續與人物對話';
+back.onclick=function(){go(sc.backTo);};ch.appendChild(back);
+}
+
+// 韋恩圖（只在第二關顯示）
+if(sc.hasVenn){
+const vDiv=document.createElement('div');
+vDiv.innerHTML='<div style="font-size:.9em;font-weight:bold;color:#ffd060;margin:14px 0 6px;text-align:center">📊 沈葆楨 vs 劉銘傳・韋恩圖比較</div>'+
+'<div style="position:relative;width:100%;height:300px;margin:0 0 10px">'+
+'<div style="position:absolute;width:55%;height:260px;background:#4a8fc0;border-radius:50%;opacity:.18;top:20px;left:2%"></div>'+
+'<div style="position:absolute;width:55%;height:260px;background:#c08040;border-radius:50%;opacity:.18;top:20px;right:2%"></div>'+
+'<div style="position:absolute;left:3%;top:28px;width:30%;font-size:.78em;color:#90c8f0;line-height:1.9em">'+
+'<div style="font-weight:bold;color:#70b8e8;margin-bottom:4px">🎖️ 沈葆楨</div>'+
+'・軍事防禦：\n 建二鯤鯓砲臺\n （臺灣第一座西式砲臺）\n・行政調整：\n 增設臺北府\n 恆春縣、恆春城\n・開山撫番：\n 廢禁令、解界線\n 修八通關古道'.split('\n').join('<br>')+'</div>'+
+'<div style="position:absolute;left:50%;transform:translateX(-50%);top:28px;width:22%;font-size:.78em;color:#ffd060;line-height:1.9em;text-align:center">'+
+'<div style="font-weight:bold;margin-bottom:4px">共同點</div>'+
+'・積極治理\n・加強防禦\n 興建砲臺\n・開發山林\n 與原住民\n 族產生衝突'.split('\n').join('<br>')+'</div>'+
+'<div style="position:absolute;right:3%;top:28px;width:30%;font-size:.78em;color:#f0b860;line-height:1.9em;text-align:right">'+
+'<div style="font-weight:bold;color:#e0a050;margin-bottom:4px">🪖 劉銘傳</div>'+
+'・行政地位：\n 推動臺灣建省\n・交通運輸：\n 修鐵路（基隆～新竹）\n 引進新式輪船\n・通訊郵政：\n 架電報、新式郵政\n・新式教育：\n 創辦「新式學堂」'.split('\n').join('<br>')+'</div>'+
+'</div>';
+ch.appendChild(vDiv);
+}
+
+// 比較表格
+const d=sc.tableData;
+const wrap=document.createElement('div');wrap.className='fade';
+const t=document.createElement('table');t.className='compare-table';
+const hr=document.createElement('tr');
+d.heads.forEach(function(h){const th=document.createElement('th');th.textContent=h;hr.appendChild(th);});
+t.appendChild(hr);
+
+d.rows.forEach(function(r){
+const tr=document.createElement('tr');
+r.forEach(function(c){const td=document.createElement('td');td.textContent=c;tr.appendChild(td);});
+t.appendChild(tr);
+});
+wrap.appendChild(t);ch.appendChild(wrap);
+(sc.choices||[]).forEach(function(o){
+const b=document.createElement('button');b.className='btn green fade';b.textContent=o.t;
+b.onclick=function(){go(o.n);};ch.appendChild(b);
+});
+}
+
+// ── 測驗 ──
+let QS={};
+function renderQuiz(sc,ch){
+QS={sc,ans:{},submitted:false};
+const wrap=document.createElement('div');wrap.className='fade';
+sc.questions.forEach(function(q,qi){
+const qb=document.createElement('div');qb.className='quiz-q';
+const qt=document.createElement('div');qt.className='qtext';
+qt.textContent=(qi+1)+(q.type==='sa'?'. （簡答）':'. （選擇）')+' '+q.q;qb.appendChild(qt);
+if(q.type==='mc'){
+const od=document.createElement('div');od.className='opts';
+q.opts.forEach(function(opt,oi){
+const lbl=document.createElement('label');lbl.id='opt'+qi+'_'+oi;
+const rb=document.createElement('input');rb.type='radio';rb.name='q'+qi;rb.value=oi;
+rb.onchange=function(){QS.ans[qi]=oi;document.querySelectorAll('[id^="opt'+qi+'_"]').forEach(function(l){l.classList.remove('selected');});lbl.classList.add('selected');};
+lbl.appendChild(rb);lbl.appendChild(document.createTextNode(' '+opt));od.appendChild(lbl);
+});qb.appendChild(od);
+} else {
+const ta=document.createElement('textarea');ta.className='sa';ta.placeholder='請在這裡寫下你的答案……（建議2-3句）';
+ta.id='sa'+qi;ta.oninput=function(){QS.ans[qi]=ta.value;};qb.appendChild(ta);
+
+}
+const fb=document.createElement('div');fb.id='fb'+qi;qb.appendChild(fb);wrap.appendChild(qb);
+});
+ch.appendChild(wrap);
+const sub=document.createElement('button');sub.className='btn green fade';sub.style.marginTop='8px';
+sub.textContent='✅ 提交答案，獲得評分回饋';
+sub.onclick=function(){submitQuiz(sc,ch,sub);};ch.appendChild(sub);
+}
+
+function submitQuiz(sc,ch,sub){
+if(QS.submitted)return;
+for(let i=0;i<sc.questions.length;i++){if(QS.ans[i]===undefined||QS.ans[i]===''){alert('請回答所有題目！');return;}}
+QS.submitted=true;sub.disabled=true;sub.textContent='評分中……';
+let mc=0,tot=0;
+sc.questions.forEach(function(q,qi){
+if(q.type!=='mc')return;tot++;const ok=(QS.ans[qi]===q.ans);if(ok)mc++;
+document.querySelectorAll('[id^="opt'+qi+'_"]').forEach(function(lbl){
+const rb=lbl.querySelector('input');if(!rb)return;
+if(parseInt(rb.value)===q.ans)lbl.classList.add('correct');
+else if(parseInt(rb.value)===QS.ans[qi]&&!ok)lbl.classList.add('wrong');
+lbl.style.cursor='default';rb.disabled=true;
+});
+const fb=document.getElementById('fb'+qi);
+if(fb){fb.className='fb-box';fb.innerHTML=(ok?'✅ 答對了！':'❌ 答錯了。')+'<br>📖 '+q.exp;}
+});
+G.mcScores[sc.stageIdx]=mc;
+G.recordedAnswers[sc.stageIdx]=Object.assign({},QS.ans);
+const saIdx=sc.questions.findIndex(function(q){return q.type==='sa';});
+if(saIdx>=0){
+const saQ=sc.questions[saIdx];const saAns=QS.ans[saIdx]||'';
+const result=gradeAnswer(saQ.stageIdx,saAns);
+if(!G.saScores)G.saScores={};
+
+G.saScores[sc.stageIdx]=result.score;
+const fb=document.getElementById('fb'+saIdx);
+if(fb){fb.className='fb-box';fb.innerHTML='【分數】'+result.score+' / 10 分<br>【評語】'+result.comment+'<br>【可以加強的地方】'+result.tip;}
+}
+sub.textContent='';
+const sd=document.createElement('div');sd.className='score-summary';
+sd.innerHTML='<div style="font-size:1.05em;color:#ffd060;margin-bottom:5px">📊 選擇題：<b>'+mc+' / '+tot+'</b> 題答對</div><div style="font-size:.82em;color:#a09050">簡答題評語請往上查看 ↑</div>';
+ch.appendChild(sd);
+const ns=sc.nextStage;
+G.cleared[ns.stageIdx]=true;if(ns.badge)G.badges.push(ns.badge);updateSbar();
+const nb=document.createElement('button');nb.className='btn green fade';nb.style.marginTop='10px';
+nb.textContent=ns.t;nb.onclick=function(){go(ns.n);};ch.appendChild(nb);
+}
+
+// ── 總結 ──
+function renderSummary(ch){
+// ── 計算總分 ──
+// 選擇題：每題10分，9題共90分，但依題目設計每關3題=30分，三關共60分
+const mcTotal = G.mcScores.reduce(function(a,b){return a+b;},0); // 答對幾題（共9題）
+const mcScore = mcTotal * (60/9); // 換算成60分制，每題約6.67分
+
+// 簡答題：每題10分，三關各一題共30分
+const saScores=G.saScores||{};
+const saTotal=(saScores[0]||0)+(saScores[1]||0)+(saScores[2]||0);
+
+// 感想題：10分
+const finalScore=G.finalSAScore||0;
+
+// 總分（四捨五入）
+const totalScore=Math.round(mcScore+saTotal+finalScore);
+
+// ── 評級 ──
+
+let grade, gradeColor, title, titleDesc;
+if(totalScore>=100){
+grade='A++'; gradeColor='#ffd700';
+title='🏅 福爾摩沙史學宗師';
+titleDesc='滿分！你對這段歷史的掌握無人能及！';
+} else if(totalScore>=90){
+grade='A+'; gradeColor='#ffd060';
+title='🥇 清代臺灣守護者';
+titleDesc='優異！你深刻理解了臺灣這段重要的歷史！';
+} else if(totalScore>=80){
+grade='A'; gradeColor='#90d870';
+title='🥈 歷史探究達人';
+titleDesc='很好！你對這段歷史有紮實的掌握！';
+} else if(totalScore>=70){
+grade='B'; gradeColor='#60b8f0';
+title='🥉 臺灣歷史學徒';
+titleDesc='不錯！再多複習一下，你可以更進步的！';
+} else if(totalScore>=60){
+grade='C'; gradeColor='#f0a040';
+title='📖 歷史初探者';
+titleDesc='繼續加油！再多看看課本，你一定可以進步！';
+} else {
+grade='F'; gradeColor='#e06060';
+title='🌱 歷史旅行者';
+titleDesc='這次辛苦了！建議再玩一次，相信你下次會更好！';
+}
+
+// ── 特殊徽章 ──
+const allSaHigh=(saScores[0]||0)>=8&&(saScores[1]||0)>=8&&(saScores[2]||0)>=8&&finalScore>=8;
+if(allSaHigh&&G.badges.indexOf('✨ 史學達人')<0)G.badges.push('✨ 史學達人');
+if(mcTotal===9&&G.badges.indexOf('🎯 選擇題全對')<0)G.badges.push('🎯 選擇題全對');
+if(totalScore>=90&&G.badges.indexOf('🌟 臺灣之光')<0)G.badges.push('🌟 臺灣之光');
+
+const badges=G.badges.map(function(b){
+const isSpecial=b.startsWith('✨')||b.startsWith('🌟');
+return '<span class="badge'+(isSpecial?' special':'')+'">'+(isSpecial?'':'')+b+'</span>';
+}).join('')||'<span class="badge">🌱 歷史探索者</span>';
+
+// ── 答題紀錄 ──
+const stageNames=['第一關・牡丹社事件','第二關・清法戰爭','第三關・山林之聲'];
+const stages=[SC.s1_quiz,SC.s2_quiz,SC.s3_quiz];
+let reportHTML='';
+let reportText='【福爾摩沙守護者 學習成果】\n';
+reportText+='姓名：'+G.student.name+' 班級：'+G.student.class+' 座號：'+G.student.seat+'\n';
+reportText+='總分：'+totalScore+'/100 評級：'+grade+' 稱號：'+title+'\n';
+reportText+='選擇題：'+Math.round(mcScore)+'/60 問答題：'+saTotal+'/30 感想題：'+finalScore+'/10\n\n';
+
+stages.forEach(function(sc,si){
+reportHTML+='<div style="margin-bottom:10px;background:#1a1208;border:1px solid #4a3010;border-radius:8px;padding:11px">';
+reportHTML+='<div style="font-size:.85em;font-weight:bold;color:#ffd060;margin-bottom:6px">'+stageNames[si]+' 選擇題 '+G.mcScores[si]+'/3 問答 '+(saScores[si]||0)+'/10</div>';
+reportText+=stageNames[si]+'\n';
+sc.questions.forEach(function(q,qi){
+const ans=G.recordedAnswers[si]?G.recordedAnswers[si][qi]:undefined;
+if(q.type==='mc'){
+const ok=(ans===q.ans);const ansText=ans!==undefined?q.opts[ans]:'（未作答）';
+reportHTML+='<div style="font-size:.82em;color:'+(ok?'#80d060':'#e08060')+';margin-bottom:3px">'+(ok?'✅':'❌')+' '+q.q+'<br><span style="color:#a09060">答：</span>'+ansText+'</div>';
+reportText+=(ok?'✅':'❌')+' '+ansText+'\n';
+} else {
+const saText=ans||'（未作答）';const sc2=saScores[si]||0;
+reportHTML+='<div style="font-size:.82em;margin-bottom:3px"><span style="color:#ffc040">📝 問答（'+sc2+'/10）：</span>'+saText+'</div>';
+reportText+='📝 問答（'+sc2+'/10）：'+saText+'\n';
+}
+});
+reportHTML+='</div>';reportText+='\n';
+
+});
+
+// 感想題紀錄
+reportHTML+='<div style="margin-bottom:10px;background:#1a1208;border:1px solid #4a3010;border-radius:8px;padding:11px">';
+reportHTML+='<div style="font-size:.85em;font-weight:bold;color:#ffd060;margin-bottom:6px">感想題（'+finalScore+'/10）</div>';
+reportHTML+='<div style="font-size:.82em;color:#d8c8a0">'+(G.finalSA||'（未作答）')+'</div></div>';
+reportText+='感想題（'+finalScore+'/10）：'+(G.finalSA||'（未作答）')+'\n\n';
+reportText+='獲得徽章：'+G.badges.join('、')+'\n';
+window._reportText=reportText;
+
+const box=document.createElement('div');box.className='fade';
+box.innerHTML=
+'<div style="text-align:center;padding:8px 0">'+
+'<div style="font-size:3.5em;margin-bottom:8px">🎓</div>'+
+'<h2 style="color:#ffd060;font-size:1.3em;margin-bottom:6px;letter-spacing:3px">學習總結</h2>'+
+'<div style="font-size:.9em;color:#c0a060;margin-bottom:12px">'+G.student.class+' 第'+G.student.seat+'號 '+G.student.name+'</div>'+
+
+// 大評級顯示
+'<div style="background:#1a1408;border:2px solid '+gradeColor+';border-radius:14px;padding:16px;margin:10px 0;display:inline-block;min-width:260px">'+
+'<div style="font-size:3em;font-weight:bold;color:'+gradeColor+';letter-spacing:4px">'+grade+'</div>'+
+'<div style="font-size:2em;margin:4px 0">'+title.split(' ')[0]+'</div>'+
+'<div style="font-size:.95em;color:'+gradeColor+';font-weight:bold;margin-bottom:4px">'+title.replace(/^[^\s]+\s/,'')+'</div>'+
+'<div style="font-size:.82em;color:#c0a060">'+titleDesc+'</div>'+
+'</div>'+
+
+// 分項分數
+'<div style="display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap">'+
+'<div style="background:#1a1208;border:1px solid #6a4c10;border-radius:8px;padding:8px 14px;text-align:center">'+
+'<div style="font-size:.7em;color:#a09060">選擇題</div><div style="font-size:1.2em;color:#ffd060;font-weight:bold">'+Math.round(mcScore)+'<span style="font-size:.7em">/60</span></div></div>'+
+'<div style="background:#1a1208;border:1px solid #6a4c10;border-radius:8px;padding:8px 14px;text-align:center">'+
+'<div style="font-size:.7em;color:#a09060">問答題</div><div style="font-size:1.2em;color:#90d870;font-weight:bold">'+saTotal+'<span style="font-size:.7em">/30</span></div></div>'+
+'<div style="background:#1a1208;border:1px solid #6a4c10;border-radius:8px;padding:8px 14px;text-align:center">'+
+
+'<div style="font-size:.7em;color:#a09060">感想題</div><div style="font-size:1.2em;color:#60b8f0;font-weight:bold">'+finalScore+'<span style="font-size:.7em">/10</span></div></div>'+
+'<div style="background:#2a1800;border:2px solid #ffd060;border-radius:8px;padding:8px 14px;text-align:center">'+
+'<div style="font-size:.7em;color:#c0a060">總分</div><div style="font-size:1.4em;color:#ffd060;font-weight:bold">'+totalScore+'<span style="font-size:.7em">/100</span></div></div>'+
+'</div>'+
+
+(allSaHigh?'<div style="margin:8px 0;padding:10px 14px;background:#1a1030;border:2px solid #c080ff;border-radius:10px;font-size:.88em;color:#d0a0ff">✨ 四題問答都超過8分，你是真正的史學達人！</div>':'')+
+'<div style="margin:10px 0">'+badges+'</div></div>'+
+
+'<div style="background:#1e1408;border:2px solid #ffd060;border-radius:10px;padding:14px;margin:12px 0">'+
+'<div style="font-size:.9em;font-weight:bold;color:#ffd060;margin-bottom:8px">📋 我的答題紀錄（截圖或複製回傳給老師）</div>'+
+'<div style="font-size:.85em;color:#c0a060;margin-bottom:8px">姓名：<b style="color:#ffd060">'+G.student.name+'</b> 班級：<b style="color:#ffd060">'+G.student.class+'</b> 座號：<b style="color:#ffd060">'+G.student.seat+'</b> 總分：<b style="color:#ffd060">'+totalScore+'/100（'+grade+'）</b></div>'+
+reportHTML+
+'<button onclick="copyReport()" style="width:100%;margin-top:8px;background:#2a3a20;border:1px solid #509040;color:#80d060;padding:10px;border-radius:8px;cursor:pointer;font-family:\'Noto Serif TC\',serif;font-size:.88em">📋 複製成績文字，回傳給老師</button>'+
+'<div id="copy-msg" style="font-size:.75em;color:#80d060;text-align:center;margin-top:5px;min-height:1.4em"></div>'+
+'</div>'+
+
+'<div class="sumbox"><h3>📚 三個關鍵時刻</h3>'+
+'<p><b style="color:#ffd060">第一關・牡丹社事件（1874）</b><br>日本以琉球人遇難為由出兵，清帝國派沈葆楨加強防禦建設，包括砲臺、恆春縣和臺北府。</p>'+
+'<p><b style="color:#ffd060">第二關・清法戰爭（1884–85）</b><br>法國出兵臺灣，劉銘傳守住淡水後，臺灣建省並推動鐵路、電報、學堂等現代化建設。</p>'+
+'<p><b style="color:#ffd060">第三關・山林的聲音</b><br>清帝國開發山林資源時侵害原住民族生活空間，引發大港口事件（阿美族）和大嵙崁戰役（泰雅族）。</p>'+
+'<div class="sumq">🤔 開港通商後，日本和法國為什麼都對臺灣感興趣？臺灣對外國勢力有哪些重要性？<br><span style="color:#b09040">（地理位置、港口、資源、貿易路線……）</span></div></div>'+
+'<button style="margin-top:14px;background:linear-gradient(90deg,#6e3010,#a04818);border:none;color:#fff;padding:11px 26px;border-radius:8px;cursor:pointer;font-family:\'Noto Serif TC\',serif;font-size:.9em;letter-spacing:2px" onclick="restart()">🔄 重新體驗</button>';
+ch.appendChild(box);
+}
+
+function copyReport(){
+const text=window._reportText||'';
+if(navigator.clipboard){
+navigator.clipboard.writeText(text).then(function(){document.getElementById('copy-msg').textContent='✅ 已複製！可貼到 Line 或 Google 表單回傳給老師';});
+} else {
+const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+document.getElementById('copy-msg').textContent='✅ 已複製！';
+
+}
+}
+
+function updateSbar(){
+const done=G.cleared.filter(Boolean).length;
+['sd0','sd1','sd2','sd3'].forEach(function(id,i){
+const el=document.getElementById(id);if(!el)return;
+el.classList.remove('active','done');
+if(i<done)el.classList.add('done');else if(i===done)el.classList.add('active');
+});
+['sl01','sl12','sl23'].forEach(function(id,i){
+const el=document.getElementById(id);if(el)el.classList.toggle('done',i<done);
+});
+}
+function restart(){
+G.scene='intro';G.cleared=[false,false,false];G.badges=[];G.mcScores=[0,0,0];
+G.presetUsed={s1:{},s2:{},s3:{}};G.recordedAnswers={};G.saScores={};
+G.finalSA='';G.finalSAScore=0;G.student={name:'',class:'',seat:''};
+updateSbar();render();window.scrollTo({top:0,behavior:'smooth'});
+}
+render();
+</script>
+</body>
+</html>
