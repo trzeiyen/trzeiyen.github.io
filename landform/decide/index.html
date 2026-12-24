@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>家園決策局｜土地開發與環境保護該如何抉擇？</title>
+<meta name="claude:search" content="五年級社會 4-3 互動教材：學生當決策者，處理廬山溫泉、西南沿海地層下陷、高雄愛河汙染、海岸廢棄物四個案子。先找原因，再從三個做法中抉擇，3D 小模型會照選擇變化，環境、經濟、居民三個指標跟著升降，可以重選比較；最後配對統整並寫下理由。有個人、小組、大螢幕模式，成績與理由傳到教師後台。">
+<style>
+/* ===== 設定：GAS 網址貼在 index.html 與 teacher.html 的 GAS_URL ===== */
+:root{
+  --ink:#1f2a37; --muted:#5b6675; --bg:#f4f1ea; --card:#fffdf8; --line:#d9d2c3;
+  --ok:#2f8f5b; --bad:#c8463d; --accent:#2b6cb0; --gold:#d89b1d;
+  --t0:#6b8f4e; --t1:#9a7b3c; --t2:#b5652f; --t3:#3f7ea6; --t4:#4f9a6a;
+  --fs:17px; --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:var(--fs);color:var(--ink);background:var(--bg);
+  -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body.big{--fs:24px}
+body.big .wrap{max-width:1600px}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:.6em 1.1em;background:var(--accent);color:#fff;font-weight:700;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+button.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.screen{display:none;min-height:100%;padding:max(14px,env(safe-area-inset-top)) 16px 20px}
+.screen.on{display:block}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:1.7em;margin:.3em 0 .2em}
+h2{font-size:1.25em;margin:.4em 0}
+.sub{color:var(--muted)}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:12px 0}
+
+/* 登入 */
+#login .panel{max-width:620px;margin:16px auto}
+.modes{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.mode{flex:1 1 200px;border:3px solid var(--line);border-radius:14px;padding:12px;background:#fff;text-align:left;color:var(--ink);font-weight:400}
+.mode b{display:block;font-size:1.1em}
+.mode.sel{border-color:var(--accent);background:#eef5fc}
+.field{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.field input{font:inherit;font-size:1.2em;width:6.5em;padding:.4em .5em;border:2px solid var(--line);border-radius:10px;text-align:center;-webkit-user-select:text;user-select:text}
+.groupbox{display:none;margin:6px 0}
+.seatgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:8px 0;max-width:520px}
+.seatbtn{background:#fff;color:var(--ink);border:2px solid var(--line);padding:.45em 0;font-weight:700;min-height:44px}
+.seatbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.picked{color:var(--muted);min-height:1.4em}
+.err{color:var(--bad);min-height:1.4em;font-weight:700}
+.rules{line-height:1.7;margin:.3em 0;padding-left:1.2em}
+
+/* 頂部 */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.chip{background:#fff;border:2px solid var(--line);border-radius:999px;padding:.25em .8em;font-weight:700;white-space:nowrap}
+.chip.time.warn{border-color:var(--gold);color:#8a5d00}
+#journey{width:100%;height:auto;display:block;margin:6px 0 2px}
+
+/* 關卡 */
+.lvhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tag{color:#fff;border-radius:8px;padding:.1em .6em;font-weight:700}
+.intro{line-height:1.65;margin:.4em 0}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.slot{min-height:150px;border:3px dashed var(--line);border-radius:var(--radius);background:#fff;padding:8px;display:flex;flex-direction:column;gap:6px;position:relative}
+.slot .lab{font-weight:800;color:var(--muted);text-align:center}
+.slot .arrow{position:absolute;right:-17px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--muted);z-index:2}
+.slot.hot{border-color:var(--accent);background:#eef5fc}
+.slot.ok{border-style:solid;border-color:var(--ok);background:#eefaf2}
+.slot.bad{border-style:solid;border-color:var(--bad);background:#fdeeed;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pool{display:flex;flex-wrap:wrap;gap:10px;min-height:96px;padding:10px;border-radius:var(--radius);background:#ebe5d8}
+.card{background:var(--card);border:2px solid #c9bfa9;border-radius:12px;padding:10px 12px;line-height:1.45;flex:1 1 220px;max-width:340px;touch-action:none;box-shadow:0 2px 0 #c9bfa9}
+.slot .card{max-width:none;flex:1 1 auto;box-shadow:none}
+.card.sel{outline:4px solid var(--accent);outline-offset:1px}
+.card.locked{border-color:var(--ok)}
+.ghostcard{position:fixed;left:0;top:0;pointer-events:none;z-index:99;opacity:.92;box-shadow:0 10px 24px rgba(0,0,0,.25);will-change:transform}
+.card.dragging{opacity:.35}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.msg{font-weight:700;min-height:1.5em;margin:.4em 0}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.opt{background:#fff;color:var(--ink);border:2px solid var(--line);text-align:left;font-weight:400;line-height:1.45}
+.opt.ok{border-color:var(--ok);background:#eefaf2;font-weight:700}
+.opt.bad{border-color:var(--bad);background:#fdeeed}
+.score-pop{font-weight:800;color:var(--gold)}
+
+/* 序章 */
+.stage{position:relative;width:100%;max-width:min(980px,calc(46vh * 2.27));margin:8px auto;touch-action:none}
+.stage svg{width:100%;height:auto;display:block;border-radius:var(--radius);border:2px solid var(--line)}
+.zone{position:absolute;transform:translate(-50%,-50%);min-width:7.2em;min-height:2.2em;border:3px dashed #fff;background:rgba(255,255,255,.45);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;padding:2px 4px;font-weight:800;text-align:center;line-height:1.2}
+.zone.hot{border-color:var(--accent);background:rgba(238,245,252,.9)}
+.zone.ok{border-style:solid;border-color:var(--ok);background:#eefaf2}
+.zone.bad{border-style:solid;border-color:var(--bad);background:#fdeeed;animation:shake .4s}
+.zone .lbl{flex:1}
+.lbl{background:var(--card);border:2px solid #c9bfa9;border-radius:10px;padding:.35em .7em;font-weight:800;touch-action:none;box-shadow:0 2px 0 #c9bfa9}
+.zone .lbl{box-shadow:none;border:none;background:transparent;padding:0}
+.lbl.sel{outline:4px solid var(--accent)}
+.lblpool{display:flex;flex-wrap:wrap;gap:10px;min-height:60px;padding:10px;border-radius:var(--radius);background:#ebe5d8}
+.push{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.push input[type=range]{flex:1 1 260px;height:44px;accent-color:var(--accent)}
+.holdrow{display:flex;gap:12px;margin:6px 0;flex-wrap:wrap}
+.hold{flex:1 1 220px;min-height:64px;background:#fff;color:var(--ink);border:3px solid var(--accent);-webkit-touch-callout:none;touch-action:none}
+.hold.on{background:#ffd27a;border-color:#c46a1f}
+.stage.quake{animation:quake .5s}
+@keyframes quake{10%,50%,90%{transform:translate(-6px,2px)}30%,70%{transform:translate(6px,-2px)}}
+#quakeFx{position:absolute;left:56%;top:62%;pointer-events:none;opacity:0}
+#quakeFx.on{animation:fxfade 1.4s ease-out}
+#quakeFx i{position:absolute;left:-20px;top:-20px;width:40px;height:40px;border:4px solid #c8463d;border-radius:50%;animation:ring 1.2s ease-out both}
+#quakeFx b{position:absolute;left:30px;top:-80px;white-space:nowrap;background:#c8463d;color:#fff;border-radius:8px;padding:2px 10px;font-size:.9em}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(4);opacity:0}}
+@keyframes fxfade{0%{opacity:1}75%{opacity:1}100%{opacity:0}}
+#miniMap{position:absolute;right:1.2%;top:3%;width:12%;aspect-ratio:120/170;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.2))}
+.grow{animation:grow .9s ease-out both}
+@keyframes grow{from{opacity:0}}
+#ui3d{position:absolute;inset:0;pointer-events:none}
+#ui3d .tl3{position:absolute;left:2%;top:4%;width:34%;font-size:.78em;font-weight:700;color:#4b564f;display:flex;flex-wrap:wrap;justify-content:space-between}
+#ui3d .tl3 .bar{width:100%;height:10px;border-radius:5px;background:#cfdbe4;overflow:hidden;margin-bottom:4px}
+#ui3d .tl3 .bar i{display:block;height:100%;width:0;background:#c46a1f}
+#ui3d .views{position:absolute;right:2%;top:4%;display:flex;gap:6px;pointer-events:auto}
+#ui3d .views button{font-size:.8em;padding:.4em .8em;min-height:40px;background:rgba(255,255,255,.92);color:var(--ink);border:2px solid var(--line)}
+#ui3d.locked .views{display:none}
+#ui3d .tag3{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:.75em;font-weight:800;background:rgba(255,255,255,.9);border-radius:8px;padding:2px 8px;color:#1f2a37}
+#ui3d .hint3{position:absolute;left:2%;bottom:3%;font-size:.75em;color:#4b564f;background:rgba(255,255,255,.75);border-radius:8px;padding:2px 8px}
+body.is3d #quakeFx b{left:-60px}
+#j3 .jnum{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid #1f2a37;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px}
+#j3 .jnum.on{background:#2b6cb0;color:#fff}
+#j3 .jnum.done{background:#2f8f5b;color:#fff}
+#j3 .jlab{position:absolute;transform:translateX(-50%);font-weight:800;font-size:15px;color:#1f2a37;background:rgba(255,255,255,.75);border-radius:6px;padding:0 6px;white-space:nowrap}
+#j3 .jlab.small{font-size:13px;color:#2a5f86}
+#j3 .jbadge{position:absolute;left:12px;top:10px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;background:rgba(255,255,255,.8);border-radius:999px;padding:2px 10px 2px 2px}
+#j3 .jbadge b{width:26px;height:26px;border-radius:50%;border:2px solid #1f2a37;background:#fff;display:flex;align-items:center;justify-content:center}
+#j3 .jbadge.on b{background:#2b6cb0;color:#fff}
+#j3 .jbadge.done b{background:#2f8f5b;color:#fff}
+#ui3d .tag3.riv{background:#2f78b0;color:#fff}
+#ui3d .tag3.rivbig{background:#fff;color:#2f78b0;border:2px solid #2f78b0;font-size:.85em}
+.stage.riverq .zone{display:none}
+.note{background:#fff7e6;border-left:5px solid var(--gold);padding:.5em .8em;border-radius:8px;line-height:1.6;margin:8px 0}
+
+/* 結果 */
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid var(--line);padding:.45em .5em;text-align:center;line-height:1.4}
+th{background:#efe9dc}
+td.l{text-align:left}
+#reviewTable td:first-child,#reviewTable th:first-child{white-space:nowrap}
+.big-score{font-size:3em;font-weight:900;color:var(--accent);line-height:1}
+.badge{display:inline-block;background:var(--gold);color:#fff;border-radius:10px;padding:.2em .7em;font-weight:800}
+.status{font-weight:700;margin:.5em 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+.modal.on{display:flex}
+.modal .panel{max-width:460px;width:100%}
+
+/* 直式：三格改成縱向 */
+@media (orientation:portrait) and (max-width:900px){
+  .board{grid-template-columns:1fr}
+  .slot{min-height:96px}
+  .slot .arrow{right:50%;top:auto;bottom:-20px;transform:translateX(50%) rotate(90deg)}
+  .opts{grid-template-columns:1fr}
+}
+@media (max-width:560px){ :root{--fs:16px} }
+
+/* ===== 3D 精緻版 ===== */
+#ui3d .views button.on{background:#1f2a37;color:#fff;border-color:#1f2a37}
+#ui3d .views button:disabled{opacity:.45}
+#ui3d .ttl3{position:absolute;left:2%;top:15%;font-size:.78em;font-weight:800;color:#fff;background:rgba(20,42,60,.78);border-radius:8px;padding:3px 10px;white-space:nowrap}
+#ui3d .dir3{white-space:nowrap;position:absolute;transform:translate(-50%,-100%);font-weight:900;font-size:.85em;color:#fff;background:rgba(20,42,60,.82);border-radius:8px;padding:2px 10px}
+#ui3d .tag3.plate{background:rgba(20,42,60,.85);color:#fff;font-size:.85em;padding:3px 10px}
+#ui3d .tag3.nm{background:rgba(255,253,245,.92);border:2px solid #c46a1f}
+#ui3d .tag3.bd{background:#c8463d;color:#fff}
+#ui3d .tag3.sec{background:#ffd27a;color:#5a3b1c}
+#ui3d .tag3.riv.sm{font-size:.68em;opacity:.92}
+#ui3d .credit3{position:absolute;right:1.5%;bottom:2.5%;font-size:.62em;color:#1f2a37;background:rgba(255,255,255,.7);border-radius:6px;padding:1px 6px}
+#ui3d .load3{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:800;background:rgba(255,255,255,.9);border-radius:10px;padding:8px 16px}
+.stage.isl .zone{display:none}
+#ui3d .lead3{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#ui3d .lead3 line{stroke:#fff;stroke-width:3;stroke-dasharray:6 5}
+#ui3d .lead3 circle{fill:#c46a1f;stroke:#fff;stroke-width:2}
+#pro3d{min-height:240px}
+#ui3d .tag3.rivbig{left:50%!important;top:auto!important;bottom:9%;transform:translateX(-50%);white-space:normal;max-width:80%;text-align:center}
+</style>
+<style>
+.dio .dioStage{position:absolute;left:8px;top:8px;font-weight:900;font-size:.8em;background:rgba(20,42,60,.82);color:#fff;border-radius:8px;padding:2px 10px}
+.dtag{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:.72em;font-weight:800;background:rgba(255,255,255,.92);border-radius:7px;padding:1px 7px;color:#1f2a37}
+.dtag.use{background:#fff6e5;border:2px solid #d89b1d}
+.tline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 2px 2px}
+.tline .playBtn{padding:.35em .8em;min-height:40px}
+.tline input{flex:1 1 160px;accent-color:#c46a1f;height:32px}
+.tline .ticks{flex:1 1 100%;display:flex;justify-content:space-between;font-size:.78em;font-weight:800;color:var(--muted)}
+.tline .ticks span{cursor:pointer;padding:2px 6px;border-radius:6px}.tline .ticks span.on{background:#c46a1f;color:#fff}
+.dioCap{font-size:.9em;line-height:1.55;background:#f6f1e6;border-radius:8px;padding:6px 10px;margin-top:6px;min-height:3.2em}
+.illu{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px}
+.dioLock{font-size:.8em;color:var(--muted);margin-top:4px}
+.tline .ticks span.lock{opacity:.4}
+#lvDio{max-width:640px;margin:8px auto}
+
+#model{max-width:none;margin:0}
+.casebar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.casebar .cb{flex:1 1 110px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:6px 10px;font-weight:800;display:flex;align-items:center;gap:8px;font-size:.95em}
+.casebar i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:.85em}
+.casebar .on{border-color:var(--accent);background:#eef5fc}.casebar .on i{background:var(--accent);color:#fff;border-color:var(--accent)}
+.casebar .done i{background:var(--ok);color:#fff;border-color:var(--ok)}
+.task{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.left{position:sticky;top:8px}
+@media (orientation:portrait) and (max-width:900px){.task{grid-template-columns:1fr}.left{position:static}}
+.gauges{display:grid;gap:6px;margin-top:10px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.gauge{display:grid;grid-template-columns:4.6em 1fr 2.6em;align-items:center;gap:10px;font-weight:800}
+.gauge .bar{height:16px;border-radius:8px;background:#e9e3d6;overflow:hidden}
+.gauge .bar b{display:block;height:100%;border-radius:8px;transition:width 1.4s .5s}
+.gauge span:last-child{text-align:right;font-size:.9em}
+.place{display:flex;gap:12px;align-items:center;margin:0 0 10px}
+.pinmap{position:relative;flex:none;width:58px;height:86px;border-radius:8px;background:url(../3d2/tw_tex.jpg) center/100% 100%;border:2px solid var(--line)}
+.pinmap b{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#c8463d;border:2px solid #fff;box-shadow:0 0 0 3px rgba(200,70,61,.35)}
+.step{font-weight:800;color:var(--accent);margin:4px 0 6px}
+.q{font-size:1.05em;line-height:1.55;margin:4px 0 10px}
+.choices{display:grid;gap:10px}
+.choice{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:3px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:400;line-height:1.5}
+.choice b{display:block;font-size:1.05em;margin-bottom:2px}
+.choice.cur{border-color:var(--accent);background:#eef5fc}
+.choice .seen{display:inline-block;font-size:.82em;font-weight:800;color:var(--muted);margin-top:4px}
+.choice:disabled{opacity:1;color:var(--ink)}
+.real{margin-top:12px}
+@media (orientation:landscape){.gauges{grid-template-columns:repeat(3,1fr);gap:4px 14px;padding:8px 12px}.gauges .sub{grid-column:1/-1}.gauge{grid-template-columns:1fr auto;gap:2px 6px;font-size:.92em}.gauge .bar{grid-column:1/-1;grid-row:2;height:13px}}
+table.sum td:last-child{white-space:nowrap}#reviewTable td:last-child{white-space:normal}table.sum th{white-space:nowrap}
+.outcome{background:#f6f1e6;border-radius:12px;padding:10px 14px;margin-top:10px;line-height:1.6}
+.real{background:#eefaf2;border:2px solid var(--ok);border-radius:12px;padding:12px 14px;line-height:1.65}
+.real b{color:#1f6b42}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;margin:8px 0}
+.mrow>div:first-child{font-weight:800;line-height:1.4}
+.mrow select,.frame select{font:inherit;width:100%;min-height:46px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:6px 8px}
+.mrow.ok select{border-color:var(--ok);background:#eefaf2}.mrow.bad select{border-color:var(--bad);background:#fdeeed}
+@media(max-width:560px){.mrow{grid-template-columns:1fr;gap:4px}}
+.frame{line-height:1.9;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+.frame textarea{font:inherit;width:100%;min-height:64px;border:2px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical}
+.frame .pick{font-weight:800;color:var(--accent)}
+.starters{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.starters button{font-size:.85em;padding:.35em .7em;background:#fff;color:var(--ink);border:2px solid var(--line);min-height:38px}
+table.sum{width:100%;border-collapse:collapse;font-size:.92em}table.sum th,table.sum td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}table.sum th{background:#f1ece0}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<section id="login" class="screen on"><div class="wrap"><div class="panel">
+  <h1>家園決策局</h1>
+  <div class="sub">翰林 5上 第四單元 4-3｜土地開發與環境保護該如何抉擇？（課本 p.90–93）</div>
+  <ul class="rules">
+   <li>你是家園決策局的<b>決策者</b>，有四個案子等你處理。</li>
+   <li>每個案子：先看事情怎麼發生、<b>找出原因</b>，再從三個做法中<b>做抉擇</b>。</li>
+   <li>3D 模型會照你的選擇變化，<b>環境、經濟、居民</b>三個指標也會升降。可以換做法比較，再做最後決定。</li>
+   <li>四個案子各 20 分、統整 10 分、寫下理由 10 分，滿分 100 分，建議 20 分鐘內完成。</li>
+  </ul>
+  <div class="modes">
+   <button class="mode sel" data-mode="solo"><b>個人模式</b>平板一人一台，輸入班級和座號</button>
+   <button class="mode" data-mode="group"><b>小組模式</b>一組一台平板，輸入組別並點選組員座號</button>
+   <button class="mode" data-mode="big"><b>大螢幕模式</b>全班一起討論，老師操作，只輸入班級</button>
+  </div>
+  <div class="field"><label>班級</label><input id="cls" inputmode="numeric" maxlength="3" placeholder="501"></div>
+  <div class="field" id="seatField"><label id="seatLab">座號</label><input id="seat" inputmode="numeric" maxlength="2" placeholder="01"></div>
+  <div class="groupbox" id="groupBox"><div><b>點選同組組員的座號</b>（2～8 人，再點一次可取消）</div><div class="seatgrid" id="seatGrid"></div><div class="picked" id="picked">尚未選擇組員</div></div>
+  <div class="err" id="loginErr"></div>
+  <div class="sub" id="shareNote" style="display:none;margin-bottom:8px">這是分享練習版：成績只顯示在畫面上，不會傳送。</div>
+  <button id="startBtn">開始辦案！</button>
+  <p class="sub visitor" style="margin-top:10px">其他學校的老師、訪客：請用 <a href="?share=1">分享練習版</a>（成績不上傳）。</p>
+</div></div></section>
+
+<section id="game" class="screen"><div class="wrap">
+  <div class="top"><div class="chip" id="who"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="chip" id="scoreChip">0 分</div><div class="chip time" id="timeChip">00:00</div><button class="ghost" id="earlyBtn">提早交卷</button></div></div>
+  <div class="casebar" id="casebar"></div>
+  <div class="panel">
+   <div class="lvhead"><span class="tag" id="lvTag"></span><h2 id="lvTitle"></h2></div>
+   <div class="task" id="taskBox">
+    <div class="left" id="left"><div id="model" class="illu"></div><div class="gauges" id="gauges"></div></div>
+    <div>
+     <div class="place"><div class="pinmap" id="pinmap"></div><p class="intro" id="lvIntro" style="margin:0"></p></div>
+     <div class="step" id="stepTag"></div><div class="q" id="qText"></div><div id="body"></div>
+     <div class="msg" id="msg"></div><div class="actions" id="acts"></div>
+    </div>
+   </div>
+   <div id="sumBox" style="display:none"></div>
+  </div>
+</div></section>
+
+<section id="result" class="screen"><div class="wrap">
+  <div class="panel" style="text-align:center"><div class="sub" id="rWho"></div><div class="big-score" id="rScore"></div><div style="margin:8px 0"><span class="badge" id="rBadge"></span></div><div class="sub" id="rTime"></div>
+   <div class="status" id="sendStatus" style="margin-top:6px"></div><button id="resendBtn" style="display:none">重新傳送成績</button></div>
+  <div class="panel" id="rReasonBox"><h2>我的理由</h2><p id="rReason" style="line-height:1.7;white-space:pre-wrap"></p></div>
+  <div class="panel"><h2>各案得分與我的抉擇</h2><div class="scroll"><table class="sum" id="rTable"></table></div></div>
+  <div class="panel"><h2>統整：開發、問題與臺灣的做法</h2><div class="scroll"><table class="sum" id="reviewTable"></table></div>
+   <p class="sub" style="margin-top:8px"><b>想一想（課本 p.93）</b>：當海岸的生態保育及經濟開發產生衝突時，該如何做出適當的選擇？和同學說說看。</p></div>
+  <div style="text-align:center"><button class="ghost" id="againBtn">再玩一次</button></div>
+</div></section>
+
+<div class="modal" id="modal"><div class="panel"><h2 id="mTitle"></h2><p id="mText" style="line-height:1.6"></p><div class="actions" style="justify-content:flex-end"><button class="ghost" id="mNo">取消</button><button id="mYes">確定</button></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ===== 四個案子（課本 p.90–93）。g＝[環境, 經濟, 居民]，每項 1～5，想調整結果改這裡 ===== */
+const CASES=[
+ {key:"lushan",name:"廬山溫泉",place:"南投 廬山",page:"p.90",color:"#7a5a3e",pin:[64.6,38.8],
+  intro:"廬山溫泉的水質好，塔羅灣溪兩側蓋滿溫泉飯店。民國 97 年辛樂克颱風來襲，溪水暴漲，飯店倒塌在河床上。",
+  q:"人們不當開發山坡地，為什麼會讓災害更嚴重？",opts:["影響水土保持，遇到強降雨或地震更容易山崩、土石流","讓溫泉的水溫變得太高","讓颱風的風力變得更強","讓河川裡的魚變得太多"],
+  ask:"調查後發現，廬山仍有地層滑動的現象。溫泉區該怎麼辦？",
+  ch:{a:{t:"在原地重建",d:"把飯店蓋回來，再把堤防加高。",o:"遊客很快就回來了。可是地層還在滑動，下一次強降雨溪水又暴漲，飯店再度受損。",g:[1,3,1]},
+      b:{t:"全部拆除，不再營業",d:"拆掉所有飯店，業者自己想辦法。",o:"山坡慢慢長回樹木，環境變好了。可是業者和員工失去工作，生活陷入困難。",g:[4,1,1]},
+      c:{t:"輔導業者搬到安全的地方",d:"規畫新地點，協助業者遷移重建。",o:"離開危險的地方，山坡也能休養。不過搬遷要花很多錢和時間，業者得重新招攬客人。",g:[4,3,4]}},
+  real:"南投縣政府規畫保育土地永續發展的計畫，輔導業者遷移到鄰近的<b>埔里 福興農場</b>重建。",prob:"山坡地不當開發，遇上颱風溪水暴漲",sol:"輔導業者遷移到埔里 福興農場重建"},
+ {key:"yunlin",name:"西南沿海",place:"臺灣西南沿海",page:"p.91",color:"#2f78b0",pin:[24.3,51],
+  intro:"臺灣西南沿海發展養殖漁業，需要很多水。長期超抽地下水之後，地層下陷，房子愈來愈低，遇到大雨就容易淹水。",
+  q:"西南沿海的地層為什麼會下陷？",opts:["為了養殖漁業，抽取太多地下水","房子蓋得太少，土地太輕","種了太多高粱","海邊的沙灘太多"],
+  ask:"居民要靠土地生活，地層卻一直下陷。你會怎麼做？",
+  ch:{a:{t:"把房子和堤防墊高",d:"照常抽水養殖，墊高房子、加蓋堤防擋水。",o:"暫時不淹水，收入也不變。可是地下水繼續被抽走，地層愈陷愈深，墊高的錢也愈花愈多。",g:[1,3,2]},
+      b:{t:"立刻全面禁止養殖",d:"魚塭全部關閉，不准再抽水。",o:"地層不再繼續下陷。可是漁民一下子沒有收入，很多人被迫離開家鄉。",g:[5,1,1]},
+      c:{t:"鼓勵改種用水少的作物",d:"改種高粱，並給農民補助。",o:"抽水變少，下陷減緩，居民也有收入。不過改種要學新技術，政府也要長期編列經費。",g:[4,3,4]}},
+  real:"政府為了減緩地層下陷，鼓勵民眾改種<b>用水量較少的高粱</b>，還能獲得補助。另外，為減緩溼地陸化，政府也設置<b>自然保留區</b>維持自然生態。",prob:"養殖漁業超抽地下水，地層下陷",sol:"鼓勵改種用水量較少的高粱，並給補助"},
+ {key:"love",name:"愛河",place:"高雄 愛河",page:"p.92",color:"#2f8f5b",pin:[28.8,77],
+  intro:"100 多年前，愛河兩岸有路燈和公園，是交通和休憩的好地方。後來城市發展、人口增加、工廠林立，河水變得又髒又臭。",
+  q:"愛河為什麼會被汙染？",opts:["地下汙水道還沒普及，工廠和家庭廢水排入河中","河岸的公園種了太多樹","划龍舟的人太多","河水太乾淨，魚無法生存"],
+  ask:"市民受不了河水的臭味。你會怎麼整治愛河？",
+  ch:{a:{t:"把河蓋起來變成馬路",d:"加蓋之後看不到髒水，還能多一條路和停車位。",o:"交通變方便了。可是廢水還在下面流，臭味和汙染都沒有解決，市民也失去了河岸。",g:[1,3,2]},
+      b:{t:"派清潔船撈垃圾",d:"每天打撈河面的垃圾。",o:"花的錢不多，河面看起來乾淨一些。可是工廠和家庭的廢水還在排，河水依然發臭。",g:[2,3,3]},
+      c:{t:"興建汙水下水道，改造河岸",d:"讓廢水進地下管線處理，再打造親水環境。",o:"廢水不再流進河裡，愛河變乾淨，居民和遊客都回來了。不過工程要花很多錢、很多年才能完成。",g:[5,2,5]}},
+  real:"政府投入經費<b>興建汙水下水道工程</b>，並打造成親水環境，改造河畔景觀，讓愛河再度成為高雄市的熱門景點。",prob:"工廠和家庭廢水排入河中，河水汙染",sol:"興建汙水下水道，改造河畔景觀"},
+ {key:"beach",name:"臺灣的海岸",place:"臺灣部分海岸地區",page:"p.93",color:"#c58a2e",pin:null,
+  intro:"臺灣部分海岸地區面臨許多挑戰，沿海的天然資源和生態環境受到傷害，而且很難復原。",
+  q:"下面哪一組行為，會破壞海岸的天然資源和生態？",opts:["隨意丟棄廢棄物、海岸人工化、過度開發","淨灘、減塑、參加海洋教育","在沙灘散步、看夕陽","設立自然保留區、觀察生物"],
+  ask:"業者想繼續開發，也有人想好好保護。你會怎麼做？",
+  ch:{a:{t:"多蓋飯店吸引遊客",d:"先賺錢，沙灘髒了以後再說。",o:"遊客和收入一開始增加了。可是沙灘愈來愈小、垃圾愈來愈多，遊客最後也不想來了。",g:[1,4,1]},
+      b:{t:"把整個海岸封起來",d:"圍上圍籬，誰都不能進去。",o:"沒有人再破壞沙灘。可是垃圾還是隨海水漂上岸，靠海生活的居民也沒了收入。",g:[3,1,1]},
+      c:{t:"整體管理，大家一起淨灘減塑",d:"先規畫哪裡能開發、哪裡要保護，民眾也一起動手。",o:"沙灘變乾淨，小魚回來了，遊客也能好好玩。不過要大家長期一起做，只做一次沒有用。",g:[5,3,4]}},
+  real:"政府推動<b>海岸整體管理與永續規劃</b>，民眾也自發性參與<b>淨灘</b>，在日常生活落實<b>減塑</b>行動。每年 6 月 8 日是「世界海洋日」。",prob:"廢棄物汙染、海岸人工化、過度開發",sol:"海岸整體管理，民眾淨灘、減塑"}
+];
+const GN=["環境","經濟","居民"],GC=["#2f8f5b","#d89b1d","#2b6cb0"],BEFORE=[1,2,1];
+const best=C=>Math.max(...Object.values(C.ch).map(c=>c.g.reduce((a,b)=>a+b)));
+const dPts=(C,id)=>Math.round(6*C.ch[id].g.reduce((a,b)=>a+b)/best(C)); // 三個指標合計換算成 6 分
+/* ===== 後台（和前兩課共用）：網址加 ?share=1 就不傳成績 ===== */
+const SHARE=new URLSearchParams(location.search).has("share");
+const GAS_URL=SHARE?"":"https://script.google.com/macros/s/AKfycbzkl8J_lPETpaYzuZ5nWONhBFOeKwA6sWUqluyxibK7oklptiTfD3U_paKlwDNydPDY/exec";
+const TOOL_ID="g5-4-3-decide",ROW_MARK="抉擇4-3";
+/* ===== 狀態 ===== */
+let mode="solo",player={},cur=0,step=0,tries=0,t0=0,timerId=null,finished=false,res=[],match={pts:0,errors:0,done:false,first:0},reason={pts:0,text:""},order=[],curCh=null,members=[],hbId=null,lastPayload=null;
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,"0");
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const caseTotal=r=>r.q+r.d1+r.d2,total=()=>res.reduce((s,r)=>s+caseTotal(r),0)+match.pts+reason.pts;
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{document.querySelectorAll(".mode").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");mode=b.dataset.mode;
+  $("seatField").style.display=mode==="big"?"none":"flex";$("seatLab").textContent=mode==="group"?"組別":"座號";$("seat").placeholder=mode==="group"?"1":"01";$("groupBox").style.display=mode==="group"?"block":"none";document.body.classList.toggle("big",mode==="big")});
+if(SHARE){$("shareNote").style.display="";document.querySelector(".visitor").style.display="none"}
+for(let i=1;i<=35;i++){const b=document.createElement("button");b.className="seatbtn";b.textContent=i;b.onclick=()=>{const k=members.indexOf(i);if(k>=0)members.splice(k,1);else if(members.length<8)members.push(i);else{$("loginErr").textContent="一組最多 8 人";return}
+  members.sort((a,b)=>a-b);b.classList.toggle("on",members.includes(i));$("loginErr").textContent="";$("picked").textContent=members.length?`已選 ${members.length} 人：${members.map(pad).join("、")} 號`:"尚未選擇組員"};$("seatGrid").appendChild(b)}
+$("startBtn").onclick=()=>{const c=$("cls").value.trim(),s=$("seat").value.trim();
+  if(!/^[1-6]\d{2}$/.test(c)){$("loginErr").textContent="班級請輸入三碼數字，例如 501";return}
+  if(mode!=="big"&&(!/^\d{1,2}$/.test(s)||+s<1)){$("loginErr").textContent=mode==="group"?"請輸入組別，例如 3":"座號請輸入 1～99 的數字";return}
+  if(mode==="group"&&members.length<2){$("loginErr").textContent="請點選至少 2 位組員的座號";return}
+  player=mode==="group"?{cls:c,seat:"G"+pad(+s),group:+s,members:members.map(pad)}:{cls:c,seat:mode==="big"?"00":pad(+s),group:"",members:[]};$("loginErr").textContent="";start()};
+function start(){cur=0;finished=false;res=CASES.map(()=>({q:0,d1:0,d2:0,err:0,first:null,last:null,done:false}));match={pts:0,errors:0,done:false,first:0};reason={pts:0,text:""};t0=Date.now();
+  $("who").textContent=mode==="big"?`${player.cls} 全班｜大螢幕`:mode==="group"?`${player.cls} 班 第 ${player.group} 組（${player.members.join("、")} 號）`:`${player.cls} 班 ${player.seat} 號`;
+  show("game");clearInterval(timerId);timerId=setInterval(tick,1000);tick();loadCase();clearInterval(hbId);ping();hbId=setInterval(()=>{if(!finished)ping()},15000)}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
+function elapsed(){return Math.round((Date.now()-t0)/1000)}
+function tick(){const e=elapsed();$("timeChip").textContent=`${pad(Math.floor(e/60))}:${pad(e%60)}`;$("timeChip").classList.toggle("warn",e>1200)}
+function drawBar(){$("scoreChip").textContent=`${total()} 分`;$("casebar").innerHTML=CASES.map((c,i)=>`<div class="cb ${res[i].done?"done":i===cur&&!finished?"on":""}"><i>${res[i].done?"✓":i+1}</i>${c.name}</div>`).join("")+`<div class="cb ${cur===4&&!finished?"on":""}"><i>★</i>統整</div>`}
+function gauges(g,label){$("gauges").innerHTML=`<div class="sub" style="font-weight:800">${label}</div>`+GN.map((n,i)=>`<div class="gauge"><span>${n}</span><div class="bar"><b style="width:${(gauges.last||BEFORE)[i]*20}%;background:${GC[i]}"></b></div><span>${g[i]}／5</span></div>`).join("");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll("#gauges .bar b").forEach((b,i)=>b.style.width=g[i]*20+"%")));gauges.last=g}
+let dio=null;function dioOK(){if(dio===null){dio=false;try{if(DIO.ok()){DIO.init($("model"));dio=true}}catch(e){console.log(e)}if(!dio)$("model").style.display="none"}return dio}
+function btn(t,f,ghost){const b=document.createElement("button");b.textContent=t;if(ghost)b.className="ghost";b.onclick=f;$("acts").appendChild(b);return b}
+function msg(t,c){$("msg").className="msg "+(c||"");$("msg").innerHTML=t||""}
+const narrow=()=>matchMedia("(orientation:portrait) and (max-width:900px)").matches;
+function loadCase(){drawBar();if(cur>=4){loadSummary();return}
+  const C=CASES[cur];step=0;curCh=null;gauges.last=null;$("taskBox").style.display="";$("sumBox").style.display="none";
+  $("lvTag").textContent=`第 ${cur+1} 案`;$("lvTag").style.background=C.color;$("lvTitle").textContent=`${C.place}（課本 ${C.page}）`;$("lvIntro").textContent=C.intro;
+  $("pinmap").innerHTML=C.pin?`<b style="left:${C.pin[0]}%;top:${C.pin[1]}%"></b>`:"";gauges(BEFORE,"現在的狀況");
+  if(dioOK()){DIO.load(C.key,{max:1.42,lockMsg:"先找出原因、做出抉擇，才會看到結果"});DIO.set(1.42)}
+  order=shuffle(["a","b","c"]);showCause()}
+function showCause(){const C=CASES[cur];tries=0;msg();$("acts").innerHTML="";$("stepTag").textContent="步驟 1／2　找出原因";$("qText").textContent=C.q;
+  const box=$("body");box.innerHTML='<div class="opts"></div>';shuffle(C.opts.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o.t;b.onclick=()=>answer(b,o.i);box.firstChild.appendChild(b)})}
+function answer(b,i){const r=res[cur],C=CASES[cur];if(b.disabled)return;tries++;const all=[...$("body").querySelectorAll(".opt")];
+  if(i===0){b.classList.add("ok");r.q=tries===1?8:4;msg(`答對了！<span class="score-pop">+${r.q} 分</span>`,"ok")}
+  else{b.classList.add("bad");b.disabled=true;r.err++;if(tries<2){msg("再想一次，答對還有 4 分！","bad");return}all.find(x=>x.textContent===C.opts[0]).classList.add("ok");msg("正確答案已標出來，記下來喔！","bad")}
+  all.forEach(x=>x.disabled=true);drawBar();$("acts").innerHTML="";btn("換你做抉擇 ▶",showChoice)}
+function showChoice(){const C=CASES[cur];step=1;msg();$("acts").innerHTML="";$("stepTag").textContent="步驟 2／2　做抉擇（第一次 6 分＋最後決定 6 分）";$("qText").textContent=C.ask;
+  $("body").innerHTML='<div class="choices"></div><div id="out"></div>';drawChoices()}
+function drawChoices(){const C=CASES[cur],r=res[cur],w=$("body").querySelector(".choices");w.innerHTML="";order.forEach(id=>{const c=C.ch[id],b=document.createElement("button");b.className="choice"+(curCh===id?" cur":"");b.dataset.id=id;
+  b.innerHTML=`<b>${c.t}</b>${c.d}${(r.seen||[]).includes(id)?`<br><span class="seen">看過結果：環境 ${c.g[0]}・經濟 ${c.g[1]}・居民 ${c.g[2]}</span>`:""}`;b.onclick=()=>choose(id);w.appendChild(b)})}
+function choose(id){const C=CASES[cur],r=res[cur],c=C.ch[id];if(r.done)return;curCh=id;r.seen=r.seen||[];if(!r.seen.includes(id))r.seen.push(id);if(!r.first){r.first=id;r.d1=dPts(C,id)}
+  if(dio)DIO.choose(id,1.42,c.o);gauges(c.g,`模擬結果：${c.t}`);drawChoices();$("out").innerHTML=`<div class="outcome"><b>模擬結果</b><br>${c.o}</div>`;$("acts").innerHTML="";
+  btn("就決定這樣做",()=>decide(id));msg("也可以點別的做法，看看結果有什麼不同。");if(narrow())$("left").scrollIntoView({behavior:"smooth",block:"start"})}
+function decide(id){const C=CASES[cur],r=res[cur];r.last=id;r.d2=dPts(C,id);r.done=true;drawBar();$("body").querySelectorAll(".choice").forEach(b=>{b.disabled=true;if(b.dataset.id!==id)b.style.display="none"});
+  msg(`完成抉擇！<span class="score-pop">+${r.d1+r.d2} 分</span>（第一次 ${r.d1}＋最後決定 ${r.d2}）`,"ok");$("stepTag").textContent="臺灣真的怎麼做？";$("qText").textContent="比一比，和你的決定一樣嗎？";
+  $("out").innerHTML=`<div class="real"><b>課本 ${C.page}</b><br>${C.real}</div>`;$("acts").innerHTML="";if(id!=="c"&&dio)btn("看看真實做法的模型",()=>{DIO.choose("c",1.42,C.ch.c.o);gauges(C.ch.c.g,`模擬結果：${C.ch.c.t}`);if(narrow())$("left").scrollIntoView({behavior:"smooth"})},true);
+  btn(cur<3?"下一個案子 ▶":"最後統整 ▶",()=>{cur++;loadCase();ping();window.scrollTo(0,0)});if(narrow())$("stepTag").scrollIntoView({behavior:"smooth",block:"start"})}
+
+/* ===== 統整：配對＋寫理由 ===== */
+function loadSummary(){$("taskBox").style.display="none";$("sumBox").style.display="";$("lvTag").textContent="統整";$("lvTag").style.background="#7a5c3e";$("lvTitle").textContent="問題和做法，配對看看";
+  const so=shuffle(CASES.map(c=>c.sol));
+  $("sumBox").innerHTML=`<p class="intro">四個地方出了不同的問題。幫每個問題選出臺灣實際採取的做法。（10 分）</p>`+shuffle(CASES.map((c,i)=>i)).map(i=>`<div class="mrow" data-i="${i}"><div>${CASES[i].name}<br><span class="sub" style="font-weight:400">${CASES[i].prob}</span></div><select aria-label="${CASES[i].name}的做法"><option value="">請選擇做法…</option>${so.map(s=>`<option>${s}</option>`).join("")}</select></div>`).join("")+`<div class="msg" id="mMsg"></div><div class="actions"><button id="mCheck">檢查配對</button></div><div id="reasonBox"></div>`;
+  $("mCheck").onclick=checkMatch}
+function checkMatch(){const rows=[...document.querySelectorAll(".mrow")];if(rows.some(r=>!r.querySelector("select").value)){$("mMsg").className="msg bad";$("mMsg").textContent="還有沒選的喔！";return}
+  let ok=0;rows.forEach(r=>{const good=r.querySelector("select").value===CASES[+r.dataset.i].sol;r.classList.toggle("ok",good);r.classList.toggle("bad",!good);if(good){r.querySelector("select").disabled=true;ok++}});
+  if(!match.errors&&!match.done)match.first=ok;
+  if(ok<4){match.errors++;if(match.errors<3){$("mMsg").className="msg bad";$("mMsg").textContent=`答對 ${ok}／4，紅色的再想想看。`;return}
+    rows.forEach(r=>{const s=r.querySelector("select");s.value=CASES[+r.dataset.i].sol;s.disabled=true;r.classList.remove("bad");r.classList.add("ok")})}
+  match.pts=Math.round(match.first*2.5);match.done=true;$("mMsg").className="msg ok";$("mMsg").innerHTML=`配對完成！<span class="score-pop">+${match.pts} 分</span>`;$("mCheck").style.display="none";drawBar();showReason()}
+function showReason(){$("reasonBox").innerHTML=`<hr style="border:none;border-top:2px dashed var(--line);margin:18px 0"><h2>寫下你的理由（10 分）</h2><p class="intro">選一個你最有想法的案子，說明你最後的決定。每一格至少寫 5 個字，寫完各得 5 分，老師會看到你寫的內容。</p>
+  <div class="frame">在 <select id="fCase" style="width:auto">${CASES.map((c,i)=>`<option value="${i}">${c.name}</option>`).join("")}</select> 這個案子，我決定「<span class="pick" id="fPick"></span>」，<br>
+   因為<textarea id="fWhy" maxlength="120" placeholder="例：這樣做對環境、經濟或居民有什麼好處？"></textarea><div class="starters" id="st1"></div>
+   但也要注意<textarea id="fBut" maxlength="120" placeholder="例：這樣做要付出什麼代價？誰會受到影響？"></textarea><div class="starters" id="st2"></div></div>
+  <div class="msg" id="fMsg"></div><div class="actions"><button id="fOk">交出理由，看成績 ▶</button></div>`;
+  const pick=()=>{const i=+$("fCase").value;$("fPick").textContent=CASES[i].ch[res[i].last].t};$("fCase").onchange=pick;pick();
+  const st=(box,ta,arr)=>arr.forEach(t=>{const b=document.createElement("button");b.textContent=t+"…";b.onclick=()=>{const e=$(ta);e.value+=(e.value&&!/[，。]$/.test(e.value)?"，":"")+t;e.focus()};$(box).appendChild(b)});
+  st("st1","fWhy",["對環境來說，","居民可以","長久來看，"]);st("st2","fBut",["需要花很多","有些人可能會","如果沒有"]);
+  $("fOk").onclick=()=>{const a=$("fWhy").value.trim(),b=$("fBut").value.trim(),n=x=>x.replace(/[\s，。、！？]/g,"").length,p=(n(a)>=5?5:0)+(n(b)>=5?5:0);
+    const go=()=>{reason={pts:p,text:a||b?`在${CASES[+$("fCase").value].name}這個案子，我決定「${$("fPick").textContent}」，因為${a.replace(/^因為/,"")||"（沒寫）"}，但也要注意${b.replace(/^但?也?要注意/,"")||"（沒寫）"}。`:""};finish(false)};
+    if(p<10)ask("理由還沒寫完整","有一格不到 5 個字，會少拿分數。確定要交嗎？",go);else go()};
+  $("reasonBox").scrollIntoView({behavior:"smooth",block:"start"})}
+
+/* ===== 回傳與結果 ===== */
+const modeText=()=>(mode==="big"?"大螢幕":mode==="group"?"小組":"個人")+"・抉擇",doneCount=()=>res.filter(r=>r.done).length+(match.done?1:0),errs=()=>res.reduce((a,r)=>a+r.err,0)+match.errors;
+function ping(fin,early){if(!GAS_URL||!player.cls)return;const p={type:"progress",cls:player.cls,seat:player.seat,group:player.group,members:player.members,mode:modeText(),level:cur,levelName:cur<4?CASES[cur].name:"統整",doneN:doneCount(),score:total(),errors:errs(),sec:elapsed(),finished:!!fin,early:!!early};
+  try{fetch(GAS_URL,{method:"POST",mode:"no-cors",keepalive:true,body:JSON.stringify(p)}).catch(()=>{})}catch(e){}}
+const POST=b=>fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:b}).then(r=>r.json());
+function send(p){const st=$("sendStatus");$("resendBtn").style.display="none";if(!GAS_URL){st.style.color="var(--muted)";st.textContent="分享練習版：成績沒有傳送，可以截圖給老師";return}
+  st.style.color="var(--muted)";st.textContent="成績傳送中…";POST(JSON.stringify(p)).then(j=>{if(!j.ok)throw 0;st.style.color="var(--ok)";st.textContent="✅ 成績和理由已傳給老師";try{localStorage.removeItem(TOOL_ID+"-pending")}catch(e){}})
+   .catch(()=>{st.style.color="var(--bad)";st.textContent="⚠️ 傳送失敗，請按重新傳送或截圖給老師";$("resendBtn").style.display="";try{localStorage.setItem(TOOL_ID+"-pending",JSON.stringify(p))}catch(e){}})}
+$("resendBtn").onclick=()=>lastPayload&&send(lastPayload);
+try{const o=localStorage.getItem(TOOL_ID+"-pending");if(o&&GAS_URL)POST(o).then(j=>{if(j.ok)localStorage.removeItem(TOOL_ID+"-pending")}).catch(()=>{})}catch(e){}
+$("earlyBtn").onclick=()=>ask("確定提早交卷？","已完成的部分會計分，沒完成的算 0 分。",()=>finish(true));
+function badge(s){return s>=90?"永續決策大師":s>=75?"家園規畫師":s>=60?"見習決策者":"再挑戰一次！"}
+function finish(early){finished=true;clearInterval(timerId);clearInterval(hbId);ping(true,early);const sec=elapsed(),sc=total();
+  $("rWho").textContent=$("who").textContent;$("rScore").textContent=sc+" 分";$("rBadge").textContent=badge(sc);$("rTime").textContent=`用時 ${Math.floor(sec/60)} 分 ${sec%60} 秒${early?"（提早交卷）":""}`;
+  $("rReasonBox").style.display=reason.text?"":"none";$("rReason").textContent=reason.text;
+  $("rTable").innerHTML="<tr><th>案子</th><th>找原因</th><th>第一次抉擇</th><th>最後決定</th><th>小計</th></tr>"+CASES.map((c,i)=>{const r=res[i];return `<tr><td>${c.name}</td>`+(r.done?`<td>${r.q}／8</td><td>${c.ch[r.first].t}（${r.d1}／6）</td><td>${c.ch[r.last].t}（${r.d2}／6）</td><td><b>${caseTotal(r)}</b>／20</td>`:`<td>${r.q}／8</td><td>${r.first?c.ch[r.first].t+"（"+r.d1+"／6）":"未完成"}</td><td>未完成</td><td><b>${caseTotal(r)}</b>／20</td>`)+"</tr>"}).join("")+`<tr><td>統整配對</td><td colspan="3">${match.done?"第一次就配對 "+match.first+"／4":"未完成"}</td><td><b>${match.pts}</b>／10</td></tr><tr><td>寫理由</td><td colspan="3">依有沒有寫完整計分</td><td><b>${reason.pts}</b>／10</td></tr>`;
+  $("reviewTable").innerHTML="<tr><th>地方</th><th>出了什麼問題</th><th>臺灣的做法</th></tr>"+CASES.map(c=>`<tr><td><b>${c.name}</b></td><td>${c.prob}</td><td>${c.sol}</td></tr>`).join("");show("result");
+  const pick=r=>r.last?r.first+">"+r.last:"-";
+  lastPayload={tool:TOOL_ID,cls:player.cls,seat:player.seat,mode:modeText(),group:player.group,members:player.members,total:sc,durationSec:sec,early:!!early,completed:doneCount(),
+    levels:CASES.map((c,i)=>({name:c.name,sort:res[i].q,think:res[i].d1+res[i].d2,errors:res[i].err,hint:false})).concat([{name:"統整",sort:match.pts,think:reason.pts,errors:match.errors,hint:false},{name:"",sort:ROW_MARK,think:reason.text,errors:res.map(pick).join(" "),hint:false}])};send(lastPayload)}
+$("againBtn").onclick=()=>show("login");
+function ask(t,x,yes){$("mTitle").textContent=t;$("mText").textContent=x;$("modal").classList.add("on");$("mYes").onclick=()=>{$("modal").classList.remove("on");yes()};$("mNo").onclick=()=>$("modal").classList.remove("on")}
+</script>
+<script>
+/* ===== 海岸小模型（3D）＋時間滑桿：① 地形形成 → ② 早期利用 → ③ 現在的樣子 ===== */
+const DIO=(function(){
+  let ok=false;try{const c=document.createElement("canvas");ok=!!(window.THREE&&THREE.OrbitControls&&(c.getContext("webgl")||c.getContext("experimental-webgl")))}catch(e){}
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+  function hash(x,y){const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)}
+  function noise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return lerp(lerp(hash(xi,yi),hash(xi+1,yi),u),lerp(hash(xi,yi+1),hash(xi+1,yi+1),u),v)}
+  const fbm=(x,y)=>noise(x,y)*0.6+noise(x*2.3,y*2.3)*0.3+noise(x*5,y*5)*0.1;
+  const X0=-3,X1=3,Z0=-2,Z1=2,NX=120,NZ=80,BOT=-1.3;
+  let lastStg=-1,choice=null,lastLive=-1,maxT=2,R,scene,cam,ctrl,canvas,box,ovl,K=null,T=0,target=0,G,geo,wallG={},waterG={},sea,tags=[],dyn=[],parts=null,lastT=-1,raf=0,visible=false;
+  const C=(r,g,b)=>new THREE.Color(r/255,g/255,b/255);
+  const COL={grass:C(132,182,92),field:C(178,200,104),forest:C(66,122,70),rock:C(140,124,104),sand:C(232,214,160),bed:C(196,176,126),deep:C(70,110,140),cliff:C(126,108,88)};
+  const L=c=>new THREE.MeshLambertMaterial({color:c});
+
+  /* ---------- 四段海岸的地形與道具 ---------- */
+  const DEF={
+   west:{ // 西部：河口泥沙堆成沙洲、圍出潟湖
+    cam:[-4.2,4.4,5.4],tgt:[0,-0.1,0],
+    H(x,z,f){let h;
+      if(x>0.9)h=0.12+0.04*fbm(x*1.5,z*1.5);else h=-0.06-(0.9-x)*0.17;
+      const rv=Math.exp(-(((z-0.25-0.12*Math.sin(x*1.3))/0.16)**2));if(x>0.6)h=lerp(h,-0.05,rv);         // 河道
+      const xr=-1.05+0.22*Math.sin(z*1.2),ridge=Math.exp(-(((x-xr)/0.17)**2))*(1-Math.exp(-(((z-1.3)/0.18)**2)));
+      if(x>xr&&x<0.9)h=lerp(h,-0.11,ease(f)*sm(xr,xr+0.3,x));                                             // 潟湖變淺
+      h=Math.max(h,-0.62+0.7*ease(f)*ridge);return Math.max(h,-0.75)},
+    col(x,z,h,f){if(h>0.06)return x>0.9?COL.field:COL.sand;if(h>-0.02)return COL.sand;return COL.bed},
+    silt:{from:[2.8,0.25],to:()=>[-1.05+Math.random()*0.25,-1.6+Math.random()*2.8]},
+    props(add){
+      // 早期：鹽田、蚵架、小船
+      for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.02,0.32),L(0xf8f8f4));m.position.set(1.4+(i%3)*0.38,0.16,-1.4+Math.floor(i/3)*0.4);add(m,1.15)}
+      for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.22,5),L(0x7a5a33));m.position.set(-0.55+(i%2)*0.35,0,-1.2+Math.floor(i/2)*0.34);add(m,1.25)}
+      add(boat(0xc46a1f,0.6),1.2,o=>{o.position.set(0.5,0.02,0.6);o.rotation.y=0.4});
+      // 現在：魚塭
+      for(let i=0;i<4;i++){const g=new THREE.Group();const rim=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.05,0.36),L(0xb9a77a));g.add(rim);const w=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.052,0.3),L(0x5aa0c8));w.position.y=0.002;g.add(w);
+        g.position.set(1.45+(i%2)*0.6,0.15,0.75+Math.floor(i/2)*0.45);add(g,1.6)}
+      for(let i=0;i<10;i++){const m=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.22,5),L(0x7a5a33));m.position.set(0.0+(i%2)*0.3,0,-1.0+Math.floor(i/2)*0.34);add(m,1.65)}
+    },
+    tags:[["沙洲",[-1.05,0.25,0.2],0.65],["潟湖",[-0.2,0.2,0.7],0.65],["河川出海口",[1.0,0.3,0.25],0],["臺灣海峽",[-2.4,0.25,0.6],0],
+          ["鹽田",[1.8,0.4,-1.2],1.15],["蚵架",[-0.4,0.35,-1.0],1.25],["小船停靠",[0.5,0.35,0.6],1.2,1.5],["魚塭",[1.75,0.4,0.95],1.6]]},
+   north:{ // 北部：海浪侵蝕出岬角和海灣
+    cam:[0.6,4.6,5.6],tgt:[0,-0.1,0],
+    zc(x,f){return 0.75-f*(0.85*Math.max(0,-Math.sin(x*1.6+0.5))+0.12)},
+    H(x,z,f){const zc=this.zc(x,f),cape=Math.max(0,Math.sin(x*1.6+0.5));
+      if(z<zc){const d=zc-z;return 0.18+Math.min(d,0.6)*0.35+0.35*fbm(x*0.9+3,z*0.9)+0.15*cape*f*Math.exp(-d*2)}
+      return Math.max(-0.7,0.1-(z-zc)*1.6)},
+    col(x,z,h,f){const zc=this.zc(x,f);if(h<-0.02)return COL.bed;if(z>zc-0.12)return COL.rock;return h>0.55?COL.forest:COL.grass},
+    waves:true,
+    props(add){
+      add(boat(0xffffff,0.7),1.15,o=>{o.position.set(-1.3,0.02,0.35)});add(boat(0xffffff,0.6),1.2,o=>{o.position.set(-1.0,0.02,0.6);o.rotation.y=0.6});
+      const bw=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.08,0.08),L(0x9a9a92));bw.position.set(2.5,0.03,0.75);bw.rotation.y=0.25;add(bw,1.6);
+      for(let i=0;i<4;i++)add(boat(0xc46a1f,0.55),1.6,o=>{o.position.set(2.2+(i%2)*0.3,0.02,0.15+Math.floor(i/2)*0.25);o.rotation.y=i});
+      const ship=new THREE.Group();const hull=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.12,0.22),L(0x2f5d86));ship.add(hull);
+      [[-0.25,0x4f9a55],[0,0xd8a24a],[0.22,0xc8463d]].forEach(([x,c])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.12,0.18),L(c));m.position.set(x,0.12,0);ship.add(m)});
+      add(ship,1.65,o=>{o.position.set(-0.5,0.05,1.65)},(o,t)=>{o.position.x=-2.4+((t/9000)%1)*4.8});
+      const q=new THREE.Group();const st=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.05,0.2,8),L(0xc4a27a));st.position.y=0.1;q.add(st);const hd=new THREE.Mesh(new THREE.SphereGeometry(0.09,12,8),L(0xb08e64));hd.scale.set(1.2,0.75,0.9);hd.position.y=0.24;q.add(hd);
+      add(q,1.6,o=>{o.position.set(0.67,0.45,0.62)});
+      for(let i=0;i<6;i++){const p=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,0.06,6),L([0xc8463d,0x2f78b0,0xffd166][i%3]));p.position.set(0.45+i*0.06,0.5,0.45+(i%2)*0.08);add(p,1.7)}
+    },
+    tags:[["岬角",[0.67,0.75,0.65],0.6],["海灣",[-1.3,0.3,0.1],0.6],["海灣",[2.6,0.3,0.1],0.6],["移民的船",[-1.15,0.4,0.5],1.15,1.5],["漁港",[2.35,0.45,0.25],1.6],["海運",[0,0.5,1.65],1.65],["野柳女王頭",[0.67,1.2,0.62],1.6]]},
+   east:{ // 東部：陸地抬升，形成斷崖和階地
+    cam:[3.4,3.6,6.0],tgt:[0,0.1,0],
+    H(x,z,f){const up=ease(f),zc=0.95,tw=sm(-0.6,0.2,x);
+      if(z>zc)return Math.max(-1.1,lerp(0.85,0.3,tw)*up-0.1-(z-zc)*3.2);
+      let h=0.15+(0.3+1.05*up)*(0.55+0.45*fbm(x*0.8,z*0.8))*sm(0.95,-1.6,z);
+      h+=(1-tw)*(0.2+0.55*up)*sm(-0.3,0.3,z);
+      const step=lerp(-0.25,0.22,up);if(z>0.42)h=lerp(h,step,tw*sm(0.42,0.52,z));
+      return h},
+    col(x,z,h,f){const tw=sm(-0.6,0.2,x);if(h<-0.02)return COL.deep;if(z>0.93)return COL.cliff;if(z>0.45&&tw>0.5&&h<0.32)return COL.grass;return h>0.75?COL.forest:C(98,150,80)},
+    props(add){
+      for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.03,0.12),L([0x9fcf6a,0x8cc05a][i%2]));m.position.set(1.2+(i%2)*0.5,0.235,0.55+Math.floor(i/2)*0.14);add(m,1.15)}
+      for(let i=0;i<2;i++){const g=new THREE.Group();const w=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.08,0.1),L(0xf2ece0));g.add(w);const r=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.07,4),L(0xb5523b));r.rotation.y=Math.PI/4;r.position.y=0.07;g.add(r);g.position.set(2.3+i*0.3,0.27,0.6);add(g,1.2)}
+      const H=this.H.bind(this),rp=[],tp=[];
+      for(let x=-3;x<=3.001;x+=0.1){let z=0.74;if(x<0){z=0.96;while(z<1.5&&H(x,z,1)>0.42)z+=0.01}rp.push(new THREE.Vector3(x,Math.max(H(x,z,1),0.05)+0.035,z))}
+      const road=new THREE.CatmullRomCurve3(rp);add(new THREE.Mesh(new THREE.TubeGeometry(road,80,0.035,6),L(0x555555)),1.6);
+      for(let x=-0.15;x<=3.001;x+=0.1)tp.push(new THREE.Vector3(x,H(x,0.58,1)+0.03,0.58));
+      const rail=new THREE.CatmullRomCurve3(tp);add(new THREE.Mesh(new THREE.TubeGeometry(rail,60,0.02,6),L(0x1f2a37)),1.6);
+      const train=new THREE.Group();[0,1,2].forEach(i=>{const c=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.08,0.08),L(i?0xe9e4da:0x2f78b0));c.position.x=-i*0.22;train.add(c)});
+      add(train,1.65,null,(o,t)=>{const u=(t/7000)%1,p=rail.getPointAt(1-u),p2=rail.getPointAt(Math.max(0,1-u-0.01));o.position.set(p.x,p.y+0.05,p.z);o.lookAt(p2.x,p2.y+0.05,p2.z);o.rotateY(Math.PI/2)});
+      const tun=new THREE.Mesh(new THREE.TorusGeometry(0.08,0.035,6,12,Math.PI),L(0x6b5a48));tun.rotation.y=Math.PI/2;tun.position.set(-0.15,H(-0.15,0.58,1)+0.03,0.58);add(tun,1.6);
+    },
+    tags:[["斷崖",[-1.5,0.9,1.0],0.6],["階地（被抬升）",[2.1,0.6,0.62],0.6],["太平洋",[0,-0.1,1.8],0],["山脈",[-0.5,1.5,-1.2],0.3],["梯田",[1.0,0.38,0.85],1.15],["公路",[-1.6,0.65,1.05],1.6],["鐵路",[2.5,0.5,0.58],1.6],["隧道",[-0.15,0.5,0.58],1.6]]},
+   south:{ // 南部：溫暖海水讓珊瑚長成珊瑚礁
+    cam:[1.2,2.9,4.7],tgt:[0,-0.2,0.4],
+    H(x,z,f){if(z<-0.6)return 0.22+0.3*fbm(x*0.8,z*0.8)*sm(-0.6,-2,z);if(z<-0.2)return lerp(0.22,0.02,sm(-0.6,-0.2,z));
+      const reef=sm(0.1,0.5,z)*(1-sm(1.5,1.9,z));return -0.32+reef*ease(f)*0.18+0.04*fbm(x*2,z*2)},
+    col(x,z,h,f){if(h>0.15)return COL.grass;if(h>-0.03)return COL.sand;return C(214,198,150)},
+    clear:true,
+    props(add){
+      const cc=[0xf28b82,0xf7b267,0xffd166,0xc77dff,0xff8fab,0x7fd1ae];
+      for(let i=0;i<70;i++){const x=-2.7+Math.random()*5.4,z=0.25+Math.random()*1.4;const g=new THREE.Group();const c=cc[i%6];
+        const k=Math.floor(Math.random()*3);if(k===0){for(let j=0;j<4;j++){const b=new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.015,0.12,5),L(c));b.position.set((j-1.5)*0.03,0.06,0);b.rotation.z=(j-1.5)*0.35;g.add(b)}}
+        else{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(0.04+Math.random()*0.04,0),L(c));m.scale.y=0.7;g.add(m)}
+        g.userData.cx=x;g.userData.cz=z;g.userData.d=Math.random()*0.6;g.userData.sc=1.6+Math.random()*0.8;dyn.push({o:g,coral:true});scene.add(g)}
+      for(let i=0;i<6;i++){const f=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(0.04,8,6),L(0xffb347));b.scale.set(1.6,0.8,0.6);f.add(b);const tl=new THREE.Mesh(new THREE.ConeGeometry(0.03,0.05,4),L(0xffb347));tl.rotation.z=Math.PI/2;tl.position.x=-0.07;f.add(tl);
+        add(f,0.5,null,(o,t)=>{const a=t/3000+i*1.1;o.position.set(Math.cos(a)*(1.2+i*0.2),-0.14-(i%3)*0.04,0.9+Math.sin(a)*0.45);o.rotation.y=-a})}
+      for(let i=0;i<3;i++){const g=new THREE.Group();const w=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.09,0.12),L(0xf2ece0));g.add(w);const r=new THREE.Mesh(new THREE.ConeGeometry(0.13,0.08,4),L(0xb5523b));r.rotation.y=Math.PI/4;r.position.y=0.08;g.add(r);g.position.set(-2+i*0.35,0.3,-1.0);add(g,1.15)}
+      add(boat(0xc46a1f,0.55),1.2,o=>{o.position.set(-1.2,0.02,0.05)});
+      const sg=new THREE.Group();const s=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.24,0.04),L(0x2f8f5b));s.position.y=0.36;sg.add(s);const p=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.3,0.04),L(0x7a5a33));p.position.y=0.15;sg.add(p);sg.position.set(1.6,0.25,-0.9);add(sg,1.6);
+      for(let i=0;i<12;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(0.03,8,6),L(0xc8463d));b.position.set(-2.6+i*0.47,0.02,1.85);add(b,1.65)}
+      for(let i=0;i<8;i++){const pp=new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.015,0.06,6),L([0x2f78b0,0xffd166,0xc8463d][i%3]));pp.position.set(0.2+i*0.18,0.06,-0.35+(i%2)*0.08);add(pp,1.65)}
+      add(boat(0x2f78b0,0.7),1.7,null,(o,t)=>{const a=t/6000;o.position.set(Math.sin(a)*1.6,0.03,1.0+Math.cos(a)*0.3);o.rotation.y=-a});
+    },
+    tags:[["溫暖乾淨的海水",[-1.9,0.15,1.3],0.25],["珊瑚礁",[0.4,0.05,0.9],0.6],["漁村",[-1.65,0.65,-1.0],1.15],["國家公園",[1.6,0.85,-0.9],1.6],["保護區浮球",[0.6,0.2,1.85],1.65],["觀光船",[0,0.35,1.25],1.7]]}
+  };
+  const CAP={
+    west:["河川把泥沙帶到出海口，慢慢堆成沙洲，沙洲後面圍出潟湖。","早期移民搭小船在這裡登陸，利用海岸製鹽，在潟湖養殖牡蠣。","現在沿海還能看到許多魚塭和蚵架。"],
+    north:["海浪不斷拍打海岸，比較軟的岩石被侵蝕成凹進去的海灣，比較硬的岩石留下來成為凸出的岬角。","海灣可以躲避風雨，早期移民的船從這裡登陸。","現在海灣發展成漁港和海運港口，野柳地質公園吸引遊客觀光。"],
+    east:["板塊推擠讓陸地不斷抬升，海岸變得陡峭，形成斷崖；原本在海邊的平台被抬高，變成階地。","海岸陡峭，早期移民很難登陸；豐濱的居民在被抬升的階地上開墾梯田。","現在人們沿著海岸建造公路和鐵路，東部也保留了許多自然生態。"],
+    south:["南部屬於熱帶氣候，溫暖乾淨的海水讓珊瑚慢慢長大，形成珊瑚礁海岸。","早期這裡是靠海生活的小漁村。","現在設立國家公園保護珊瑚礁，也開發成觀光區，讓民眾體驗大自然。"]};
+  function boat(c,s){const b=new THREE.Group();const h=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.06,0.1),L(c===0xffffff?0x8a5a34:c));b.add(h);const sl=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.2,3),L(0xffffff));sl.position.y=0.13;b.add(sl);b.scale.setScalar(s/0.6);return b}
+  function strataTex(){const c=document.createElement("canvas");c.width=256;c.height=256;const g=c.getContext("2d");const cols=["#c9935c","#b47c49","#ddb07f","#a86e3e","#c58a55","#94633a"];let y=0,k=0;
+    while(y<256){const th=10+hash(k,3)*20;g.fillStyle=cols[k%cols.length];g.fillRect(0,y,256,th+1);g.fillStyle="rgba(0,0,0,.12)";g.fillRect(0,y+th-1,256,1.5);y+=th;k++}
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t}
+
+  /* ---------- 介面 ---------- */
+  function init(el){
+    box=el;box.innerHTML=`<div class="dio" style="position:relative"><canvas style="width:100%;display:block;border-radius:10px;background:linear-gradient(#cfe3ef,#f1f5f2);touch-action:none"></canvas><div class="dioOv" style="position:absolute;inset:0;pointer-events:none"></div><div class="dioStage"></div></div>
+      <div class="tline"><button class="ghost playBtn">▶ 播放</button><input type="range" min="0" max="200" value="0" aria-label="時間"><div class="ticks"></div></div><div class="dioLock"></div>
+      <div class="dioCap"></div>`;
+    canvas=box.querySelector("canvas");ovl=box.querySelector(".dioOv");
+    const rg=box.querySelector("input");rg.oninput=()=>{target=T=Math.min(maxT,rg.value/100);playing=false};
+    box.querySelector(".playBtn").onclick=()=>play();
+
+    R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;
+    cam=new THREE.PerspectiveCamera(38,1.5,0.1,60);ctrl=new THREE.OrbitControls(cam,canvas);ctrl.enableDamping=true;ctrl.enablePan=false;ctrl.minDistance=3.5;ctrl.maxDistance=11;ctrl.maxPolarAngle=Math.PI*0.48;
+    addEventListener("resize",resize);
+  }
+  let playing=false;
+  const AT=()=>K.at||[0,1,1.5],ST=()=>K.stages||["① 地形形成","② 早期利用","③ 現在的樣子"];
+  function play(){const at=AT().concat([2]);if(T>=Math.min(maxT,2)-0.01)T=0;playing=true;let nx=2;for(const a of at)if(a>T+0.01){nx=a;break}target=Math.min(maxT,nx===at[1]?at[1]:nx)}
+  function resize(){if(!R)return;const w=canvas.parentNode.clientWidth||400,h=Math.round(w*0.66);R.setSize(w,h,false);canvas.style.height=h+"px";cam.aspect=w/h;cam.updateProjectionMatrix()}
+  function load(key,opt){
+    if(!ok)return false;if(!R)return false;
+    K=DEF[key];K.key=key;lastStg=-1;choice=null;lastLive=-1;maxT=opt&&opt.max!==undefined?opt.max:2;
+    const tk=box.querySelector(".ticks");tk.innerHTML=ST().map((l,i)=>`<span data-t="${Math.round(AT()[i]*100)}">${l}</span>`).join("");
+    tk.querySelectorAll("span").forEach(sp=>sp.onclick=()=>{target=Math.min(maxT,+sp.dataset.t/100);playing=false});
+    box.querySelector(".dioLock").textContent=maxT<2&&opt&&opt.lockMsg?opt.lockMsg:"";T=0;target=1;playing=true;lastT=-1;dyn=[];tags.forEach(t=>t.el.remove());tags=[];
+    scene=new THREE.Scene();scene.fog=new THREE.Fog(0xe6eef2,12,24);
+    scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a5a,0.72));const d=new THREE.DirectionalLight(0xfff2dc,0.5);d.position.set(-4,8,6);scene.add(d);
+    geo=new THREE.PlaneGeometry(X1-X0,Z1-Z0,NX,NZ);geo.rotateX(-Math.PI/2);geo.setAttribute("color",new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count*3),3));
+    scene.add(new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true})));
+    const sm_=new THREE.MeshLambertMaterial({map:strataTex(),side:THREE.DoubleSide});
+    ["front","left","right","back"].forEach(k=>{const g=new THREE.BufferGeometry();wallG[k]=g;scene.add(new THREE.Mesh(g,sm_))});
+    const wm=new THREE.MeshLambertMaterial({color:K.clear?0x3fb6c9:0x2f7fb8,transparent:true,opacity:K.clear?0.32:0.5,depthWrite:false,side:THREE.DoubleSide});
+    ["front","left","right"].forEach(k=>{const g=new THREE.BufferGeometry();waterG[k]=g;g.userData.m=wm;const m=new THREE.Mesh(g,wm);m.renderOrder=1;scene.add(m)});
+    const sg=new THREE.PlaneGeometry(X1-X0,Z1-Z0,40,26);sg.rotateX(-Math.PI/2);
+    sea=new THREE.Mesh(sg,new THREE.MeshPhongMaterial({color:K.clear?0x5cc8d8:0x3d8fc6,transparent:true,opacity:K.clear?0.42:0.62,shininess:90,depthWrite:false}));sea.renderOrder=2;scene.add(sea);
+    // 泥沙／浪花粒子
+    const pg=new THREE.BufferGeometry();pg.setAttribute("position",new THREE.BufferAttribute(new Float32Array(160*3),3));
+    parts=new THREE.Points(pg,new THREE.PointsMaterial({color:K.waves?0xffffff:0x8a6a3a,size:0.06}));parts.userData.p=Array.from({length:K.waves?70:160},()=>newP());scene.add(parts);
+    K.props((o,from,setup,anim,until,ground,opt)=>{if(setup)setup(o);o.userData.only=opt&&opt.only;o.userData.hide=opt&&opt.hide;o.userData.from=from;o.userData.anim=anim;o.userData.until=until||9;o.userData.ground=ground;o.userData.base=o.position.clone();dyn.push({o});scene.add(o)},H_);
+    K.tags.forEach(([txt,p,from,until,only])=>{const el=document.createElement("div");el.className="dtag"+(from>=1?" use":"");el.textContent=txt;ovl.appendChild(el);tags.push({el,p:new THREE.Vector3(...p),from,until:until||9,only})});
+    cam.position.set(...K.cam);ctrl.target.set(...K.tgt);ctrl.update();
+    resize();rebuild(0);if(!raf)raf=requestAnimationFrame(loop);return true}
+  function newP(){if(K.waves){return {x:-3+Math.random()*6,z:1.0+Math.random()*0.6,v:0.3+Math.random()*0.3}}
+    if(K.silt){const[to0,to1]=K.silt.to();return {x:K.silt.from[0],z:K.silt.from[1]+(Math.random()-0.5)*0.15,tx:to0,tz:to1,k:0,v:0.15+Math.random()*0.2}}return null}
+  function rebuild(f){
+    const P=geo.attributes.position,Cc=geo.attributes.color;
+    for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),h=K.H(x,z,f);P.setY(i,h);let c=K.col(x,z,h,f,Math.max(T,AT()[Math.max(0,lastStg)])).clone();const n=0.9+0.2*fbm(x*6,z*6);c.multiplyScalar(n);Cc.setXYZ(i,c.r,c.g,c.b)}
+    P.needsUpdate=Cc.needsUpdate=true;geo.computeVertexNormals();
+    const wall=(g,pts)=>{const n=pts.length,pos=[],uv=[],idx=[];pts.forEach(([x,z,u])=>{const h=K.H(x,z,f);pos.push(x,h,z);uv.push(u/2,h/1.2)});pts.forEach(([x,z,u])=>{pos.push(x,BOT,z);uv.push(u/2,BOT/1.2)});
+      for(let i=0;i<n-1;i++)idx.push(i,n+i,i+1,i+1,n+i,n+i+1);g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals()};
+    const water=(g,pts)=>{const n=pts.length,pos=[],idx=[];pts.forEach(([x,z])=>pos.push(x,Math.min(0,K.H(x,z,f)),z));pts.forEach(([x,z])=>pos.push(x,0,z));for(let i=0;i<n-1;i++)idx.push(i,n+i,i+1,i+1,n+i,n+i+1);
+      g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals()};
+    const fr=[],bk=[],lf=[],rt=[];for(let i=0;i<=NX;i++){const x=X0+i*(X1-X0)/NX;fr.push([x,Z1,x]);bk.push([x,Z0,x])}for(let j=0;j<=NZ;j++){const z=Z0+j*(Z1-Z0)/NZ;lf.push([X0,z,z]);rt.push([X1,z,z])}
+    wall(wallG.front,fr);wall(wallG.back,bk);wall(wallG.left,lf);wall(wallG.right,rt);water(waterG.front,fr);water(waterG.left,lf);water(waterG.right,rt);
+  }
+  let last=0;
+  function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(0.05,(t-last)/1000);last=t;
+    if(!K||!canvas.offsetParent)return;
+    if(Math.abs(target-T)>0.001){const sp=T<1?0.25:(K.speed||0.6);T+=Math.sign(target-T)*Math.min(Math.abs(target-T),dt*sp);if(Math.abs(target-T)<0.002){T=target;if(playing&&T<2&&T>=1){playing=false}}}
+    const f=Math.min(1,T);let st0=0;AT().forEach((a,i)=>{if(T>=a-0.001)st0=i});
+    if(Math.abs(f-lastT)>0.004||lastT<0||st0!==lastStg||(K.live&&Math.abs(T-lastLive)>0.012)){lastLive=T;lastT=f;lastStg=st0;rebuild(f)}
+    box.querySelector("input").value=Math.round(T*100);
+    const at=AT();let stg=0;at.forEach((a,i)=>{if(T>=a-0.001)stg=i});
+    box.querySelectorAll(".ticks span").forEach((sp,i)=>{sp.classList.toggle("on",i===stg);sp.classList.toggle("lock",at[i]>maxT+0.001)});
+    const cap=box.querySelector(".dioCap");const txt=(K.cap||CAP[K.key])[stg];if(cap.textContent!==txt)cap.textContent=txt;
+    box.querySelector(".dioStage").textContent=ST()[stg]+(T<1?`　${Math.round(f*100)}%`:"");
+    if(K.water){const w=K.water(T,choice);sea.position.y=w.y||0;if(w.c)sea.material.color.copy(w.c);if(w.o)sea.material.opacity=w.o;['front','left','right'].forEach(k=>{if(w.c&&waterG[k].userData.m)waterG[k].userData.m.color.copy(w.c)})}
+    // 海浪
+    const sp=sea.geometry.attributes.position;for(let i=0;i<sp.count;i++){const x=sp.getX(i),z=sp.getZ(i);sp.setY(i,Math.sin(x*3+t/500)*0.012+Math.cos(z*4+t/650)*0.01)}sp.needsUpdate=true;
+    // 粒子：泥沙流向沙洲、浪花打向海岸
+    const pa=parts.geometry.attributes.position;parts.visible=T<1.02&&T>0.01;
+    if(parts.visible)parts.userData.p.forEach((q,i)=>{if(!q){pa.setXYZ(i,0,-9,0);return}
+      if(K.waves){q.z-=q.v*dt;const zc=K.zc(q.x,f);if(q.z<zc+0.05)Object.assign(q,newP());pa.setXYZ(i,q.x,0.03,q.z)}
+      else{q.k+=q.v*dt;if(q.k>=1)Object.assign(q,newP());const x=lerp(q.x,q.tx,q.k),z=lerp(q.z,q.tz,q.k*q.k);pa.setXYZ(i,x,Math.max(K.H(x,z,f),-0.05)+0.04,z)}});
+    pa.needsUpdate=true;
+    dyn.forEach(({o,coral})=>{if(coral){const s=clamp((f-o.userData.d)/0.4,0,1);o.visible=s>0.01;o.scale.setScalar(s*o.userData.sc);o.position.set(o.userData.cx,K.H(o.userData.cx,o.userData.cz,f),o.userData.cz);return}
+      const fr=o.userData.from,un=o.userData.until;let s=fr<1?clamp((T-fr)/0.3,0,1):clamp((T-fr)/0.15,0,1);if(un<9)s=Math.min(s,clamp((un-T)/0.12,0,1));
+      if(o.userData.only&&!(choice&&o.userData.only.includes(choice)))s=0;if(o.userData.hide&&choice&&o.userData.hide.includes(choice))s=Math.min(s,clamp((1.6-T)/0.1,0,1));o.visible=s>0.01;
+      if(o.visible){o.scale.setScalar(Math.max(0.01,ease(s))*(o.userData.s0||1));if(o.userData.ground!==undefined){const b=o.userData.base;o.position.y=K.H(b.x,b.z,f)+o.userData.ground}
+        if(o.userData.anim)o.userData.anim(o,t,T);
+        else if(o.userData.base&&o.userData.base.y===0){const b=o.userData.base;o.position.y=Math.max(K.H(b.x,b.z,f),-0.1)+0.11}}});
+    ctrl.update();R.render(scene,cam);
+    const W=canvas.clientWidth,Hh=canvas.clientHeight;
+    tags.forEach(g=>{const vis=T>=g.from&&T<g.until&&(g.from>0||T>0.3)&&(!g.only||(choice&&g.only.includes(choice)));if(!vis){g.el.style.display="none";return}const p=g.p.clone().project(cam);
+      g.el.style.display=p.z<1?"":"none";g.el.style.left=(p.x+1)/2*W+"px";g.el.style.top=(1-p.y)/2*Hh+"px"});
+  }
+  function set(v){target=Math.max(T,Math.min(maxT,v));playing=false}
+  function unlock(v){maxT=v===undefined?2:v;const l=box.querySelector(".dioLock");if(l&&maxT>=2)l.textContent=""}
+  // 依學生的選擇播放結果：回到問題發生的時間點，再往後演
+  function choose(id,from,cap){choice=id;maxT=2;T=from;lastT=-1;target=2;playing=false;if(cap)K.cap=K.cap.slice(0,-1).concat([cap]);const l=box.querySelector('.dioLock');if(l)l.textContent=''}
+  function H_(x,z,f){return K.H(x,z,f===undefined?1:f)}
+  function def(key,d){DEF[key]=d}
+  const kit={T:()=>T,choice:()=>choice,clamp,lerp,ease,sm,fbm,hash,C,COL,L,boat};
+  return {ok:()=>ok,init,load,choose,set,unlock,def,kit};
+})();
+
+/* ===== 5上 4-3 四個案子的小模型：① 開發 → ② 出了問題 → ③ 你的抉擇（a／b／c 各有不同結果） ===== */
+(function(){
+  if(typeof DIO==="undefined"||!DIO.ok())return;
+  const {clamp,lerp,ease,sm,fbm,hash,C,COL,L,boat,T:now,choice:ch}=DIO.kit;
+  const rnd=(i,k)=>hash(i*7.13+k,k*3.71+i),AT=[0,1,1.5],ST=["① 開發","② 出了問題","③ 你的抉擇"];
+  const G=()=>new THREE.Group();
+  const mesh=(g,c)=>new THREE.Mesh(g,typeof c==="number"?L(c):c);
+  const box=(w,h,d,c,y)=>{const m=mesh(new THREE.BoxGeometry(w,h,d),c);m.position.y=y===undefined?h/2:y;return m};
+  function wrap(...ms){const g=G();ms.forEach(m=>g.add(m));return g}
+  function tree(s,c){const a=mesh(new THREE.IcosahedronGeometry(0.075,1),c||0x4f8f4a);a.position.y=0.12;a.scale.y=1.2;const t=mesh(new THREE.CylinderGeometry(0.012,0.016,0.08,5),0x6b4a2e);t.position.y=0.04;const g=wrap(t,a);const o=wrap(g);g.scale.setScalar(s||1);return o}
+  function person(c){const b=mesh(new THREE.CylinderGeometry(0.022,0.03,0.09,6),c||0x2f78b0);b.position.y=0.045;const h=mesh(new THREE.SphereGeometry(0.025,8,6),0xf1c9a0);h.position.y=0.115;return wrap(b,h)}
+  function hotel(h,c,w){w=w||0.24;const g=wrap(box(w,h,0.2,c));for(let k=0.07;k<h-0.03;k+=0.075){const b=box(w+0.006,0.022,0.206,0x5c7f96,k);g.add(b)}g.add(box(w+0.03,0.02,0.23,0xb5523b,h+0.01));return g}
+  function house(w,r,s){const b=box(0.2,0.1,0.15,w||0xf2ece0);const rf=mesh(new THREE.ConeGeometry(0.16,0.09,4),r||0xb5523b);rf.rotation.y=Math.PI/4;rf.position.y=0.145;rf.scale.z=0.8;const g=wrap(b,rf);g.scale.setScalar(s||1);return wrap(g)}
+  function sign(c){return wrap(box(0.025,0.2,0.025,0x7a5a33),box(0.34,0.13,0.025,c||0x2f8f5b,0.24))}
+  function trash(i){const c=[0x4aa3c7,0xf2f2f2,0xd8583a,0xe3c04a,0x5fae6b][i%5];const m=i%2?mesh(new THREE.CylinderGeometry(0.02,0.02,0.075,6),c):mesh(new THREE.BoxGeometry(0.06,0.03,0.045),c);m.rotation.set(i,i*2,i%2?1.4:0.2);m.position.y=0.02;return wrap(m)}
+  function puff(c){return wrap(mesh(new THREE.SphereGeometry(0.1,10,8),new THREE.MeshLambertMaterial({color:c||0x777777,transparent:true,opacity:0.55,depthWrite:false})))}
+  function rainFall(){const n=260,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=-3+Math.random()*6;p[i*3+1]=Math.random()*2.4;p[i*3+2]=-2+Math.random()*4}
+    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p,3));return new THREE.Points(g,new THREE.PointsMaterial({color:0x3f7fb0,size:0.045,transparent:true,opacity:0.8}))}
+  const rainAnim=o=>{const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-0.075;if(y<0)y+=2.4;a.setY(i,y)}a.needsUpdate=true};
+  const at=(o,x,z)=>{o.position.set(x,0,z);return o};
+
+  /* ---------- 1. 廬山溫泉（課本 p.90） ---------- */
+  const rz=x=>0.2*Math.sin(x*1.1)+0.75;
+  const flood=()=>{const T=now();let y=0.13*sm(1.02,1.14,T)*(1-sm(1.3,1.45,T));if(ch()==="a")y=Math.max(y,0.17*sm(1.72,1.8,T)*(1-sm(1.9,1.98,T)));return y};
+  DIO.def("lushan",{speed:0.17,live:true,at:AT,stages:ST,cam:[1.5,3.5,5.5],tgt:[0.1,0.3,0.1],
+    cap:["廬山溫泉的水質好，塔羅灣溪兩側蓋起一間又一間溫泉飯店。","民國 97 年辛樂克颱風來襲，塔羅灣溪暴漲，重創廬山溫泉區，飯店倒塌在河床上。",""],
+    water:()=>({y:flood(),c:flood()>0.02?C(150,116,74):C(74,150,196),o:0.85}),
+    H(x,z,f){const T=now(),d=Math.abs(z-rz(x));const back=z<rz(x);let h=0.1+Math.max(0,d-0.45)*(back?0.72:0.22)*(0.55+0.95*fbm(x*0.9+2,z*0.9));
+      if(d<0.17)h=lerp(-0.08,h,sm(0.1,0.17,d));
+      const flat=sm(1.35,1.75,x)*sm(-0.35,-0.75,z);h=lerp(h,0.62,flat);                                       // 右後方：埔里 福興農場（示意）
+      const slump=Math.exp(-(((x+1.1)/0.6)**2))*sm(-0.1,-0.5,z)*sm(1.05,1.25,T)*(1-0.0);h-=slump*0.28*sm(0.3,0.9,h);return Math.min(h,1.9)},
+    col(x,z,h,f){const T=now(),d=Math.abs(z-rz(x));if(d<0.18)return COL.sand;
+      if(x>1.5&&z<-0.6)return C(168,198,110);
+      const scar=Math.exp(-(((x+1.1)/0.55)**2))*sm(-0.1,-0.4,z);if(scar>0.45&&T>1.08&&!((ch()==="c"||ch()==="b")&&T>1.7))return C(150,112,76);
+      if(d<0.42&&T<1.6)return C(186,180,160);return h>0.9?COL.forest:C(86,140,78)},
+    props(add){
+      const P=[[-2.4,1],[-1.8,-1],[-1.35,1],[-0.8,-1],[-0.35,1],[0.2,-1],[0.7,1],[1.15,-1],[1.8,1],[2.35,1]];
+      P.forEach(([x,s],i)=>{const h=0.26+rnd(i,2)*0.28,z=rz(x)+s*0.32,o=hotel(h,[0xf0e2c8,0xe9c9b0,0xdfe4ea,0xf3d9a4][i%4]);at(o,x,z);const fall=i%3!==2;
+        const tilt=(o,t,T)=>{const k=fall?sm(1.1,1.22,T):0;o.rotation.x=-s*k*(0.75+rnd(i,3)*0.5);o.position.y-=k*0.05;o.position.z=z-s*k*0.14};
+        add(o,0.08+i*0.075,null,tilt,1.56,0);
+        const o2=hotel(h*1.05,[0xf0e2c8,0xe9c9b0,0xdfe4ea,0xf3d9a4][i%4]);at(o2,x,z);
+        add(o2,1.55,null,(o,t,T)=>{const k=fall?sm(1.78,1.88,T):0;o.rotation.x=-s*k*(0.7+rnd(i,4)*0.5);o.position.y-=k*0.05;o.position.z=z-s*k*0.14},null,0,{only:"a"})});
+      [1,-1].forEach(s=>{for(let x=-2.9;x<=2.9;x+=0.2){const w=wrap(box(0.21,0.12,0.05,0xa9aca8));at(w,x,rz(x)+s*0.185);add(w,1.52,null,null,null,-0.02,{only:"a"})}});
+      const rn=rainFall();add(rn,1.0,null,rainAnim,1.36);const rn2=rainFall();add(rn2,1.7,null,rainAnim,1.93,undefined,{only:"a"});
+      for(let i=0;i<14;i++){const b=mesh(new THREE.DodecahedronGeometry(0.05+rnd(i,5)*0.05),0x8c7a66);b.position.y=0.03;const o=at(wrap(b),-1.7+rnd(i,6)*1.3,-0.35+rnd(i,7)*0.55);add(o,1.14,null,null,null,0,{hide:"bc"})}
+      for(let i=0;i<110;i++){const x=-2.9+rnd(i,8)*5.8,z=-1.9+rnd(i,9)*3.8,d=Math.abs(z-rz(x));if(d<0.62||(x>1.3&&z<-0.3))continue;const scar=Math.exp(-(((x+1.1)/0.55)**2))*sm(-0.1,-0.4,z)>0.4;add(at(tree(0.9+rnd(i,10)*0.5,i%2?0x3f7f48:0x4f8f4a),x,z),0,null,null,scar?1.1:null,0);if(scar)add(at(tree(0.8,0x6fae58),x,z),1.7,null,null,null,0,{only:"bc"})}
+      for(let i=0;i<20;i++){const x=-2.7+i*0.28,s=i%2?1:-1;add(at(tree(0.75,0x6fae58),x,rz(x)+s*0.36),1.66,null,null,null,0,{only:"bc"})}
+      for(let i=0;i<6;i++){const o=hotel(0.17+(i%2)*0.05,[0xf6efe0,0xe3edf0][i%2],0.3);add(at(o,1.75+(i%3)*0.42,-1.75+Math.floor(i/3)*0.5),1.6+i*0.02,null,null,null,0,{only:"c"})}
+      for(let i=0;i<7;i++)add(at(person([0xc8463d,0x2f78b0,0xe0a72e][i%3]),1.65+i*0.17,-0.98),1.74,null,null,null,0,{only:"c"});
+      add(at(sign(),2.7,-0.95),1.7,null,null,null,0,{only:"c"});
+      for(let i=0;i<5;i++)add(at(person([0xc8463d,0x2f78b0,0xe0a72e][i%3]),-0.6+i*0.42,rz(-0.6+i*0.42)+0.5),0.5,null,null,1.02,0);
+    },
+    tags:[["塔羅灣溪",[2.3,0.1,1.0],0.2],["溫泉飯店",[0.1,0.75,0.4],0.45,1.05],["溪水暴漲",[1.2,0.4,0.95],1.05,1.45],["飯店倒塌",[-0.6,0.5,0.75],1.18,1.5],["山崩",[-1.1,1.25,-1.0],1.12,1.5],
+      ["加高的堤防",[1.2,0.4,1.1],1.55,1.76,"a"],["飯店又受損",[-0.6,0.55,0.75],1.84,null,"a"],["山坡長出樹木",[-1.1,1.25,-1.0],1.72,null,"bc"],["業者沒有了工作",[0.4,0.45,0.75],1.72,null,"b"],["埔里 福興農場（示意）",[2.1,1.1,-1.5],1.66,null,"c"]]});
+
+  /* ---------- 2. 西南沿海（課本 p.91） ---------- */
+  const sink=(x,z)=>{const T=now(),c=ch();let k=sm(1.0,1.4,T);if(c==="a")k+=0.55*sm(1.55,1.95,T);return k*0.2*Math.exp(-(((x+0.4)/1.9)**2)-(((z-0.1)/1.25)**2))};
+  const fieldZone=(x,z)=>z<-0.35;
+  DIO.def("yunlin",{speed:0.17,live:true,at:AT,stages:ST,cam:[-1.6,3.0,5.9],tgt:[0,-0.3,0.2],
+    cap:["西南沿海發展養殖漁業，養魚需要很多水，人們就用馬達抽取地下水。","抽取太多地下水，地底被抽空的地方撐不住，地層慢慢下陷。房子愈來愈低，遇到大雨就容易淹水。",""],
+    H(x,z,f){if(z>1.25)return Math.max(-0.16,0.1-(z-1.25)*0.8);return 0.13+0.012*fbm(x*2,z*2)-sink(x,z)},
+    col(x,z,h,f){const T=now(),c=ch();if(h<-0.01)return C(150,140,110);if(z>1.12)return COL.sand;if(c==="c"&&T>1.6&&fieldZone(x,z))return C(170,150,84);if(c==="b"&&T>1.6)return C(176,176,120);return fieldZone(x,z)?C(150,190,96):C(188,188,150)},
+    props(add,H){
+      // 地下水層（畫在前方切面）：抽得愈多愈薄
+      const aq=wrap(box(5.96,0.5,0.03,0x2f8fd0,-0.25));
+      add(aq,0.02,o=>{o.position.set(0,-0.45,2.02)},(o,t,T)=>{const c=ch();let k=1-0.35*sm(0.35,1,T)-0.4*sm(1,1.4,T);if(c==="a")k-=0.18*sm(1.55,1.9,T);if(c==="b")k+=0.25*sm(1.6,2,T);if(c==="c")k+=0.2*sm(1.6,2,T);o.scale.set(1,Math.max(0.05,k),1);o.position.y=-0.95+0.5*k});
+      const PD=[];for(let r=0;r<2;r++)for(let q=0;q<6;q++)PD.push([-2.45+q*0.92,0.05+r*0.62,r*6+q]);
+      PD.forEach(([x,z,i])=>{const w=box(0.62,0.05,0.38,0x4f9ac0);w.position.y=0.028;const g=wrap(box(0.74,0.045,0.5,0xb9a77a),w);const extra=i%2;
+        add(at(g,x,z),0.15+i*0.05,null,null,null,0.0,{hide:extra?"bc":"b"});
+        const pump=wrap(box(0.05,0.16,0.05,0x5a6a78),box(0.1,0.03,0.03,0x5a6a78,0.16));const jet=mesh(new THREE.SphereGeometry(0.022,8,6),0x9fd8f5);const p2=wrap(pump,jet);
+        add(at(p2,x+0.33,z-0.2),0.2+i*0.05,null,(o,t)=>{const k=((t/500)+i*0.3)%1;jet.position.set(-0.05-k*0.1,0.16-k*k*0.12,0.0)},null,0,{hide:extra?"bc":"b"})});
+      const pipe=(x)=>{const m=mesh(new THREE.CylinderGeometry(0.022,0.022,0.85,8),0x5a6a78);m.position.set(x,-0.33,2.05);return m};
+      [-2,-0.7,0.6,1.9].forEach((x,i)=>add(wrap(pipe(x)),0.3+i*0.05,null,null,null,undefined,{hide:i%2?"bc":"b"}));
+      const HS=[[-2.2,-0.7],[-1.5,-1.0],[-0.9,-0.62],[-0.2,-0.95],[0.5,-0.65],[1.2,-1.0],[1.9,-0.7],[-0.5,-1.45]];
+      HS.forEach(([x,z],i)=>{const o=house([0xf2ece0,0xe6d3b8,0xd9dfe2][i%3],[0xb5523b,0x8b4a3a][i%2],1.15);add(at(o,x,z),0.05,null,(o,t,T)=>{const k=sm(1.1,1.4,T)*(i%2?1:0.4);o.rotation.z=(i%3-1)*0.12*k;o.position.y-=0.03*k;if(ch()==="a")o.position.y+=0.075*sm(1.52,1.65,T)},null,0);
+        if(ch)add(at(wrap(box(0.36,0.09,0.3,0xa9aca8)),x,z),1.55,null,null,null,-0.02,{only:"a"})});
+      for(let x=-2.9;x<=2.95;x+=0.3){add(at(wrap(box(0.31,0.17,0.09,0xa9aca8)),x,1.16),1.52,null,null,null,-0.01,{only:"a"})}
+      for(let i=0;i<150;i++){const x=-2.85+(i%25)*0.235,z=-1.85+Math.floor(i/25)*0.24;if(HS.some(h=>Math.hypot(h[0]-x,h[1]-z)<0.24))continue;const s=mesh(new THREE.CylinderGeometry(0.006,0.008,0.13,4),0x7f9a4a);s.position.y=0.065;const hd=mesh(new THREE.SphereGeometry(0.026,6,5),0x9c4a2c);hd.position.y=0.15;hd.scale.y=1.6;add(at(wrap(s,hd),x,z),1.62+rnd(i,3)*0.12,null,null,null,0,{only:"c"})}
+      for(let i=0;i<6;i++)add(at(person([0xc8463d,0x2f78b0,0xe0a72e][i%3]),-2.0+i*0.75,-0.35),0.4,null,null,null,0.0,{hide:"b"});
+      const rn=rainFall();add(rn,1.18,null,rainAnim,1.46);
+      for(let i=0;i<9;i++){const r=mesh(new THREE.ConeGeometry(0.02,0.16,4),0x6fae58);r.position.y=0.07;const w=mesh(new THREE.SphereGeometry(0.03,8,6),0xffffff);w.scale.set(1.5,.8,.7);w.position.set(0.05,0.17,0);add(at(i%3?wrap(r):wrap(r,w),2.3+(i%3)*0.22,-0.2+Math.floor(i/3)*0.3),1.72,null,null,null,0,{only:"c"})}
+      const cl=sign(0xc8463d);add(at(cl,0.2,0.85),1.6,null,null,null,0,{only:"b"});
+    },
+    tags:[["養殖魚塭",[-1.0,0.42,0.4],0.3,1.05],["抽水馬達",[1.6,0.5,0.1],0.5,1.05],["地下水層",[-1.4,-0.72,2.05],0.2],["地下水變少",[1.2,-0.42,2.05],1.05,1.5],["地層下陷、淹水",[-0.4,0.6,-0.5],1.2,1.5],
+      ["墊高房子和堤防",[1.2,0.55,-0.9],1.56,null,"a"],["繼續下陷",[-0.6,0.35,0.3],1.78,null,"a"],["全面禁止養殖",[0.2,0.6,0.85],1.62,null,"b"],["改種高粱",[-1.2,0.55,-1.4],1.68,null,"c"],["魚塭減少",[-0.4,0.35,0.6],1.74,null,"c"]]});
+
+  /* ---------- 3. 高雄 愛河（課本 p.92） ---------- */
+  const inR=(z,w)=>Math.abs(z-0.35)<w;
+  const dirty=()=>{const T=now(),c=ch();let k=sm(0.55,1.1,T);if(c==="b")k-=0.22*sm(1.6,1.9,T);if(c==="c")k-=sm(1.62,1.95,T);return clamp(k,0,1)};
+  DIO.def("love",{speed:0.17,live:true,at:AT,stages:ST,cam:[0.8,3.6,5.6],tgt:[0,0.05,0.1],
+    cap:["100 多年前，日本人把愛河拓寬，在岸邊裝設路燈、設置公園，愛河有交通運輸和休憩的功能。後來城市發展，人口和工廠愈來愈多。","地下汙水道還沒有全面普及，工廠和家庭的廢水直接排進愛河，河水變得又髒又臭。",""],
+    water:()=>{const k=dirty();return {c:C(lerp(70,74,k),lerp(158,70,k),lerp(204,46,k)),o:lerp(0.7,0.93,k)}},
+    H(x,z){const d=Math.abs(z-0.35);return d<0.62?lerp(-0.28,0.13,sm(0.5,0.6,d)):0.13},
+    col(x,z,h){if(h<0.05)return COL.bed;const T=now(),d=Math.abs(z-0.35);if(d<0.95){if(ch()==="c"&&T>1.65)return C(120,186,96);return T<0.55?C(132,182,92):C(176,174,164)}return T<0.5?C(168,190,120):C(190,188,180)},
+    props(add){
+      for(let i=0;i<9;i++)[-0.36,1.06].forEach((z,s)=>{const x=-2.7+i*0.66;const p=mesh(new THREE.CylinderGeometry(0.01,0.012,0.26,6),0x3a3f46);p.position.y=0.13;const b=mesh(new THREE.SphereGeometry(0.03,8,6),0xffe39a);b.position.y=0.27;add(at(wrap(p,b),x,z),0.1+i*0.02,null,null,null,0);
+        add(at(tree(0.95),x+0.33,z),0.05,null,null,s?1.0:0.7,0);add(at(tree(1.05,0x5fa552),x+0.33,z),1.64+i*0.015,null,null,null,0,{only:"c"})});
+      for(let i=0;i<3;i++)add(boat(0x8a5a34,0.6),0.05,null,(o,t)=>{const u=((t/16000)+i/3)%1;o.position.set(-2.8+u*5.6,0.03,0.2+i*0.16)},0.95);
+      for(let i=0;i<8;i++)add(at(house(0xe9dcc4,0x8b4a3a,1),-2.6+i*0.74,-0.85),0.0,null,null,0.6,0);
+      for(let i=0;i<22;i++){const x=-2.75+(i%11)*0.55,z=-0.85-Math.floor(i/11)*0.62,h=0.35+rnd(i,2)*0.75;add(at(hotel(h,[0xdfe4ea,0xe9e4da,0xcfd6dc][i%3],0.26),x,z),0.45+rnd(i,3)*0.45,null,null,null,0)}
+      const F=[-2.1,-0.2,1.8];F.forEach((x,i)=>{const c=mesh(new THREE.CylinderGeometry(0.04,0.055,0.55,10),0x9c5a3c);c.position.set(0.2,0.28,0);add(at(wrap(box(0.6,0.24,0.3,0xb9a58c),c),x,1.55),0.55+i*0.08,null,null,null,0);
+        for(let k=0;k<3;k++)add(puff(0x6f6f6f),0.7+i*0.05,null,(o,t)=>{const u=((t/3600)+k/3+i*0.2)%1;o.position.set(x+0.2+u*0.3,0.72+u*0.7,1.55);o.scale.setScalar(0.4+u*0.9)},null,undefined,{hide:"c"})});
+      // 排水口：流出廢水（選 c 後改接到地下汙水道）
+      [[-2.1,1],[-0.2,1],[1.8,1],[-1.3,-1],[0.5,-1],[2.2,-1]].forEach(([x,s],i)=>{const p=mesh(new THREE.CylinderGeometry(0.05,0.05,0.22,10),0x6b7075);p.rotation.x=Math.PI/2;const f=mesh(new THREE.CylinderGeometry(0.035,0.05,0.16,8),0x5d5230);f.position.set(0,-0.08,-s*0.12);add(wrap(p,f),0.72+i*0.03,o=>o.position.set(x,0.06,0.35+s*0.56),null,null,undefined,{hide:"c"})});
+      for(let i=0;i<34;i++)add(trash(i),0.85+rnd(i,4)*0.25,null,(o,t)=>{const u=(rnd(i,5)+t/60000)%1;o.position.set(-2.85+u*5.7,0.0+Math.sin(t/600+i)*0.01,-0.1+rnd(i,6)*0.9)},null,undefined,{hide:"abc"});
+      for(let i=0;i<5;i++)add(at(person([0xc8463d,0x2f78b0,0xe0a72e][i%3]),-1.8+i*0.9,1.2),0.1,null,null,0.95,0);
+      // a：把河蓋起來變馬路
+      add(wrap(box(6,0.05,1.3,0x5a5d61,0)),1.55,o=>o.position.set(0,0.17,0.35),null,null,undefined,{only:"a"});
+      for(let i=0;i<9;i++)add(wrap(box(0.3,0.052,0.03,0xf2f2f2,0)),1.58,o=>o.position.set(-2.7+i*0.67,0.176,0.35),null,null,undefined,{only:"a"});
+      for(let i=0;i<10;i++)add(wrap(box(0.24,0.1,0.13,[0xc8463d,0xffd166,0x2f78b0,0xffffff][i%4],0.05)),1.62,null,(o,t)=>{const r=i%2,u=((t/9000)+i/10)%1;o.position.set(r?-2.85+u*5.7:2.85-u*5.7,0.2,r?0.64:0.08)},null,undefined,{only:"a"});
+      // b：清潔船撈垃圾
+      for(let i=0;i<2;i++)add(boat(0x2f8f5b,0.8),1.55,null,(o,t)=>{const u=((t/12000)+i/2)%1;o.position.set(-2.7+u*5.4,0.03,0.15+i*0.4)},null,undefined,{only:"b"});
+      for(let i=0;i<7;i++)add(trash(i+3),1.8+i*0.02,null,(o,t)=>{const u=(rnd(i,8)+t/50000)%1;o.position.set(-2.85+u*5.7,0,rnd(i,9)*0.8)},null,undefined,{only:"b"});
+      // c：前方切面看得到地下汙水道、龍舟、遊客
+      const sw=mesh(new THREE.CylinderGeometry(0.1,0.1,5.96,14),0xd98a3a);sw.rotation.z=Math.PI/2;add(wrap(sw),1.55,o=>o.position.set(0,-0.55,2.02),null,null,undefined,{only:"c"});
+      F.concat([-1.2,0.8]).forEach((x,i)=>{const d=mesh(new THREE.CylinderGeometry(0.035,0.035,0.6,8),0xd98a3a);add(wrap(d),1.57,o=>o.position.set(x,-0.2,2.02),null,null,undefined,{only:"c"})});
+      for(let i=0;i<3;i++){const h=box(0.75,0.06,0.12,[0xc8463d,0x2f78b0,0xe0a72e][i],0.03);const g=wrap(h);for(let k=0;k<5;k++){const p=person(0xffffff);p.scale.setScalar(0.7);p.position.set(-0.28+k*0.14,0.05,0);g.add(p)}add(g,1.78,null,(o,t)=>{const u=((t/(9000+i*700)))%1;o.position.set(-2.6+u*5.2,0.02,0.02+i*0.32)},null,undefined,{only:"c"})}
+      for(let i=0;i<12;i++)add(at(person([0xc8463d,0x2f78b0,0xe0a72e,0x7a5cc8][i%4]),-2.6+i*0.47,1.24),1.76,null,null,null,0,{only:"c"});
+    },
+    tags:[["愛河",[-2.3,0.2,0.35],0.1],["公園、路燈",[0.4,0.5,1.0],0.1,0.6],["工廠、高樓增加",[-0.2,1.25,-0.9],0.65,1.05],["廢水排進河裡",[-0.2,0.35,0.9],0.85,1.5],
+      ["河變成馬路",[0.4,0.4,0.35],1.6,null,"a"],["底下的水還是髒的",[-1.3,0.35,1.0],1.75,null,"a"],["撈垃圾",[-0.6,0.35,0.3],1.6,null,"b"],["廢水還在排",[1.8,0.35,0.9],1.75,null,"b"],["地下汙水道",[1.4,-0.4,2.05],1.6,null,"c"],["河岸變親水空間",[-0.6,0.55,1.0],1.8,null,"c"]]});
+
+  /* ---------- 4. 臺灣的海岸（課本 p.93） ---------- */
+  const zc=x=>0.35+0.14*Math.sin(x*1.1+0.6);
+  DIO.def("beach",{speed:0.17,live:true,at:AT,stages:ST,cam:[2.7,3.4,5.4],tgt:[0,0,0.1],
+    cap:["海岸有乾淨的沙灘和海水，吸引愈來愈多遊客，業者也開始在岸邊蓋飯店。","廢棄物汙染、海岸人工化和過度開發，傷害了海岸的天然資源和生態，很難復原。",""],
+    H(x,z){const e=zc(x)-(ch()==="a"?0.28*sm(1.6,1.95,now()):0);if(z>e)return Math.max(-0.75,-(z-e)*0.42);const d=e-z;return Math.min(0.02+d*0.16,0.17)+sm(0.95,2,d)*0.5*(0.6+0.6*fbm(x*0.9,z*0.9))},
+    col(x,z,h){if(h<0)return C(206,190,142);const d=zc(x)-z;return d<0.95?COL.sand:h>0.45?COL.forest:COL.grass},
+    props(add){
+      for(let i=0;i<60;i++){const x=-2.9+rnd(i,1)*5.8,z=-1.95+rnd(i,2)*1.3;if(zc(x)-z<1.0)continue;add(at(tree(0.95+rnd(i,3)*0.4,i%2?0x3f7f48:0x5fa552),x,z),0,null,null,Math.abs(x)<2.2&&z>-1.25?0.55+rnd(i,4)*0.3:null,0)}
+      const HX=[-2.0,-1.2,-0.4,0.5,1.3,2.1];HX.forEach((x,i)=>add(at(hotel(0.38+rnd(i,5)*0.35,[0xf0e2c8,0xdfe4ea,0xe9c9b0][i%3],0.42),x,zc(x)-1.12),0.35+i*0.09,null,null,null,0,i%2?{hide:"c"}:{}));
+      [-1.6,0.05,0.9,1.75].forEach((x,i)=>add(at(hotel(0.75+rnd(i,6)*0.35,[0xe9c9b0,0xf0e2c8][i%2],0.4),x,zc(x)-0.8),1.56+i*0.03,null,null,null,0,{only:"a"}));
+      for(let i=0;i<10;i++){const u=mesh(new THREE.ConeGeometry(0.11,0.06,10),[0xc8463d,0xffd166,0x2f78b0][i%3]);u.position.y=0.2;const s=mesh(new THREE.CylinderGeometry(0.007,0.007,0.2,5),0xffffff);s.position.y=0.1;add(at(wrap(s,u),-2.6+i*0.56,zc(-2.6+i*0.56)-0.45),0.15+i*0.03,null,null,null,0,{hide:"b"})}
+      for(let i=0;i<14;i++){const x=-2.7+i*0.41;add(at(person([0xc8463d,0x2f78b0,0xe0a72e,0x7a5cc8][i%4]),x,zc(x)-0.25-(i%3)*0.12),0.1+i*0.02,null,null,1.15,0)}
+      const tetra=()=>{const g=G();[[0,1,0],[.94,-.33,0],[-.47,-.33,.82],[-.47,-.33,-.82]].forEach(v=>{const m=mesh(new THREE.CylinderGeometry(0.028,0.04,0.13,7),0x9da09c);const d=new THREE.Vector3(...v);m.position.copy(d.clone().multiplyScalar(0.055));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(m)});return wrap(g)};
+      for(let i=0;i<24;i++){const x=0.5+(i%12)*0.21,z=zc(x)+0.05+Math.floor(i/12)*0.13;const o=tetra();o.children[0].rotation.y=i;add(at(o,x,z),0.7+rnd(i,7)*0.3,null,null,null,0.08)}
+      for(let i=0;i<24;i++){const x=-2.85+(i%16)*0.21,z=zc(x)-0.2+Math.floor(i/16)*0.13;const o=tetra();o.children[0].rotation.y=i;add(at(o,x,z),1.58+rnd(i,8)*0.1,null,null,null,0.09,{only:"a"})}
+      for(let i=0;i<80;i++){const x=-2.85+rnd(i,9)*5.7,z=zc(x)-0.08-rnd(i,10)*0.6;add(at(trash(i),x,z),1.0+rnd(i,11)*0.25,null,null,null,0.01,{hide:"c"})}
+      for(let i=0;i<26;i++)add(trash(i),1.02+rnd(i,12)*0.2,null,(o,t)=>{o.position.set(-2.8+rnd(i,13)*5.6+Math.sin(t/2600+i)*0.08,0.0+Math.sin(t/700+i)*0.012,0.75+rnd(i,14)*1.1)},null,undefined,{hide:"c"});
+      for(let i=0;i<24;i++){const x=-2.85+i*0.25;add(at(wrap(box(0.02,0.2,0.02,0x7a5a33),box(0.25,0.02,0.015,0xc8463d,0.15)),x,zc(x)-0.72),1.54,null,null,null,0,{only:"b"})}
+      add(at(sign(0xc8463d),0.2,-0.12),1.58,null,null,null,0,{only:"b"});
+      for(let i=0;i<14;i++)add(trash(i+7),1.75+rnd(i,15)*0.15,null,(o,t)=>{const u=((t/11000)+rnd(i,16))%1,x=-2.7+rnd(i,17)*5.4;o.position.set(x,0.01,lerp(1.9,zc(x)+0.02,u))},null,undefined,{only:"b"});
+      for(let i=0;i<14;i++){const x=-2.7+i*0.41,p=person([0x2f8f5b,0x2f78b0,0xe0a72e][i%3]);const bag=mesh(new THREE.SphereGeometry(0.035,8,6),0xf5f5f0);bag.position.set(0.05,0.04,0);p.add(bag);add(at(p,x,zc(x)-0.2-(i%3)*0.14),1.56+i*0.01,null,null,null,0,{only:"c"})}
+      for(let i=0;i<14;i++){const x=-2.7+i*0.42;add(at(tree(0.8,0x6fae58),x,zc(x)-0.95),1.72+rnd(i,18)*0.1,null,null,null,0,{only:"c"})}
+      add(at(sign(),-1.0,-0.42),1.66,null,null,null,0,{only:"c"});
+      for(let i=0;i<6;i++){const b=mesh(new THREE.SphereGeometry(0.045,8,6),0xffb347);b.scale.set(1.6,.8,.6);const tl=mesh(new THREE.ConeGeometry(0.03,0.05,4),0xffb347);tl.rotation.z=Math.PI/2;tl.position.x=-0.08;const mk=()=>wrap(b.clone(),tl.clone());const an=(o,t)=>{const a=t/3200+i;o.position.set(Math.cos(a)*(1+i*0.25),-0.12,1.45+Math.sin(a)*0.3);o.rotation.y=-a};add(mk(),0.05,null,an,1.05);add(mk(),1.75,null,an,null,undefined,{only:"c"})}
+    },
+    tags:[["乾淨的沙灘",[-1.8,0.35,0.1],0.05,0.95],["岸邊飯店增加",[0.3,0.95,-0.8],0.55,1.05],["海岸人工化（消波塊）",[1.8,0.35,0.55],0.85,1.5],["廢棄物",[-1.0,0.3,0.15],1.08,1.5],
+      ["蓋更多飯店",[0.3,1.45,-0.5],1.6,null,"a"],["沙灘愈來愈小",[-1.6,0.35,0.2],1.8,null,"a"],["封閉海岸",[0.2,0.5,-0.2],1.6,null,"b"],["垃圾還是漂上岸",[-1.4,0.3,0.7],1.8,null,"b"],["淨灘",[-1.8,0.4,0.0],1.6,null,"c"],["整體管理與永續規劃",[-0.6,0.62,-0.5],1.72,null,"c"]]});
+})();
+
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>教師成績後台｜地形時光機・海岸探險家</title>
+<title>教師成績後台｜第四單元 土地的利用與變遷</title>
 <style>
 body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;margin:0;background:#f4f1ea;color:#1f2a37;font-size:16px}
 .wrap{max-width:1150px;margin:0 auto;padding:16px}
@@ -36,13 +36,17 @@ th{background:#efe9dc;position:sticky;top:0}
 .kid.idle{opacity:.55}
 .kid.stuck{border-color:#c8463d}
 .legend{font-size:.9em;color:#5e6b63}
+.reasons{display:grid;gap:8px}
+.reasons div{background:#fff;border:2px solid #d9d2c3;border-radius:12px;padding:8px 12px;line-height:1.6}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.tally .stat{text-align:left}.tally p{margin:6px 0 0;font-size:.92em}.tally .bar i{background:#2b6cb0}.tally .bar.real i{background:#2f8f5b}
 </style>
 </head>
 <body>
 <div class="wrap">
  <h1>教師成績後台</h1>
  <div class="panel row">
-  <label>課程 <select id="lesson"><option value="land">4-1 地形時光機</option><option value="coast">4-2 海岸探險家</option></select></label>
+  <label>課程 <select id="lesson"><option value="land">4-1 地形時光機</option><option value="coast">4-2 海岸探險家</option><option value="decide">4-3 家園決策局</option></select></label>
   <label>密碼 <input id="key" type="password" size="10"></label>
   <label>班級 <input id="cls" inputmode="numeric" maxlength="3" size="4" placeholder="例：501"></label>
   <label><input type="checkbox" id="best" checked style="width:auto"> 每人只看最高分</label>
@@ -63,19 +67,31 @@ th{background:#efe9dc;position:sticky;top:0}
   <h3 style="margin:14px 0 6px">各關平均得分率（紅色＝全班較弱，可以回頭再講一次）</h3>
   <div class="stats" id="lvStats"></div>
  </div>
+ <div class="panel" id="choicePanel" style="display:none">
+  <h3 style="margin:0 0 4px">全班最後的決定</h3>
+  <p class="legend" style="margin:0 0 10px">綠色＝臺灣實際的做法（課本）。括號是第一次就選它的人數。</p>
+  <div class="tally" id="tally"></div>
+  <h3 style="margin:16px 0 8px">學生寫的理由</h3>
+  <div class="reasons" id="reasons"></div>
+ </div>
  <div class="panel scroll"><table id="tbl"><tr><td>輸入密碼後按「讀取成績」</td></tr></table></div>
 </div>
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbzkl8J_lPETpaYzuZ5nWONhBFOeKwA6sWUqluyxibK7oklptiTfD3U_paKlwDNydPDY/exec"; // ← 和 index.html 同一個網址
 // 兩課共用同一個後台：試算表欄位用 SLOT 的名稱，畫面上顯示 LV 的名稱
-const SLOT=['序章','山地','丘陵','台地','盆地','平原'], MARK='海岸4-2';
-const LESSONS={land:{title:'地形時光機',LV:SLOT,MAX:[10,18,18,18,18,18]},coast:{title:'海岸探險家',LV:['西部海岸','北部海岸','東部海岸','南部海岸','統整'],MAX:[20,20,20,20,20]}};
-let LK=location.hash==="#coast"?"coast":"land";
-const isCoast=r=>String(r['平原排序'])===MARK, isCoastLive=p=>String(p.mode||'').includes('海岸');
+const SLOT=['序章','山地','丘陵','台地','盆地','平原'], MARKS={coast:'海岸4-2',decide:'抉擇4-3'};
+const LESSONS={land:{title:'地形時光機',LV:SLOT,MAX:[10,18,18,18,18,18]},coast:{title:'海岸探險家',LV:['西部海岸','北部海岸','東部海岸','南部海岸','統整'],MAX:[20,20,20,20,20]},
+ decide:{title:'家園決策局',LV:['廬山溫泉','西南沿海','愛河','臺灣的海岸','統整與理由'],MAX:[20,20,20,20,20]}};
+// 4-3 三個做法的名稱，要和 decide/index.html 的 CASES 一致（c＝課本的做法）
+const CH=[{a:'在原地重建',b:'全部拆除，不再營業',c:'輔導業者搬到安全的地方'},{a:'把房子和堤防墊高',b:'立刻全面禁止養殖',c:'鼓勵改種用水少的作物'},{a:'把河蓋起來變成馬路',b:'派清潔船撈垃圾',c:'興建汙水下水道，改造河岸'},{a:'多蓋飯店吸引遊客',b:'把整個海岸封起來',c:'整體管理，大家一起淨灘減塑'}];
+let LK=LESSONS[location.hash.slice(1)]?location.hash.slice(1):"land";
+const rowKind=r=>Object.keys(MARKS).find(k=>String(r['平原排序'])===MARKS[k])||'land';
+const liveKind=p=>{const m=String(p.mode||'');return m.includes('海岸')?'coast':m.includes('抉擇')?'decide':'land'};
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let data=[];
 const $=id=>document.getElementById(id);
 try{$("key").value=localStorage.getItem("lf-key")||""}catch(e){}
-$("lesson").value=LK;$("lesson").onchange=()=>{LK=$("lesson").value;history.replaceState(null,"",LK==="coast"?"#coast":"#");seen={};if(data.length)render();if($("key").value)loadLive()};
+$("lesson").value=LK;$("lesson").onchange=()=>{LK=$("lesson").value;history.replaceState(null,"",LK==="land"?"#":"#"+LK);seen={};if(data.length)render();if($("key").value)loadLive()};
 $("load").onclick=()=>load();$("best").onchange=render;
 
 /* ===== 即時進度 ===== */
@@ -88,7 +104,7 @@ function loadLive(){
     if(!j.ok)throw new Error(j.error||"讀取失敗");
     $("livePanel").style.display="";
     const now=j.now||Date.now();
-    const LV=LESSONS[LK].LV;const list=(j.list||[]).filter(p=>isCoastLive(p)===(LK==="coast")).sort((a,b)=>String(a.seat).localeCompare(String(b.seat)));
+    const LV=LESSONS[LK].LV;const list=(j.list||[]).filter(p=>liveKind(p)===LK).sort((a,b)=>String(a.seat).localeCompare(String(b.seat)));
     list.forEach(p=>{const k=p.seat+"-"+p.level;if(!seen[p.seat]||seen[p.seat].k!==k)seen[p.seat]={k,t:p.t}});
     const fin=list.filter(p=>p.finished).length;
     $("liveInfo").textContent=`${$("cls").value} 班｜上線 ${list.length} 人／已交卷 ${fin} 人｜更新 ${new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}`;
@@ -96,7 +112,7 @@ function loadLive(){
       const idle=!p.finished&&now-p.t>60000, stuck=!p.finished&&!idle&&seen[p.seat]&&now-seen[p.seat].t>300000;
       const name=p.seat==="00"?"大螢幕":String(p.seat).startsWith("G")?`第 ${p.group||+String(p.seat).slice(1)} 組`:`${+p.seat} 號`;
       const bars=LV.map((n,i)=>`<i class="${i<p.doneN?'d':(i===p.level&&!p.finished?'c':'')}" title="${n}"></i>`).join("");
-      const where=p.finished?(p.early?"提早交卷":"已交卷"):`${LK==="coast"?(p.level<4?"第 "+(p.level+1)+" 站":"最後"):p.level===0?"序章":"第 "+p.level+" 關"}・${p.levelName}`;
+      const where=p.finished?(p.early?"提早交卷":"已交卷"):`${LK!=="land"?(p.level<4?"第 "+(p.level+1)+(LK==="coast"?" 站":" 案"):"最後"):p.level===0?"序章":"第 "+p.level+" 關"}・${p.levelName}`;
       return `<div class="kid ${p.finished?'fin':''} ${idle?'idle':''} ${stuck?'stuck':''}"><h4><span>${name}</span><span>${p.score} 分</span></h4>
         <div class="lv">${bars}</div><small>${where}<br>${Math.floor(p.sec/60)} 分 ${p.sec%60} 秒・錯 ${p.errors} 次${p.members&&p.members.length?`<br>組員 ${p.members.join("、")}`:""}</small></div>`}).join("")
       :'<p class="legend">這個班目前還沒有學生開始遊戲。</p>';
@@ -115,7 +131,7 @@ function load(quiet){
   }).catch(err=>$("msg").textContent="讀取失敗："+(err&&err.message||err));
 }
 function view(){
-  let rows=data.filter(r=>isCoast(r)===(LK==="coast"));
+  let rows=data.filter(r=>rowKind(r)===LK);
   if($("best").checked){const m={};rows.forEach(r=>{const k=r['班級']+'-'+r['座號'];if(!m[k]||r['總分']>m[k]['總分'])m[k]=r});rows=Object.values(m)}
   return rows.sort((a,b)=>String(a['班級']).localeCompare(String(b['班級']))||String(a['座號']).localeCompare(String(b['座號'])));
 }
@@ -129,6 +145,7 @@ function render(){
       `<td><small>${isNaN(t)?'':t.toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></td></tr>`;
   });
   $("tbl").innerHTML=rows.length?h:"<tr><td>沒有資料</td></tr>";
+  renderChoices(rows);
   if(!rows.length){$("statPanel").style.display="none";return}
   $("statPanel").style.display="";
   const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
@@ -139,10 +156,23 @@ function render(){
   const min=Math.min(...rates);
   $("lvStats").innerHTML=LV.map((n,i)=>`<div class="stat ${rates[i]===min?'hard':''}">${n}<b>${Math.round(rates[i]*100)}%</b><div class="bar"><i style="width:${rates[i]*100}%"></i></div><small>平均錯 ${avg(rows.map(r=>+r[SLOT[i]+'錯誤']||0)).toFixed(1)} 次</small></div>`).join("");
 }
+/* 4-3：全班抉擇統計＋理由。「平原錯誤」存的是每案「第一次>最後」 */
+function renderChoices(rows){
+  const on=LK==="decide"&&rows.length;$("choicePanel").style.display=on?"":"none";if(!on)return;
+  // 小組成績每位組員各有一列，統計抉擇和理由時一組只算一次
+  const one={};rows.forEach(r=>{one[r['同組組員']?r['班級']+'g'+r['組別']+r['平原想一想']+r['平原錯誤']:r['班級']+'-'+r['座號']]=r});
+  const list=Object.values(one),picks=list.map(r=>String(r['平原錯誤']||'').split(' '));
+  $("tally").innerHTML=CH.map((c,i)=>{const v=picks.map(p=>p[i]||'').filter(x=>/^[abc]>[abc]$/.test(x)),n=v.length||1;
+    return `<div class="stat"><strong>${LESSONS.decide.LV[i]}</strong>`+["c","a","b"].map(k=>{const last=v.filter(x=>x[2]===k).length,first=v.filter(x=>x[0]===k).length;return `<p>${c[k]}：${last}（第一次 ${first}）</p><div class="bar ${k==='c'?'real':''}"><i style="width:${last/n*100}%"></i></div>`}).join("")+`</div>`}).join("");
+  const w=list.filter(r=>r['平原想一想']);
+  $("reasons").innerHTML=w.length?w.map(r=>`<div><b>${r['班級']} ${r['座號']==='00'||+r['座號']===0?'全班大螢幕':r['同組組員']?'第 '+r['組別']+' 組（'+esc(r['同組組員'])+' 號）':(+r['座號'])+' 號'}</b>　${esc(r['平原想一想'])}</div>`).join(""):'<p class="legend">還沒有人寫理由。</p>';
+}
 $("csv").onclick=()=>{
   let rows=view();if(!rows.length)return;
   if(LK==="coast")rows=rows.map(r=>{const o={};['時間','班級','座號','模式','總分','用時(秒)','完成關數','提早交卷'].forEach(k=>o[k]=r[k]);
     LESSONS.coast.LV.forEach((n,i)=>{const s=SLOT[i];if(i<4){o[n+'特色＋利用']=r[s+'排序'];o[n+'想一想']=r[s+'想一想']}else o[n]=r[s+'排序'];o[n+'錯誤']=r[s+'錯誤']});o['組別']=r['組別'];o['同組組員']=r['同組組員'];return o});
+  if(LK==="decide")rows=rows.map(r=>{const o={};['時間','班級','座號','模式','總分','用時(秒)','完成關數','提早交卷'].forEach(k=>o[k]=r[k]);const p=String(r['平原錯誤']||'').split(' ');
+    LESSONS.decide.LV.forEach((n,i)=>{const s=SLOT[i];if(i<4){o[n+'找原因']=r[s+'排序'];o[n+'抉擇']=r[s+'想一想'];const x=/^([abc])>([abc])$/.exec(p[i]||'');o[n+'第一次選']=x?CH[i][x[1]]:'';o[n+'最後決定']=x?CH[i][x[2]]:''}else{o['統整配對']=r[s+'排序'];o['寫理由得分']=r[s+'想一想']}});o['理由']=r['平原想一想'];o['組別']=r['組別'];o['同組組員']=r['同組組員'];return o});
   const head=Object.keys(rows[0]);
   const csv="﻿"+[head.join(",")].concat(rows.map(r=>head.map(k=>`"${String(r[k]??'').replace(/"/g,'""')}"`).join(","))).join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=LESSONS[LK].title+"成績.csv";a.click();
