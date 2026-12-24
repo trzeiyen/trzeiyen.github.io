@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>海岸探險家｜沿海的利用為什麼呈現多元發展？</title>
+<meta name="claude:search" content="五年級社會 4-2 互動教材：在 3D 真實地形的臺灣上，依序飛到西部、北部、東部、南部海岸，配對海岸地形特色與利用方式，回答想一想，最後把 8 張卡片拖到地圖上的四段海岸統整。有計分、個人／小組／大螢幕模式。也稱海岸地形、沙洲潟湖、岬角海灣、斷崖、珊瑚礁。">
+<style>
+/* ===== 設定：GAS 網址貼在 index.html 與 teacher.html 的 GAS_URL ===== */
+:root{
+  --ink:#1f2a37; --muted:#5b6675; --bg:#f4f1ea; --card:#fffdf8; --line:#d9d2c3;
+  --ok:#2f8f5b; --bad:#c8463d; --accent:#2b6cb0; --gold:#d89b1d;
+  --t0:#6b8f4e; --t1:#9a7b3c; --t2:#b5652f; --t3:#3f7ea6; --t4:#4f9a6a;
+  --fs:17px; --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:var(--fs);color:var(--ink);background:var(--bg);
+  -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body.big{--fs:24px}
+body.big .wrap{max-width:1600px}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:.6em 1.1em;background:var(--accent);color:#fff;font-weight:700;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+button.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.screen{display:none;min-height:100%;padding:max(14px,env(safe-area-inset-top)) 16px 20px}
+.screen.on{display:block}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:1.7em;margin:.3em 0 .2em}
+h2{font-size:1.25em;margin:.4em 0}
+.sub{color:var(--muted)}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:12px 0}
+
+/* 登入 */
+#login .panel{max-width:620px;margin:16px auto}
+.modes{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.mode{flex:1 1 200px;border:3px solid var(--line);border-radius:14px;padding:12px;background:#fff;text-align:left;color:var(--ink);font-weight:400}
+.mode b{display:block;font-size:1.1em}
+.mode.sel{border-color:var(--accent);background:#eef5fc}
+.field{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.field input{font:inherit;font-size:1.2em;width:6.5em;padding:.4em .5em;border:2px solid var(--line);border-radius:10px;text-align:center;-webkit-user-select:text;user-select:text}
+.groupbox{display:none;margin:6px 0}
+.seatgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:8px 0;max-width:520px}
+.seatbtn{background:#fff;color:var(--ink);border:2px solid var(--line);padding:.45em 0;font-weight:700;min-height:44px}
+.seatbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.picked{color:var(--muted);min-height:1.4em}
+.err{color:var(--bad);min-height:1.4em;font-weight:700}
+.rules{line-height:1.7;margin:.3em 0;padding-left:1.2em}
+
+/* 頂部 */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.chip{background:#fff;border:2px solid var(--line);border-radius:999px;padding:.25em .8em;font-weight:700;white-space:nowrap}
+.chip.time.warn{border-color:var(--gold);color:#8a5d00}
+#journey{width:100%;height:auto;display:block;margin:6px 0 2px}
+
+/* 關卡 */
+.lvhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tag{color:#fff;border-radius:8px;padding:.1em .6em;font-weight:700}
+.intro{line-height:1.65;margin:.4em 0}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.slot{min-height:150px;border:3px dashed var(--line);border-radius:var(--radius);background:#fff;padding:8px;display:flex;flex-direction:column;gap:6px;position:relative}
+.slot .lab{font-weight:800;color:var(--muted);text-align:center}
+.slot .arrow{position:absolute;right:-17px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--muted);z-index:2}
+.slot.hot{border-color:var(--accent);background:#eef5fc}
+.slot.ok{border-style:solid;border-color:var(--ok);background:#eefaf2}
+.slot.bad{border-style:solid;border-color:var(--bad);background:#fdeeed;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pool{display:flex;flex-wrap:wrap;gap:10px;min-height:96px;padding:10px;border-radius:var(--radius);background:#ebe5d8}
+.card{background:var(--card);border:2px solid #c9bfa9;border-radius:12px;padding:10px 12px;line-height:1.45;flex:1 1 220px;max-width:340px;touch-action:none;box-shadow:0 2px 0 #c9bfa9}
+.slot .card{max-width:none;flex:1 1 auto;box-shadow:none}
+.card.sel{outline:4px solid var(--accent);outline-offset:1px}
+.card.locked{border-color:var(--ok)}
+.ghostcard{position:fixed;left:0;top:0;pointer-events:none;z-index:99;opacity:.92;box-shadow:0 10px 24px rgba(0,0,0,.25);will-change:transform}
+.card.dragging{opacity:.35}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.msg{font-weight:700;min-height:1.5em;margin:.4em 0}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.opt{background:#fff;color:var(--ink);border:2px solid var(--line);text-align:left;font-weight:400;line-height:1.45}
+.opt.ok{border-color:var(--ok);background:#eefaf2;font-weight:700}
+.opt.bad{border-color:var(--bad);background:#fdeeed}
+.score-pop{font-weight:800;color:var(--gold)}
+
+/* 序章 */
+.stage{position:relative;width:100%;max-width:min(980px,calc(46vh * 2.27));margin:8px auto;touch-action:none}
+.stage svg{width:100%;height:auto;display:block;border-radius:var(--radius);border:2px solid var(--line)}
+.zone{position:absolute;transform:translate(-50%,-50%);min-width:7.2em;min-height:2.2em;border:3px dashed #fff;background:rgba(255,255,255,.45);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;padding:2px 4px;font-weight:800;text-align:center;line-height:1.2}
+.zone.hot{border-color:var(--accent);background:rgba(238,245,252,.9)}
+.zone.ok{border-style:solid;border-color:var(--ok);background:#eefaf2}
+.zone.bad{border-style:solid;border-color:var(--bad);background:#fdeeed;animation:shake .4s}
+.zone .lbl{flex:1}
+.lbl{background:var(--card);border:2px solid #c9bfa9;border-radius:10px;padding:.35em .7em;font-weight:800;touch-action:none;box-shadow:0 2px 0 #c9bfa9}
+.zone .lbl{box-shadow:none;border:none;background:transparent;padding:0}
+.lbl.sel{outline:4px solid var(--accent)}
+.lblpool{display:flex;flex-wrap:wrap;gap:10px;min-height:60px;padding:10px;border-radius:var(--radius);background:#ebe5d8}
+.push{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.push input[type=range]{flex:1 1 260px;height:44px;accent-color:var(--accent)}
+.holdrow{display:flex;gap:12px;margin:6px 0;flex-wrap:wrap}
+.hold{flex:1 1 220px;min-height:64px;background:#fff;color:var(--ink);border:3px solid var(--accent);-webkit-touch-callout:none;touch-action:none}
+.hold.on{background:#ffd27a;border-color:#c46a1f}
+.stage.quake{animation:quake .5s}
+@keyframes quake{10%,50%,90%{transform:translate(-6px,2px)}30%,70%{transform:translate(6px,-2px)}}
+#quakeFx{position:absolute;left:56%;top:62%;pointer-events:none;opacity:0}
+#quakeFx.on{animation:fxfade 1.4s ease-out}
+#quakeFx i{position:absolute;left:-20px;top:-20px;width:40px;height:40px;border:4px solid #c8463d;border-radius:50%;animation:ring 1.2s ease-out both}
+#quakeFx b{position:absolute;left:30px;top:-80px;white-space:nowrap;background:#c8463d;color:#fff;border-radius:8px;padding:2px 10px;font-size:.9em}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(4);opacity:0}}
+@keyframes fxfade{0%{opacity:1}75%{opacity:1}100%{opacity:0}}
+#miniMap{position:absolute;right:1.2%;top:3%;width:12%;aspect-ratio:120/170;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.2))}
+.grow{animation:grow .9s ease-out both}
+@keyframes grow{from{opacity:0}}
+#ui3d{position:absolute;inset:0;pointer-events:none}
+#ui3d .tl3{position:absolute;left:2%;top:4%;width:34%;font-size:.78em;font-weight:700;color:#4b564f;display:flex;flex-wrap:wrap;justify-content:space-between}
+#ui3d .tl3 .bar{width:100%;height:10px;border-radius:5px;background:#cfdbe4;overflow:hidden;margin-bottom:4px}
+#ui3d .tl3 .bar i{display:block;height:100%;width:0;background:#c46a1f}
+#ui3d .views{position:absolute;right:2%;top:4%;display:flex;gap:6px;pointer-events:auto}
+#ui3d .views button{font-size:.8em;padding:.4em .8em;min-height:40px;background:rgba(255,255,255,.92);color:var(--ink);border:2px solid var(--line)}
+#ui3d.locked .views{display:none}
+#ui3d .tag3{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:.75em;font-weight:800;background:rgba(255,255,255,.9);border-radius:8px;padding:2px 8px;color:#1f2a37}
+#ui3d .hint3{position:absolute;left:2%;bottom:3%;font-size:.75em;color:#4b564f;background:rgba(255,255,255,.75);border-radius:8px;padding:2px 8px}
+body.is3d #quakeFx b{left:-60px}
+#j3 .jnum{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid #1f2a37;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px}
+#j3 .jnum.on{background:#2b6cb0;color:#fff}
+#j3 .jnum.done{background:#2f8f5b;color:#fff}
+#j3 .jlab{position:absolute;transform:translateX(-50%);font-weight:800;font-size:15px;color:#1f2a37;background:rgba(255,255,255,.75);border-radius:6px;padding:0 6px;white-space:nowrap}
+#j3 .jlab.small{font-size:13px;color:#2a5f86}
+#j3 .jbadge{position:absolute;left:12px;top:10px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;background:rgba(255,255,255,.8);border-radius:999px;padding:2px 10px 2px 2px}
+#j3 .jbadge b{width:26px;height:26px;border-radius:50%;border:2px solid #1f2a37;background:#fff;display:flex;align-items:center;justify-content:center}
+#j3 .jbadge.on b{background:#2b6cb0;color:#fff}
+#j3 .jbadge.done b{background:#2f8f5b;color:#fff}
+#ui3d .tag3.riv{background:#2f78b0;color:#fff}
+#ui3d .tag3.rivbig{background:#fff;color:#2f78b0;border:2px solid #2f78b0;font-size:.85em}
+.stage.riverq .zone{display:none}
+.note{background:#fff7e6;border-left:5px solid var(--gold);padding:.5em .8em;border-radius:8px;line-height:1.6;margin:8px 0}
+
+/* 結果 */
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid var(--line);padding:.45em .5em;text-align:center;line-height:1.4}
+th{background:#efe9dc}
+td.l{text-align:left}
+#reviewTable td:first-child,#reviewTable th:first-child{white-space:nowrap}
+.big-score{font-size:3em;font-weight:900;color:var(--accent);line-height:1}
+.badge{display:inline-block;background:var(--gold);color:#fff;border-radius:10px;padding:.2em .7em;font-weight:800}
+.status{font-weight:700;margin:.5em 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+.modal.on{display:flex}
+.modal .panel{max-width:460px;width:100%}
+
+/* 直式：三格改成縱向 */
+@media (orientation:portrait) and (max-width:900px){
+  .board{grid-template-columns:1fr}
+  .slot{min-height:96px}
+  .slot .arrow{right:50%;top:auto;bottom:-20px;transform:translateX(50%) rotate(90deg)}
+  .opts{grid-template-columns:1fr}
+}
+@media (max-width:560px){ :root{--fs:16px} }
+
+/* ===== 3D 精緻版 ===== */
+#ui3d .views button.on{background:#1f2a37;color:#fff;border-color:#1f2a37}
+#ui3d .views button:disabled{opacity:.45}
+#ui3d .ttl3{position:absolute;left:2%;top:15%;font-size:.78em;font-weight:800;color:#fff;background:rgba(20,42,60,.78);border-radius:8px;padding:3px 10px;white-space:nowrap}
+#ui3d .dir3{white-space:nowrap;position:absolute;transform:translate(-50%,-100%);font-weight:900;font-size:.85em;color:#fff;background:rgba(20,42,60,.82);border-radius:8px;padding:2px 10px}
+#ui3d .tag3.plate{background:rgba(20,42,60,.85);color:#fff;font-size:.85em;padding:3px 10px}
+#ui3d .tag3.nm{background:rgba(255,253,245,.92);border:2px solid #c46a1f}
+#ui3d .tag3.bd{background:#c8463d;color:#fff}
+#ui3d .tag3.sec{background:#ffd27a;color:#5a3b1c}
+#ui3d .tag3.riv.sm{font-size:.68em;opacity:.92}
+#ui3d .credit3{position:absolute;right:1.5%;bottom:2.5%;font-size:.62em;color:#1f2a37;background:rgba(255,255,255,.7);border-radius:6px;padding:1px 6px}
+#ui3d .load3{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:800;background:rgba(255,255,255,.9);border-radius:10px;padding:8px 16px}
+.stage.isl .zone{display:none}
+#ui3d .lead3{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#ui3d .lead3 line{stroke:#fff;stroke-width:3;stroke-dasharray:6 5}
+#ui3d .lead3 circle{fill:#c46a1f;stroke:#fff;stroke-width:2}
+#pro3d{min-height:240px}
+#ui3d .tag3.rivbig{left:50%!important;top:auto!important;bottom:9%;transform:translateX(-50%);white-space:normal;max-width:80%;text-align:center}
+</style>
+<style>
+/* ===== 海岸探險家 ===== */
+.coastbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.coastbar .cb{flex:1 1 120px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:6px 10px;font-weight:800;display:flex;align-items:center;gap:8px}
+.coastbar .cb i{font-style:normal;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:.85em}
+.coastbar .cb.on{border-color:var(--accent);background:#eef5fc}.coastbar .cb.on i{background:var(--accent);color:#fff;border-color:var(--accent)}
+.coastbar .cb.done i{background:var(--ok);color:#fff;border-color:var(--ok)}
+#mapStage{position:relative;width:100%;margin:6px auto;touch-action:none}
+#mapStage canvas{width:100%;display:block;border-radius:var(--radius);border:2px solid var(--line);background:linear-gradient(#cfe3ef,#eef4f6)}
+#mapUi{position:absolute;inset:0;pointer-events:none}
+.ctag{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:.78em;font-weight:800;background:rgba(255,255,255,.92);border-radius:8px;padding:2px 8px;color:var(--ink)}
+.ctag.stop{background:var(--accent);color:#fff;font-size:.85em}
+.ctag.stop.done{background:var(--ok)}
+.ctag.use{background:#fff6e5;border:2px solid #d89b1d}
+.mapTitle{position:absolute;left:2%;top:4%;font-size:.8em;font-weight:800;color:#fff;background:rgba(20,42,60,.8);border-radius:8px;padding:3px 10px}
+.mapHint{position:absolute;left:2%;bottom:3%;font-size:.72em;background:rgba(255,255,255,.75);border-radius:8px;padding:2px 8px}
+.mapCredit{position:absolute;right:1.5%;bottom:2.5%;font-size:.62em;background:rgba(255,255,255,.7);border-radius:6px;padding:1px 6px}
+.mapBtn{position:absolute;right:2%;top:4%;pointer-events:auto;font-size:.8em;padding:.4em .8em;min-height:40px;background:rgba(255,255,255,.92);color:var(--ink);border:2px solid var(--line)}
+.load3{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:800;background:rgba(255,255,255,.9);border-radius:10px;padding:8px 16px}
+.task{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+@media (orientation:portrait) and (max-width:900px){.task{grid-template-columns:1fr}}
+.illu{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px}
+.illu svg{width:100%;height:auto;display:block}
+.illu .cap{font-size:.8em;color:var(--muted);text-align:center;margin-top:4px}
+.illu .hid{opacity:0;transition:opacity .8s}.illu.show1 .h1,.illu.show2 .h2{opacity:1}
+.step{font-weight:800;color:var(--accent);margin:4px 0 6px}
+.q{font-size:1.05em;line-height:1.55;margin:4px 0 10px}
+.zoneC{position:absolute;transform:translate(-50%,-50%);width:23%;min-height:3.2em;border:3px dashed #fff;background:rgba(255,255,255,.55);border-radius:12px;pointer-events:auto;padding:4px;display:flex;flex-direction:column;gap:4px}
+.zoneC .zt{font-weight:900;font-size:.8em;text-align:center;color:var(--ink)}
+.zoneC.hot{border-color:var(--accent);background:rgba(238,245,252,.92)}
+.zoneC .lbl{font-size:.72em;padding:.25em .45em}
+.zoneC.ok{border-style:solid;border-color:var(--ok)}
+.lbl.okc{border-color:var(--ok)!important;background:#eefaf2!important}.lbl.badc{border-color:var(--bad)!important;background:#fdeeed!important}
+.sumPool{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;min-height:52px;background:#efe9dc;border-radius:12px;padding:8px}
+table.sum{width:100%;border-collapse:collapse;font-size:.92em}table.sum th,table.sum td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}table.sum th{background:#f1ece0}
+</style>
+</head>
+<body>
+
+<section id="login" class="screen on">
+ <div class="wrap">
+  <div class="panel">
+   <h1>海岸探險家 <span style="font-size:.55em;color:var(--accent)">3D 真實地形</span></h1>
+   <div class="sub">翰林 5上 第四單元 4-2｜沿海的利用為什麼呈現多元發展？（課本 p.86–89）</div>
+   <ul class="rules">
+    <li>搭船繞臺灣一圈，依序探訪<b>西部 → 北部 → 東部 → 南部</b>海岸。</li>
+    <li>每段海岸：先找出<b>地形特色</b>，再找出人們的<b>利用方式</b>，最後回答「想一想」。</li>
+    <li>最後把 8 張卡片拖到地圖上的四段海岸，完成<b>統整</b>。</li>
+    <li>每段海岸 20 分、統整 20 分，滿分 100 分，建議 20 分鐘內完成。</li>
+   </ul>
+   <div class="modes">
+    <button class="mode sel" data-mode="solo"><b>個人模式</b>平板一人一台，輸入班級和座號</button>
+    <button class="mode" data-mode="group"><b>小組模式</b>一組一台平板，輸入班級和組別</button>
+    <button class="mode" data-mode="big"><b>大螢幕模式</b>全班一起玩，老師操作，只輸入班級</button>
+   </div>
+   <div class="field"><label>班級</label><input id="cls" inputmode="numeric" maxlength="3" placeholder="501"></div>
+   <div class="field" id="seatField"><label id="seatLab">座號</label><input id="seat" inputmode="numeric" maxlength="2" placeholder="01"></div>
+   <div class="err" id="loginErr"></div>
+   <button id="startBtn">出發！</button>
+  </div>
+ </div>
+</section>
+
+<section id="game" class="screen">
+ <div class="wrap">
+  <div class="top">
+   <div class="chip" id="who"></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="chip" id="scoreChip">0 分</div>
+    <div class="chip time" id="timeChip">00:00</div>
+    <button class="ghost" id="earlyBtn">提早交卷</button>
+   </div>
+  </div>
+  <div class="coastbar" id="coastbar"></div>
+  <div id="mapStage"></div>
+  <div class="panel" id="taskPanel">
+   <div class="lvhead"><span class="tag" id="lvTag"></span><h2 id="lvTitle"></h2></div>
+   <div class="task" id="taskBox">
+    <div class="illu" id="illu"></div>
+    <div>
+     <p class="intro" id="lvIntro"></p>
+     <div class="step" id="stepTag"></div>
+     <div class="q" id="qText"></div>
+     <div class="opts" id="opts"></div>
+     <div class="msg" id="msg"></div>
+     <div class="actions"><button id="nextBtn" style="display:none">下一步 ▶</button></div>
+    </div>
+   </div>
+   <div id="sumBox" style="display:none">
+    <p class="intro">把每張卡片拖到地圖上對的海岸（也可以先點卡片，再點地圖上的框框）。每段海岸要放 1 張「地形特色」和 1 張「利用方式」。</p>
+    <div class="sumPool" id="sumPool"></div>
+    <div class="msg" id="sumMsg"></div>
+    <div class="actions"><button id="sumCheck" disabled>檢查統整</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="result" class="screen">
+ <div class="wrap">
+  <div class="panel" style="text-align:center">
+   <div class="sub" id="rWho"></div>
+   <div class="big-score" id="rScore"></div>
+   <div style="margin:8px 0"><span class="badge" id="rBadge"></span></div>
+   <div class="sub" id="rTime"></div>
+   <div class="sub" style="margin-top:6px">請把這個畫面拿給老師看，或截圖上傳。</div>
+  </div>
+  <div class="panel"><h2>各段得分</h2><table class="sum" id="rTable"></table></div>
+  <div class="panel"><h2>統整：臺灣海岸的地形與利用</h2><table class="sum" id="reviewTable"></table>
+   <p class="sub" style="margin-top:8px"><b>想一想（課本 p.88）</b>：臺灣各地海岸的開發與經濟發展，會因自然環境影響而有什麼差異？和同學說說看。</p></div>
+  <div style="text-align:center"><button class="ghost" id="againBtn">再玩一次</button></div>
+ </div>
+</section>
+
+<div class="modal" id="modal"><div class="panel">
+ <h2 id="mTitle"></h2><p id="mText" style="line-height:1.6"></p>
+ <div class="actions" style="justify-content:flex-end"><button class="ghost" id="mNo">取消</button><button id="mYes">確定</button></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ===== 課本內容（p.86–88） ===== */
+const FEAT={west:"地形平緩，河川在出海口堆積，形成沙灘、沙洲、潟湖",north:"海岸線曲折，有凸出的岬角和凹進去的海灣",east:"海岸陡峭，有斷崖；沿岸有被抬升的階地",south:"熱帶溫暖乾淨的海水適合珊瑚生長，形成珊瑚礁海岸"};
+const USE={west:"利用海岸製鹽、在潟湖養殖牡蠣",north:"發展漁港與海運，地質公園吸引觀光",east:"在階地開墾梯田，沿著海岸建造公路和鐵路",south:"開發成觀光區，並設立國家公園保護珊瑚礁"};
+const COASTS=[
+ {key:"west",name:"西部海岸",place:"臺南 七股、北門",page:"p.86",color:"#c58a2e",
+  intro:"板塊運動讓臺灣中間隆起成高山，把臺灣分成東西兩邊。西部地形比較平緩，河川流到出海口時，泥沙會堆積下來。早期移民搭小船就能在這裡停靠登陸。",
+  think:{q:"北門潟湖裡的牡蠣為什麼長得特別好？",opts:["潟湖裡鹹水和淡水交互作用","潟湖的海水特別冰冷","潟湖旁邊有很多高山","潟湖的海浪非常大"],ans:0}},
+ {key:"north",name:"北部海岸",place:"新北 萬里 野柳、深澳漁港",page:"p.87",color:"#2f78b0",
+  intro:"人口增加後，西部的開發慢慢往北移動。北部海岸線曲折，有許多天然良港，方便移民登陸。野柳地質公園有多元的地質景觀。",
+  think:{q:"為什麼海灣適合發展成港口，例如深澳漁港？",opts:["海灣凹進陸地，可以躲避風雨","海灣的海水最深最冷","海灣旁邊都是平原，方便種稻","海灣沒有任何岩石"],ans:0}},
+ {key:"east",name:"東部海岸",place:"花蓮 清水斷崖、豐濱",page:"p.88",color:"#7a5a3e",
+  intro:"東部海岸陡峭，例如花蓮的清水斷崖。早期外來移民很難登陸，加上山脈像天然屏障，和西部交流不容易。",
+  think:{q:"東部地區比較晚開發，但也因此帶來什麼好處？",opts:["保留了許多自然生態與環境","變成全臺灣人口最多的地方","擁有最多的工廠","變成最大的鹽田"],ans:0}},
+ {key:"south",name:"南部海岸",place:"屏東 墾丁",page:"p.88–89",color:"#2f8f5b",
+  intro:"臺灣南部屬於熱帶氣候區，溫暖乾淨的海水是適合珊瑚生長的環境，形成獨特的珊瑚礁海岸，吸引許多人前來觀光。",
+  think:{q:"政府為什麼要在墾丁設立國家公園？",opts:["保護珊瑚礁生態，也讓民眾體驗大自然","為了在海邊蓋大型工廠","為了填海造陸蓋住宅","為了開挖更多鹽田"],ans:0}}
+];
+const KEYS=COASTS.map(c=>c.key);
+const STEP_PTS=[6,6,8];
+/* ===== 狀態 ===== */
+let mode="solo",player={},cur=0,step=0,tries=0,t0=0,timerId=null,finished=false,res=[],sumRes={pts:0,done:false,errors:0};
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,"0");
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function total(){return res.reduce((s,r)=>s+(r?r.f+r.u+r.t:0),0)+sumRes.pts}
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{document.querySelectorAll(".mode").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");mode=b.dataset.mode;
+  $("seatField").style.display=mode==="big"?"none":"flex";$("seatLab").textContent=mode==="group"?"組別":"座號";$("seat").placeholder=mode==="group"?"1":"01";document.body.classList.toggle("big",mode==="big")});
+$("startBtn").onclick=()=>{const c=$("cls").value.trim(),s=$("seat").value.trim();
+  if(!/^[1-6]\d{2}$/.test(c)){$("loginErr").textContent="班級請輸入三碼數字，例如 501";return}
+  if(mode!=="big"&&(!/^\d{1,2}$/.test(s)||+s<1)){$("loginErr").textContent=mode==="group"?"請輸入組別，例如 3":"座號請輸入 1～99 的數字";return}
+  player={cls:c,seat:pad(+s||0)};$("loginErr").textContent="";start()};
+function start(){cur=0;step=0;finished=false;res=COASTS.map(()=>({f:0,u:0,t:0,err:0,done:false}));sumRes={pts:0,done:false,errors:0};t0=Date.now();
+  $("who").textContent=mode==="big"?`${player.cls} 全班｜大螢幕`:mode==="group"?`${player.cls} 班 第 ${+player.seat} 組`:`${player.cls} 班 ${player.seat} 號`;
+  show("game");clearInterval(timerId);timerId=setInterval(tick,1000);tick();MAP.init();loadCoast()}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
+function elapsed(){return Math.round((Date.now()-t0)/1000)}
+function tick(){const e=elapsed();$("timeChip").textContent=`${pad(Math.floor(e/60))}:${pad(e%60)}`;$("timeChip").classList.toggle("warn",e>1200)}
+function updateScore(){$("scoreChip").textContent=`${total()} 分`}
+function drawBar(){$("coastbar").innerHTML=COASTS.map((c,i)=>`<div class="cb ${res[i].done?"done":i===cur&&!finished&&cur<4?"on":""}"><i>${res[i].done?"✓":i+1}</i>${c.name}</div>`).join("")+
+  `<div class="cb ${sumRes.done?"done":cur===4&&!finished?"on":""}"><i>${sumRes.done?"✓":"★"}</i>統整</div>`}
+
+/* ===== 每段海岸：地形特色 → 利用方式 → 想一想 ===== */
+function loadCoast(){
+  drawBar();updateScore();$("nextBtn").style.display="none";
+  if(cur>=4){loadSummary();return}
+  const C=COASTS[cur];step=0;
+  $("taskBox").style.display="";$("sumBox").style.display="none";
+  $("lvTag").textContent=`第 ${cur+1} 站｜${C.name}`;$("lvTag").style.background=C.color;
+  $("lvTitle").textContent=`${C.place}（課本 ${C.page}）`;$("lvIntro").textContent=C.intro;
+  $("illu").className="illu";$("illu").innerHTML=ILLU[C.key]+`<div class="cap">示意圖：${C.place}</div>`;
+  MAP.go(C.key);showStep();
+}
+function showStep(){
+  const C=COASTS[cur];tries=0;$("msg").textContent="";$("msg").className="msg";$("nextBtn").style.display="none";
+  let q,opts,ans;
+  if(step===0){$("stepTag").textContent="步驟 1／3　地形特色";q=`看看地圖和示意圖，${C.name}有什麼地形特色？`;opts=KEYS.map(k=>FEAT[k]);ans=cur}
+  else if(step===1){$("stepTag").textContent="步驟 2／3　利用方式";q=`人們怎麼利用${C.name}的地形？`;opts=KEYS.map(k=>USE[k]);ans=cur}
+  else{$("stepTag").textContent="步驟 3／3　想一想";q=C.think.q;opts=C.think.opts;ans=C.think.ans}
+  $("qText").textContent=q;const box=$("opts");box.innerHTML="";
+  shuffle(opts.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o.t;b.onclick=()=>answer(b,o.i,ans);box.appendChild(b)});
+}
+function answer(btn,i,ans){
+  const r=res[cur];if(btn.disabled)return;tries++;
+  const full=STEP_PTS[step],half=Math.round(full/2);
+  if(i===ans){btn.classList.add("ok");const pts=tries===1?full:tries===2?half:0;if(step===0)r.f=pts;else if(step===1)r.u=pts;else r.t=pts;stepDone(`答對了！<span class="score-pop">+${pts} 分</span>`);return}
+  btn.classList.add("bad");btn.disabled=true;r.err++;
+  if(tries>=2){const right=(step===0?FEAT:step===1?USE:null);const txt=step<2?right[KEYS[cur]]:COASTS[cur].think.opts[ans];
+    [...$("opts").children].forEach(b=>{if(b.textContent===txt)b.classList.add("ok")});stepDone("正確答案已標出來，記下來喔！",true)}
+  else{$("msg").className="msg bad";$("msg").textContent=`再想一次，答對還有 ${half} 分！`}
+}
+function stepDone(html,bad){
+  [...$("opts").children].forEach(b=>b.disabled=true);$("msg").className="msg "+(bad?"bad":"ok");$("msg").innerHTML=html;updateScore();
+  const k=KEYS[cur];
+  if(step===0){$("illu").classList.add("show1");MAP.reveal(k,"feat")}
+  if(step===1){$("illu").classList.add("show2");MAP.reveal(k,"use")}
+  if(step===2){res[cur].done=true;drawBar();$("nextBtn").textContent=cur<3?"搭船到下一段海岸 ▶":"開始統整 ▶"}else $("nextBtn").textContent="下一步 ▶";
+  $("nextBtn").style.display="";
+}
+$("nextBtn").onclick=()=>{if(step<2){step++;showStep();return}cur++;loadCoast();window.scrollTo(0,0)};
+
+/* ===== 統整：8 張卡片拖到地圖上的四段海岸 ===== */
+let selCard=null;
+function loadSummary(){
+  $("taskBox").style.display="none";$("sumBox").style.display="";
+  $("lvTag").textContent="統整｜繞臺灣一圈";$("lvTag").style.background="#7a5c3e";$("lvTitle").textContent="四段海岸的地形與利用";
+  MAP.go("all");MAP.zones(true);
+  const pool=$("sumPool");pool.innerHTML="";
+  shuffle(KEYS.flatMap(k=>[{k,t:FEAT[k],ty:"f"},{k,t:USE[k],ty:"u"}])).forEach(it=>{const c=document.createElement("div");c.className="lbl";c.textContent=(it.ty==="f"?"〔特色〕":"〔利用〕")+it.t;c.dataset.k=it.k;c.dataset.ty=it.ty;
+    makeDrag(c,{target:".zoneC",pool:".sumPool",locked:()=>c.classList.contains("locked"),drop:z=>placeCard(c,z),back:()=>{pool.appendChild(c);c.classList.remove("badc");sumUpdate()},
+      tap:()=>{if(c.parentElement.classList.contains("zoneC")){pool.appendChild(c);c.classList.remove("badc");sumUpdate();return}if(selCard===c){c.classList.remove("sel");selCard=null}else{selCard&&selCard.classList.remove("sel");selCard=c;c.classList.add("sel")}}});
+    pool.appendChild(c)});
+  $("sumMsg").textContent="";sumUpdate();
+}
+function placeCard(c,z){if(c.classList.contains("locked"))return;const same=[...z.querySelectorAll(".lbl")].find(x=>x.dataset.ty===c.dataset.ty&&x!==c);
+  if(same&&!same.classList.contains("locked"))$("sumPool").appendChild(same);if(same&&same.classList.contains("locked"))return;
+  z.appendChild(c);c.classList.remove("sel","badc");selCard=null;sumUpdate()}
+function sumUpdate(){$("sumCheck").disabled=$("sumPool").querySelectorAll(".lbl").length>0}
+document.addEventListener("click",e=>{const z=e.target.closest(".zoneC");if(z&&selCard&&!e.target.closest(".lbl"))placeCard(selCard,z)});
+$("sumCheck").onclick=()=>{
+  let good=0;const cards=[...document.querySelectorAll(".zoneC .lbl")];
+  cards.forEach(c=>{const ok=c.dataset.k===c.parentElement.dataset.k;c.classList.toggle("okc",ok);c.classList.toggle("badc",!ok);if(ok){c.classList.add("locked");good++}});
+  if(!sumRes.errors&&!sumRes.done)sumRes.first=good;
+  if(good===8){sumRes.pts=Math.round((sumRes.first??8)*2.5);sumDone();return}
+  sumRes.errors++;
+  if(sumRes.errors>=3){$("sumMsg").className="msg bad";$("sumMsg").textContent="沒關係，看看正確的位置，記住它！";
+    setTimeout(()=>{document.querySelectorAll(".lbl").forEach(c=>{if(!c.classList.contains("locked")){const z=document.querySelector(`.zoneC[data-k="${c.dataset.k}"]`);z.appendChild(c);c.classList.remove("badc");c.classList.add("okc","locked")}});sumRes.pts=Math.round((sumRes.first||0)*2.5);sumDone()},900);return}
+  $("sumMsg").className="msg bad";$("sumMsg").textContent=`紅色的卡片放錯了，已經退回下面（答對 ${good}／8 張）`;
+  setTimeout(()=>{cards.filter(c=>c.classList.contains("badc")).forEach(c=>{$("sumPool").appendChild(c);c.classList.remove("badc")});sumUpdate()},1000);
+};
+function sumDone(){sumRes.done=true;$("sumCheck").disabled=true;$("sumMsg").className="msg ok";$("sumMsg").innerHTML=`統整完成！<span class="score-pop">+${sumRes.pts} 分</span>`;updateScore();drawBar();
+  $("sumBox").querySelector(".actions").innerHTML=`<button id="toResult">看成績 ▶</button>`;$("toResult").onclick=()=>finish(false)}
+
+/* ===== 結果 ===== */
+$("earlyBtn").onclick=()=>ask("確定提早交卷？","已完成的部分會計分，沒完成的算 0 分。",()=>finish(true));
+function badge(s){return s>=90?"海岸大師":s>=75?"海岸導覽員":s>=60?"見習探險家":"再挑戰一次！"}
+function finish(early){finished=true;clearInterval(timerId);MAP.zones(false);
+  const sec=elapsed(),sc=total();$("rWho").textContent=$("who").textContent;$("rScore").textContent=sc+" 分";$("rBadge").textContent=badge(sc);
+  $("rTime").textContent=`用時 ${Math.floor(sec/60)} 分 ${sec%60} 秒${early?"（提早交卷）":""}`;
+  let h="<tr><th>海岸</th><th>地形特色</th><th>利用方式</th><th>想一想</th><th>小計</th></tr>";
+  COASTS.forEach((c,i)=>{const r=res[i];h+=`<tr><td>${c.name}</td>`+(r.done?`<td>${r.f}／6</td><td>${r.u}／6</td><td>${r.t}／8</td><td><b>${r.f+r.u+r.t}</b>／20</td>`:`<td colspan="4">未完成</td>`)+"</tr>"});
+  h+=`<tr><td>統整</td><td colspan="3">${sumRes.done?"第一次就放對 "+(sumRes.first??8)+"／8 張":"未完成"}</td><td><b>${sumRes.pts}</b>／20</td></tr>`;
+  $("rTable").innerHTML=h;
+  let v="<tr><th>海岸</th><th>地點</th><th>地形特色</th><th>利用方式</th></tr>";COASTS.forEach(c=>v+=`<tr><td><b>${c.name}</b></td><td>${c.place}</td><td>${FEAT[c.key]}</td><td>${USE[c.key]}</td></tr>`);
+  $("reviewTable").innerHTML=v;show("result")}
+$("againBtn").onclick=()=>show("login");
+function ask(title,text,yes){$("mTitle").textContent=title;$("mText").textContent=text;$("modal").classList.add("on");$("mYes").onclick=()=>{$("modal").classList.remove("on");yes()};$("mNo").onclick=()=>$("modal").classList.remove("on")}
+
+/* ===== 拖曳（Pointer Events，iPad 觸控順暢） ===== */
+function makeDrag(el,o){
+  let sx,sy,ghost=null,moved=false,pid=null,ox,oy,hot=null;
+  el.addEventListener("pointerdown",e=>{if(o.locked())return;pid=e.pointerId;sx=e.clientX;sy=e.clientY;moved=false;el.setPointerCapture(pid);const r=el.getBoundingClientRect();ox=sx-r.left;oy=sy-r.top});
+  el.addEventListener("pointermove",e=>{if(e.pointerId!==pid)return;
+    if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){moved=true;const r=el.getBoundingClientRect();ghost=el.cloneNode(true);ghost.classList.add("ghostcard");ghost.classList.remove("sel");ghost.style.width=r.width+"px";
+      ghost.style.cssText+=";background:#fffdf8;border:2px solid #c9bfa9;padding:.35em .7em;border-radius:10px";document.body.appendChild(ghost);el.classList.add("dragging")}
+    if(moved){ghost.style.transform=`translate(${e.clientX-ox}px,${e.clientY-oy}px) rotate(2deg)`;const t=document.elementFromPoint(e.clientX,e.clientY),s=t&&t.closest(o.target);if(hot!==s){hot&&hot.classList.remove("hot");hot=s;hot&&hot.classList.add("hot")}}});
+  const end=e=>{if(e.pointerId!==pid)return;pid=null;
+    if(moved){ghost&&ghost.remove();ghost=null;el.classList.remove("dragging");hot&&hot.classList.remove("hot");hot=null;const t=document.elementFromPoint(e.clientX,e.clientY),s=t&&t.closest(o.target),p=t&&t.closest(o.pool);if(s)o.drop(s);else if(p)o.back()}else o.tap()};
+  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+}
+
+/* ===== 示意圖（課本 p.86–88 的海岸類型） ===== */
+const T=(x,y,s,cls,c)=>`<text x="${x}" y="${y}" font-size="15" font-weight="800" text-anchor="middle" fill="${c||"#1f2a37"}" stroke="${c==="#fff"?"#1f2a37":"#fff"}" stroke-width="4" paint-order="stroke" class="hid ${cls}">${s}</text>`;
+const ILLU={
+west:`<svg viewBox="0 0 400 230"><rect width="400" height="230" fill="#e9dfc4"/>
+ <path d="M0 0H150C140 60 160 120 135 230H0Z" fill="#6fb3d6"/>
+ <path d="M150 0C175 60 172 120 160 230H205C210 150 205 70 215 0Z" fill="#9fd0e3"/>
+ <path d="M150 0C175 60 172 120 160 230" fill="none" stroke="#e8d59a" stroke-width="12" stroke-linecap="round"/>
+ ${Array.from({length:12},(_,i)=>`<line x1="${178+(i%3)*9}" y1="${30+i*15}" x2="${182+(i%3)*9}" y2="${42+i*15}" stroke="#7a5a33" stroke-width="2.5"/>`).join("")}
+ ${[[240,30],[275,30],[240,62],[275,62],[310,30],[310,62]].map(([x,y])=>`<rect x="${x}" y="${y}" width="30" height="26" fill="#f6f6f2" stroke="#c9c2ae"/>`).join("")}
+ <path d="M400 150C330 150 300 170 210 175" fill="none" stroke="#5aa6d6" stroke-width="10"/>
+ ${[[250,130],[290,200],[340,120]].map(([x,y])=>`<rect x="${x}" y="${y}" width="40" height="22" fill="#7fb6cf" stroke="#5d8fa8"/>`).join("")}
+ ${T(150,120,"沙洲","h1")}${T(196,100,"潟湖","h1")}${T(60,40,"臺灣海峽","h1","#1d4f75")}${T(195,22,"蚵架","h2","#7a3e10")}${T(290,104,"鹽田","h2","#7a3e10")}${T(312,195,"魚塭","h2","#7a3e10")}${T(330,168,"河川","h1","#1d4f75")}</svg>`,
+north:`<svg viewBox="0 0 400 230"><rect width="400" height="230" fill="#7fb6dc"/>
+ <path d="M0 0H400V70C360 70 345 120 320 150C300 175 280 120 255 95C230 70 215 140 180 165C150 185 140 110 110 100C80 90 60 150 0 140Z" fill="#7fae6a"/>
+ <path d="M0 140C60 150 80 90 110 100C140 110 150 185 180 165C215 140 230 70 255 95C280 120 300 175 320 150C345 120 360 70 400 70" fill="none" stroke="#e8d59a" stroke-width="5"/>
+ <path d="M250 112 L282 132" stroke="#9a9a92" stroke-width="7" stroke-linecap="round"/>
+ ${[[236,120],[246,132],[226,135]].map(([x,y])=>`<path d="M${x-9} ${y}h18l-4 6h-10z" fill="#c46a1f"/><path d="M${x} ${y}v-12l7 10z" fill="#fff"/>`).join("")}
+ <g transform="translate(176 168)"><path d="M-3 0 C-4 -10 -2 -16 0 -20 C6 -22 10 -18 8 -14 C5 -12 3 -8 3 0Z" fill="#c4a27a" stroke="#8a6a44"/></g>
+ ${T(180,200,"岬角","h1")}${T(255,85,"海灣","h1")}${T(110,90,"海灣","h1")}${T(320,185,"岬角","h1")}${T(240,160,"漁港","h2","#7a3e10")}${T(150,218,"野柳地質公園","h2","#7a3e10")}</svg>`,
+east:`<svg viewBox="0 0 400 230"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6fb3d6"/><stop offset="1" stop-color="#1f5a8c"/></linearGradient></defs>
+ <rect width="400" height="230" fill="#e6f0f7"/><rect y="120" width="400" height="110" fill="url(#eg)"/>
+ <path d="M0 230V20L60 10L110 40L150 30L190 70L210 90L215 100L245 104L250 120L262 124L268 230Z" fill="#8a7a55"/>
+ <path d="M0 20L60 10L110 40L150 30L190 70L210 90" fill="none" stroke="#5e7f45" stroke-width="10"/>
+ ${[0,1,2].map(i=>`<rect x="${216+i*9}" y="${96+i*3}" width="10" height="4" fill="#9fcf6a"/>`).join("")}
+ <path d="M150 74 L246 102" stroke="#555" stroke-width="5"/><path d="M150 80 L246 108" stroke="#1f2a37" stroke-width="2" stroke-dasharray="6 4"/>
+ ${T(300,170,"太平洋","h1","#fff")}${T(258,150,"斷崖","h1")}${T(232,88,"階地","h1")}${T(70,60,"山脈","h1","#fff")}${T(160,64,"公路","h2","#7a3e10")}${T(175,98,"鐵路","h2","#7a3e10")}${T(236,72,"梯田","h2","#7a3e10")}</svg>`,
+south:`<svg viewBox="0 0 400 230"><rect width="400" height="230" fill="#3fa9c9"/>
+ <path d="M0 0H400V60C330 80 260 60 200 90C150 110 90 80 0 100Z" fill="#8fbf6a"/>
+ <path d="M0 100C90 80 150 110 200 90C260 60 330 80 400 60V80C330 100 260 80 200 110C150 130 90 100 0 120Z" fill="#f0e3b4"/>
+ ${Array.from({length:22},(_,i)=>{const x=20+i*17,y=150+((i*37)%50),c=["#f28b82","#f7b267","#ffd166","#c77dff","#ff8fab"][i%5];return `<circle cx="${x}" cy="${y}" r="${7+(i%3)*3}" fill="${c}"/><circle cx="${x+6}" cy="${y-4}" r="${4+(i%2)*2}" fill="${c}" opacity=".8"/>`}).join("")}
+ ${[[90,140],[250,135],[330,190]].map(([x,y])=>`<path d="M${x} ${y}q10 -7 20 0q-10 7 -20 0z M${x+20} ${y}l7 -5v10z" fill="#ffd166"/>`).join("")}
+ <rect x="296" y="14" width="80" height="30" rx="5" fill="#2f8f5b"/><rect x="333" y="44" width="6" height="18" fill="#7a5a33"/>
+ ${T(200,180,"珊瑚礁","h1")}${T(120,138,"溫暖乾淨的海水","h1","#fff")}${T(336,34,"國家公園","h2","#fff")}${T(120,62,"觀光區","h2","#7a3e10")}</svg>`
+};
+</script>
+<script>
+/* ===== 3D 真實地形地圖（資料與序章共用 ../3d2/） ===== */
+const MAP=(function(){
+  const META={},CP={"west": {"land": [2572.4, 548.0], "sea": [2571.2, 373.8], "cam": [2867.4, 32.9]}, "north": {"land": [270.1, 2165.2], "sea": [192.4, 2195.0], "cam": [-174.2, 2373.8], "harbor": [346.9, 2296.7]}, "east": {"land": [1377.7, 2160.6], "sea": [1399.4, 2242.0], "cam": [1595.6, 2690.8], "terrace": [2042.8, 2000.5]}, "south": {"land": [3870.4, 1242.6], "sea": [3903.7, 1263.2], "cam": [4313.4, 1366.2]}};
+  const st=$("mapStage");let inited=false,R,scene,cam,ctrl,canvas,ui,TG={},to=null,rise=0,riseAt=0,props={},tags=[],zoneOn=false;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  const VT=0.0003;let D,ok3d=false;
+  try{const c=document.createElement("canvas");ok3d=!!(window.THREE&&THREE.OrbitControls&&(c.getContext("webgl")||c.getContext("experimental-webgl")))}catch(e){}
+  function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(src);im.src=src})}
+  function init(){
+    if(inited)return;inited=true;
+    canvas=document.createElement("canvas");st.appendChild(canvas);
+    ui=document.createElement("div");ui.id="mapUi";ui.innerHTML=`<div class="mapTitle" id="mapTitle">真實地形的臺灣</div><div class="mapHint">用手指轉動畫面，兩指縮放</div><div class="mapCredit">地形：內政部數值地形模型（垂直誇大）</div><div class="load3" id="load3">真實地形載入中…</div><button class="mapBtn" id="mapAll">看整座臺灣</button>`;
+    st.appendChild(ui);resize();addEventListener("resize",resize);
+    $("mapAll").onclick=()=>go(zoneOn?"all":"overview");
+    if(!ok3d){fail();return}
+    Promise.all([loadImg("../3d2/tw_h.png")]).then(([im])=>{try{build(im)}catch(e){console.log(e);fail()}}).catch(fail);
+  }
+  function fail(){$("load3").textContent="這台平板沒辦法顯示 3D 地圖，請看右邊的示意圖作答。";canvas.style.height="120px"}
+  function resize(){const w=st.clientWidth||900,h=Math.round(w*(innerWidth<innerHeight?0.62:0.46));canvas.style.height=h+"px";if(R){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}}
+  function gridGeo(W,H){const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(W*H*3),3));g.setAttribute("uv",new THREE.BufferAttribute(new Float32Array(W*H*2),2));
+    g.setAttribute("color",new THREE.BufferAttribute(new Float32Array(W*H*3),3));const idx=new Uint32Array((W-1)*(H-1)*6);let k=0;
+    for(let r=0;r<H-1;r++)for(let c=0;c<W-1;c++){const a=r*W+c,b=a+1,d=a+W,e=d+1;idx[k++]=a;idx[k++]=d;idx[k++]=b;idx[k++]=b;idx[k++]=d;idx[k++]=e}g.setIndex(new THREE.BufferAttribute(idx,1));return g}
+  function build(im){
+    const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const g=c.getContext("2d");g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height).data;
+    const n=c.width*c.height;D={w:c.width,h:c.height,z:new Float32Array(n),b:new Float32Array(n)};for(let i=0;i<n;i++){D.z[i]=((d[i*4]<<8)+d[i*4+1])/5-5000;D.b[i]=d[i*4+2]/255}
+    R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;
+    scene=new THREE.Scene();scene.fog=new THREE.Fog(0xe3edf2,80,190);cam=new THREE.PerspectiveCamera(36,2,0.1,400);
+    ctrl=new THREE.OrbitControls(cam,canvas);ctrl.enableDamping=true;ctrl.enablePan=false;ctrl.minDistance=3;ctrl.maxDistance=85;ctrl.maxPolarAngle=Math.PI*0.47;
+    scene.add(new THREE.HemisphereLight(0xffffff,0x8d8064,0.72));const sun=new THREE.DirectionalLight(0xfff4e0,0.42);sun.position.set(-8,12,9);scene.add(sun);
+    const W=D.w,H=D.h,S=0.08;TG={W,H,S,x0:-(W-1)*S/2,z0:-(H-1)*S/2};
+    TG.g=gridGeo(W,H);const U=TG.g.attributes.uv.array;for(let r=0;r<H;r++)for(let cc=0;cc<W;cc++){const k=r*W+cc;U[k*2]=cc/(W-1);U[k*2+1]=1-r/(H-1)}
+    const tex=new THREE.TextureLoader().load("../3d2/tw_tex.jpg");tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4;
+    const mat=new THREE.MeshLambertMaterial({map:tex,vertexColors:true});mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("#include <color_fragment>","diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.47,0.37,0.22),vColor.r*0.85);")};
+    scene.add(new THREE.Mesh(TG.g,mat));
+    const sea=new THREE.Mesh(new THREE.PlaneGeometry((W-1)*S,(H-1)*S),new THREE.MeshPhongMaterial({color:0x3d8fc6,transparent:true,opacity:0.38,shininess:90,depthWrite:false}));sea.rotation.x=-Math.PI/2;sea.position.y=0.002;sea.renderOrder=2;scene.add(sea);
+    const base=new THREE.Mesh(new THREE.BoxGeometry((W-1)*S,1.4,(H-1)*S),new THREE.MeshLambertMaterial({color:0x2a5f8a}));base.position.y=-0.8;scene.add(base);
+    rebuild(0.001);buildProps();
+    $("load3").style.display="none";resize();place("overview",true);riseAt=performance.now();requestAnimationFrame(loop);
+    if(pending)go(pending);
+  }
+  function H(r,c){const W=D.w,Hh=D.h;r=clamp(r,0,Hh-1);c=clamp(c,0,W-1);const r0=Math.floor(r),c0=Math.floor(c),r1=Math.min(r0+1,Hh-1),c1=Math.min(c0+1,W-1),fr=r-r0,fc=c-c0,z=D.z;
+    return lerp(lerp(z[r0*W+c0],z[r0*W+c1],fc),lerp(z[r1*W+c0],z[r1*W+c1],fc),fr)}
+  function w(rc,up){const x=TG.x0+(rc[1]/8)*TG.S,z=TG.z0+(rc[0]/8)*TG.S;return new THREE.Vector3(x,Math.max(0,H(rc[0]/8,rc[1]/8))*VT*rise+(up||0),z)}
+  function rebuild(k){const P=TG.g.attributes.position.array,C=TG.g.attributes.color.array,W=TG.W;
+    for(let r=0;r<TG.H;r++)for(let c=0;c<W;c++){const i=r*W+c,h=D.z[i],b=D.b[i];const y=h>0||b>0.3?lerp(-0.35*b+Math.min(h,0)*VT,h*VT,k):h*VT;P[i*3]=TG.x0+c*TG.S;P[i*3+1]=y;P[i*3+2]=TG.z0+r*TG.S;const t=h>0?clamp(-y/0.06,0,1):0;C[i*3]=C[i*3+1]=C[i*3+2]=t}
+    TG.g.attributes.position.needsUpdate=TG.g.attributes.color.needsUpdate=true;TG.g.computeVertexNormals();TG.g.computeBoundingSphere()}
+  // ---- 各段海岸的小模型（答對後出現） ----
+  const L=m=>new THREE.MeshLambertMaterial({color:m});
+  function grp(rc,up){const g=new THREE.Group();g.userData.rc=rc;g.userData.up=up||0;g.visible=false;scene.add(g);return g}
+  function buildProps(){
+    const sand=L(0xe8d59a);
+    // 西：沙洲、潟湖、蚵架、鹽田
+    let g=grp(CP.west.sea);
+    const bar=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.05,2.6),sand);bar.position.set(0.55,0.02,0);g.add(bar);
+    const lag=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.02,2.4),new THREE.MeshLambertMaterial({color:0x9fd0e3}));lag.position.set(1.05,0.005,0);g.add(lag);
+    props.westF=g;
+    g=grp(CP.west.sea);
+    for(let i=0;i<10;i++){const p=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.12,5),L(0x7a5a33));p.position.set(0.85+(i%2)*0.18,0.05,-0.9+Math.floor(i/2)*0.42);g.add(p)}
+    for(let i=0;i<6;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.02,0.22),L(0xf6f6f2));s.position.set(1.65+(i%2)*0.26,w(CP.west.land).y+0.02,-0.6+Math.floor(i/2)*0.28);g.add(s)}
+    props.westU=g;
+    // 北：港口的船、野柳女王頭
+    g=grp(CP.north.harbor);
+    for(let i=0;i<4;i++){const b=new THREE.Group();const h=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.05,0.09),L(0xc46a1f));b.add(h);const sl=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.16,3),L(0xffffff));sl.position.y=0.1;b.add(sl);
+      b.position.set(0.25+i*0.18,0.04,0.25+(i%2)*0.15);b.userData.bob=i;g.add(b)}
+    const wall=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.06,0.06),L(0x9a9a92));wall.position.set(0.4,0.03,0.55);g.add(wall);props.northU=g;
+    g=grp(CP.north.land);const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.05,0.18,8),L(0xc4a27a));stem.position.y=0.09;g.add(stem);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(0.08,12,8),L(0xb08e64));head.scale.set(1,0.7,1);head.position.y=0.21;g.add(head);props.northF=g;
+    // 東：斷崖標示、公路鐵路、梯田
+    g=grp(CP.east.terrace);
+    // 公路沿著東部海岸線（每一列找最東邊的陸地，往內陸退一點）
+    const road=[];for(let r8=Math.round((CP.east.land[0]-150)/8);r8<=Math.round((CP.east.terrace[0]+420)/8);r8+=3){let cE=-1;for(let c=D.w-1;c>0;c--)if(D.b[r8*D.w+c]>0.5){cE=c;break}if(cE>0)road.push([r8*8,(cE-1.5)*8])}
+    props.eastRoad=road;
+    for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(0.3-i*0.04,0.04,0.12),L(0x9fcf6a));s.position.set(-0.15,0.06+i*0.05,-0.2+i*0.0);g.add(s)}
+    props.eastU=g;
+    props.eastF=null;
+    // 南：珊瑚礁、國家公園牌子
+    g=grp(CP.south.sea);const cc=[0xf28b82,0xf7b267,0xffd166,0xc77dff,0xff8fab];
+    for(let i=0;i<26;i++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(0.05+Math.random()*0.04,0),L(cc[i%5]));const a=Math.random()*Math.PI*2,r=0.3+Math.random()*0.6;m.position.set(Math.cos(a)*r,-0.01,Math.sin(a)*r*0.7+0.2);g.add(m)}
+    props.southF=g;
+    g=grp(CP.south.land);const sign=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.18,0.03),L(0x2f8f5b));sign.position.y=0.3;g.add(sign);const post=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.22,0.03),L(0x7a5a33));post.position.y=0.11;g.add(post);props.southU=g;
+    // 標籤
+    const T=(txt,rc,up,cls)=>{const el=document.createElement("div");el.className="ctag "+(cls||"");el.textContent=txt;ui.appendChild(el);const o={el,rc,up,show:false};tags.push(o);return o};
+    props.stops=COASTS.map(c=>T(c.name,CP[c.key].land,0.55,"stop"));
+    props.tags={westF:[T("沙洲",CP.west.sea,0.25),T("潟湖",[CP.west.sea[0]-150,CP.west.sea[1]+120],0.25)],westU:[T("蚵架、鹽田",[CP.west.sea[0]+120,CP.west.sea[1]+150],0.35,"use")],
+      northF:[T("岬角",CP.north.land,0.4),T("海灣",CP.north.harbor,0.3)],northU:[T("漁港",[CP.north.harbor[0]+30,CP.north.harbor[1]+60],0.45,"use"),T("野柳地質公園",[CP.north.land[0]-40,CP.north.land[1]-60],0.5,"use")],
+      eastF:[T("斷崖",CP.east.sea,0.6)],eastU:[T("公路、鐵路",[CP.east.land[0]+300,CP.east.land[1]-20],0.6,"use"),T("梯田",CP.east.terrace,0.55,"use")],
+      southF:[T("珊瑚礁",CP.south.sea,0.25)],southU:[T("國家公園",CP.south.land,0.7,"use")]};
+    // 東部公路、鐵路
+    const rp=road.map(rc=>w(rc,0.04)),lp=road.map(rc=>w([rc[0],rc[1]-14],0.05));
+    const rl=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rp),60,0.025,5),L(0x555555));const ll=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lp),60,0.018,5),L(0x1f2a37));
+    props.eastLines=[rl,ll];rl.visible=ll.visible=false;scene.add(rl);scene.add(ll);
+  }
+  const shown={};
+  function reveal(k,ty){shown[k+ty]=true;const g=props[k+(ty==="feat"?"F":"U")];if(g){g.visible=true;g.userData.born=performance.now()}
+    (props.tags[k+(ty==="feat"?"F":"U")]||[]).forEach(t=>t.show=true);if(k==="east"&&ty==="use")props.eastLines.forEach(m=>m.visible=true)}
+  // ---- 鏡頭 ----
+  const VIEW={overview:{d:[0.32,1.05,1],f:1},all:{d:[0.1,1.5,1],f:1}};
+  function fitAll(dir){const a=cam.aspect,vf=cam.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*a);const hw=(TG.W-1)*TG.S/2*0.8,hv=(TG.H-1)*TG.S/2*0.9;const d=Math.max(hw/Math.tan(hf),hv/Math.tan(vf));
+    const n=new THREE.Vector3(...dir).normalize().multiplyScalar(d);const T=new THREE.Vector3(0.6,-0.4,0.8);return {P:T.clone().add(n),T}}
+  let pending=null,current="overview";
+  function place(v,now){if(!R){pending=v;return}current=v;let P,T;
+    if(v==="overview"||v==="all"){({P,T}=fitAll(VIEW[v].d))}
+    else{const C=CP[v],land=w(C.land),sea=w(C.sea);T=land.clone().lerp(sea,0.5);T.y=0.1;const out=sea.clone().sub(land);out.y=0;out.normalize();
+      P=T.clone().add(out.multiplyScalar(v==="north"?4.2:6.2)).add(new THREE.Vector3(0,v==="north"?6.2:5.4,0));if(v==="west")P.add(new THREE.Vector3(0,0,3));if(v==="east")P.add(new THREE.Vector3(0,0,2.5))}
+    if(now){cam.position.copy(P);ctrl.target.copy(T);ctrl.update();to=null}else to={P,T};
+    $("mapTitle").textContent=v==="overview"||v==="all"?"真實地形的臺灣":`${COASTS.find(c=>c.key===v).name}｜${COASTS.find(c=>c.key===v).place}`;
+    $("mapAll").style.display=v==="all"?"none":"";
+  }
+  function go(v){pending=v;if(!R)return;place(v)}
+  // ---- 統整用的地圖框框 ----
+  function zones(on){zoneOn=on;st.querySelectorAll(".zoneC").forEach(z=>z.remove());if(!on)return;
+    COASTS.forEach(c=>{const z=document.createElement("div");z.className="zoneC";z.dataset.k=c.key;z.innerHTML=`<div class="zt">${c.name}</div>`;st.appendChild(z)})}
+  // 框框固定在畫面四個角落附近，彼此不重疊（地圖轉動也不會跑掉）
+  const ZPOS={west:[0.15,0.36],north:[0.83,0.21],east:[0.83,0.69],south:[0.25,0.79]};
+  function scr(v){const p=v.clone().project(cam);return {x:(p.x+1)/2*canvas.clientWidth,y:(1-p.y)/2*canvas.clientHeight,ok:p.z<1&&Math.abs(p.x)<1.05&&Math.abs(p.y)<1.05}}
+  let last=0;
+  function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;
+    if(!$("game").classList.contains("on"))return;
+    const k=ease(Math.min(1,(t-riseAt)/3000));if(k!==rise){rise=k;rebuild(Math.max(0.001,k))}
+    if(to){cam.position.lerp(to.P,0.06);ctrl.target.lerp(to.T,0.06);if(cam.position.distanceTo(to.P)<0.03)to=null}
+    Object.values(props).forEach(g=>{if(!g||!g.isGroup)return;const p=w(g.userData.rc,g.userData.up);g.position.set(p.x,Math.max(0,p.y),p.z);
+      if(g.userData.born){const s=Math.min(1,(t-g.userData.born)/700);g.scale.setScalar(0.2+0.8*s)}
+      g.children.forEach(ch=>{if(ch.userData.bob!==undefined)ch.position.y=0.04+Math.sin(t/400+ch.userData.bob)*0.015})});
+    ctrl.update();R.render(scene,cam);
+    const W=canvas.clientWidth,Hh=canvas.clientHeight;
+    tags.forEach(o=>{const isStop=props.stops.includes(o);let vis=isStop?true:o.show;if(isStop){const i=props.stops.indexOf(o);o.el.classList.toggle("done",res[i]&&res[i].done);vis=!zoneOn&&(current==="overview"||current==="all")}else if(zoneOn)vis=false;
+      if(!vis){o.el.style.display="none";return}const s=scr(w(o.rc,o.up));o.el.style.display=s.ok?"":"none";o.el.style.left=s.x+"px";o.el.style.top=s.y+"px"});
+    if(zoneOn)st.querySelectorAll(".zoneC").forEach(z=>{const o=ZPOS[z.dataset.k];z.style.left=o[0]*100+"%";z.style.top=(o[1]*Hh/st.clientHeight*100)+"%"});
+  }
+  return {init,go,reveal,zones};
+})();
+</script>
+</body>
+</html>
