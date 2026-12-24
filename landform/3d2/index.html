@@ -217,6 +217,7 @@ td.l{text-align:left}
     <div class="picked" id="picked">尚未選擇組員</div>
    </div>
    <div class="err" id="loginErr"></div>
+   <script>if(new URLSearchParams(location.search).has("share"))document.write('<div class="sub" style="margin-bottom:8px">這是分享練習版：成績只顯示在畫面上，不會傳送。</div>')</script>
    <button id="startBtn">出發！</button>
    <p class="sub" style="margin-top:12px">平板跑不動？可以改用 <a href="../3d/">3D 簡易版</a> 或 <a href="../">2D 版</a>，成績一樣會傳給老師。</p>
   </div>
@@ -311,7 +312,8 @@ td.l{text-align:left}
 
 <script>
 /* ===== 設定 ===== */
-const GAS_URL = "https://script.google.com/macros/s/AKfycbzkl8J_lPETpaYzuZ5nWONhBFOeKwA6sWUqluyxibK7oklptiTfD3U_paKlwDNydPDY/exec"; // ← 貼上 Google Apps Script 網頁應用程式網址（/exec 結尾）
+const SHARE = new URLSearchParams(location.search).has("share"); // 網址加 ?share=1 就不傳成績
+const GAS_URL = SHARE ? "" : "https://script.google.com/macros/s/AKfycbzkl8J_lPETpaYzuZ5nWONhBFOeKwA6sWUqluyxibK7oklptiTfD3U_paKlwDNydPDY/exec"; // ← 貼上 Google Apps Script 網頁應用程式網址（/exec 結尾）
 const TOOL_ID = "g5-4-1-landform";
 const TARGET_SEC = 20*60;
 const STAGES = ["早期利用","發展轉型","永續經營"];
@@ -852,7 +854,7 @@ function finish(early){
 }
 function send(p){
   const st=$("sendStatus");$("resendBtn").style.display="none";
-  if(!GAS_URL){st.style.color="var(--muted)";st.textContent="（尚未設定後台網址，請截圖給老師）";savePending(p);return}
+  if(!GAS_URL){st.style.color="var(--muted)";st.textContent="分享練習版：成績沒有傳送，可以截圖給老師";return}
   st.style.color="var(--muted)";st.textContent="成績傳送中…";
   fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})
    .then(r=>r.json()).then(j=>{if(!j.ok)throw 0;st.style.color="var(--ok)";st.textContent="✅ 成績已傳給老師";clearPending()})

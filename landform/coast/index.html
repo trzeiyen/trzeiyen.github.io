@@ -238,12 +238,14 @@ table.sum{width:100%;border-collapse:collapse;font-size:.92em}table.sum th,table
    </ul>
    <div class="modes">
     <button class="mode sel" data-mode="solo"><b>個人模式</b>平板一人一台，輸入班級和座號</button>
-    <button class="mode" data-mode="group"><b>小組模式</b>一組一台平板，輸入班級和組別</button>
+    <button class="mode" data-mode="group"><b>小組模式</b>一組一台平板，輸入組別並點選組員座號</button>
     <button class="mode" data-mode="big"><b>大螢幕模式</b>全班一起玩，老師操作，只輸入班級</button>
    </div>
    <div class="field"><label>班級</label><input id="cls" inputmode="numeric" maxlength="3" placeholder="501"></div>
    <div class="field" id="seatField"><label id="seatLab">座號</label><input id="seat" inputmode="numeric" maxlength="2" placeholder="01"></div>
+   <div class="groupbox" id="groupBox"><div><b>點選同組組員的座號</b>（2～8 人，再點一次可取消）</div><div class="seatgrid" id="seatGrid"></div><div class="picked" id="picked">尚未選擇組員</div></div>
    <div class="err" id="loginErr"></div>
+   <div class="sub" id="shareNote" style="display:none;margin-bottom:8px">這是分享練習版：成績只顯示在畫面上，不會傳送。</div>
    <button id="startBtn">出發！</button>
   </div>
  </div>
@@ -291,7 +293,7 @@ table.sum{width:100%;border-collapse:collapse;font-size:.92em}table.sum th,table
    <div class="big-score" id="rScore"></div>
    <div style="margin:8px 0"><span class="badge" id="rBadge"></span></div>
    <div class="sub" id="rTime"></div>
-   <div class="sub" style="margin-top:6px">請把這個畫面拿給老師看，或截圖上傳。</div>
+   <div class="status" id="sendStatus" style="margin-top:6px"></div><button id="resendBtn" style="display:none">重新傳送成績</button>
   </div>
   <div class="panel"><h2>各段得分</h2><table class="sum" id="rTable"></table></div>
   <div class="panel"><h2>統整：臺灣海岸的地形與利用</h2><table class="sum" id="reviewTable"></table>
@@ -327,20 +329,44 @@ const COASTS=[
 ];
 const KEYS=COASTS.map(c=>c.key);
 const STEP_PTS=[6,6,8];
+/* ===== 後台（和地形時光機共用）：網址加 ?share=1 就不傳成績 ===== */
+const SHARE=new URLSearchParams(location.search).has("share");
+const GAS_URL=SHARE?"":"https://script.google.com/macros/s/AKfycbzkl8J_lPETpaYzuZ5nWONhBFOeKwA6sWUqluyxibK7oklptiTfD3U_paKlwDNydPDY/exec";
+const TOOL_ID="g5-4-2-coast",ROW_MARK="海岸4-2"; // ROW_MARK 寫在第 6 關欄位，teacher.html 靠它分辨是哪一課
 /* ===== 狀態 ===== */
 let mode="solo",player={},cur=0,step=0,tries=0,t0=0,timerId=null,finished=false,res=[],sumRes={pts:0,done:false,errors:0};
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,"0");
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function total(){return res.reduce((s,r)=>s+(r?r.f+r.u+r.t:0),0)+sumRes.pts}
 document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{document.querySelectorAll(".mode").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");mode=b.dataset.mode;
-  $("seatField").style.display=mode==="big"?"none":"flex";$("seatLab").textContent=mode==="group"?"組別":"座號";$("seat").placeholder=mode==="group"?"1":"01";document.body.classList.toggle("big",mode==="big")});
+  $("seatField").style.display=mode==="big"?"none":"flex";$("seatLab").textContent=mode==="group"?"組別":"座號";$("seat").placeholder=mode==="group"?"1":"01";$("groupBox").style.display=mode==="group"?"block":"none";document.body.classList.toggle("big",mode==="big")});
+let members=[],hbId=null,lastPayload=null;
+if(SHARE)$("shareNote").style.display="";
+for(let i=1;i<=35;i++){const b=document.createElement("button");b.className="seatbtn";b.textContent=i;b.onclick=()=>{const k=members.indexOf(i);if(k>=0)members.splice(k,1);else if(members.length<8)members.push(i);else{$("loginErr").textContent="一組最多 8 人";return}
+  members.sort((a,b)=>a-b);b.classList.toggle("on",members.includes(i));$("loginErr").textContent="";$("picked").textContent=members.length?`已選 ${members.length} 人：${members.map(pad).join("、")} 號`:"尚未選擇組員"};$("seatGrid").appendChild(b)}
 $("startBtn").onclick=()=>{const c=$("cls").value.trim(),s=$("seat").value.trim();
   if(!/^[1-6]\d{2}$/.test(c)){$("loginErr").textContent="班級請輸入三碼數字，例如 501";return}
   if(mode!=="big"&&(!/^\d{1,2}$/.test(s)||+s<1)){$("loginErr").textContent=mode==="group"?"請輸入組別，例如 3":"座號請輸入 1～99 的數字";return}
-  player={cls:c,seat:pad(+s||0)};$("loginErr").textContent="";start()};
+  if(mode==="group"&&members.length<2){$("loginErr").textContent="請點選至少 2 位組員的座號";return}
+  player=mode==="group"?{cls:c,seat:"G"+pad(+s),group:+s,members:members.map(pad)}:{cls:c,seat:mode==="big"?"00":pad(+s),group:"",members:[]};$("loginErr").textContent="";start()};
 function start(){cur=0;step=0;finished=false;res=COASTS.map(()=>({f:0,u:0,t:0,err:0,done:false}));sumRes={pts:0,done:false,errors:0};t0=Date.now();
-  $("who").textContent=mode==="big"?`${player.cls} 全班｜大螢幕`:mode==="group"?`${player.cls} 班 第 ${+player.seat} 組`:`${player.cls} 班 ${player.seat} 號`;
-  show("game");clearInterval(timerId);timerId=setInterval(tick,1000);tick();MAP.init();loadCoast()}
+  $("who").textContent=mode==="big"?`${player.cls} 全班｜大螢幕`:mode==="group"?`${player.cls} 班 第 ${player.group} 組（${player.members.join("、")} 號）`:`${player.cls} 班 ${player.seat} 號`;
+  show("game");clearInterval(timerId);timerId=setInterval(tick,1000);tick();MAP.init();loadCoast();
+  clearInterval(hbId);ping();hbId=setInterval(()=>{if(!finished)ping()},15000)}
+function modeText(){return (mode==="big"?"大螢幕":mode==="group"?"小組":"個人")+"・海岸"}
+function doneCount(){return res.filter(r=>r.done).length+(sumRes.done?1:0)}
+function ping(fin,early){if(!GAS_URL||!player.cls)return;
+  const p={type:"progress",cls:player.cls,seat:player.seat,group:player.group,members:player.members,mode:modeText(),level:cur,levelName:cur<4?COASTS[cur].name:"統整",doneN:doneCount(),
+    score:total(),errors:res.reduce((a,r)=>a+r.err,0)+sumRes.errors,sec:elapsed(),finished:!!fin,early:!!early};
+  try{fetch(GAS_URL,{method:"POST",mode:"no-cors",keepalive:true,body:JSON.stringify(p)}).catch(()=>{})}catch(e){}}
+function send(p){const st=$("sendStatus");$("resendBtn").style.display="none";
+  if(!GAS_URL){st.style.color="var(--muted)";st.textContent="分享練習版：成績沒有傳送，可以截圖給老師";return}
+  st.style.color="var(--muted)";st.textContent="成績傳送中…";
+  fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)}).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;st.style.color="var(--ok)";st.textContent="✅ 成績已傳給老師";try{localStorage.removeItem(TOOL_ID+"-pending")}catch(e){}})
+   .catch(()=>{st.style.color="var(--bad)";st.textContent="⚠️ 傳送失敗，請按重新傳送或截圖給老師";$("resendBtn").style.display="";try{localStorage.setItem(TOOL_ID+"-pending",JSON.stringify(p))}catch(e){}})}
+$("resendBtn").onclick=()=>lastPayload&&send(lastPayload);
+// 上次沒傳成功的成績，開頁時自動補傳
+try{const o=localStorage.getItem(TOOL_ID+"-pending");if(o&&GAS_URL)fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:o}).then(r=>r.json()).then(j=>{if(j.ok)localStorage.removeItem(TOOL_ID+"-pending")}).catch(()=>{})}catch(e){}
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
 function elapsed(){return Math.round((Date.now()-t0)/1000)}
 function tick(){const e=elapsed();$("timeChip").textContent=`${pad(Math.floor(e/60))}:${pad(e%60)}`;$("timeChip").classList.toggle("warn",e>1200)}
@@ -388,7 +414,7 @@ function stepDone(html,bad){
   if(step===2){res[cur].done=true;drawBar();$("nextBtn").textContent=cur<3?"搭船到下一段海岸 ▶":"開始統整 ▶"}else $("nextBtn").textContent="下一步 ▶";
   $("nextBtn").style.display="";
 }
-$("nextBtn").onclick=()=>{if(step<2){step++;showStep();return}cur++;loadCoast();window.scrollTo(0,0)};
+$("nextBtn").onclick=()=>{if(step<2){step++;showStep();return}cur++;loadCoast();ping();window.scrollTo(0,0)};
 
 /* ===== 統整：8 張卡片拖到地圖上的四段海岸 ===== */
 let selCard=null;
@@ -425,7 +451,7 @@ function sumDone(){sumRes.done=true;$("sumCheck").disabled=true;$("sumMsg").clas
 /* ===== 結果 ===== */
 $("earlyBtn").onclick=()=>ask("確定提早交卷？","已完成的部分會計分，沒完成的算 0 分。",()=>finish(true));
 function badge(s){return s>=90?"海岸大師":s>=75?"海岸導覽員":s>=60?"見習探險家":"再挑戰一次！"}
-function finish(early){finished=true;clearInterval(timerId);MAP.zones(false);
+function finish(early){finished=true;clearInterval(timerId);clearInterval(hbId);ping(true,early);MAP.zones(false);
   const sec=elapsed(),sc=total();$("rWho").textContent=$("who").textContent;$("rScore").textContent=sc+" 分";$("rBadge").textContent=badge(sc);
   $("rTime").textContent=`用時 ${Math.floor(sec/60)} 分 ${sec%60} 秒${early?"（提早交卷）":""}`;
   let h="<tr><th>海岸</th><th>地形特色</th><th>利用方式</th><th>想一想</th><th>小計</th></tr>";
@@ -433,7 +459,10 @@ function finish(early){finished=true;clearInterval(timerId);MAP.zones(false);
   h+=`<tr><td>統整</td><td colspan="3">${sumRes.done?"第一次就放對 "+(sumRes.first??8)+"／8 張":"未完成"}</td><td><b>${sumRes.pts}</b>／20</td></tr>`;
   $("rTable").innerHTML=h;
   let v="<tr><th>海岸</th><th>地點</th><th>地形特色</th><th>利用方式</th></tr>";COASTS.forEach(c=>v+=`<tr><td><b>${c.name}</b></td><td>${c.place}</td><td>${FEAT[c.key]}</td><td>${USE[c.key]}</td></tr>`);
-  $("reviewTable").innerHTML=v;show("result")}
+  $("reviewTable").innerHTML=v;show("result");
+  lastPayload={tool:TOOL_ID,cls:player.cls,seat:player.seat,mode:modeText(),group:player.group,members:player.members,total:sc,durationSec:sec,early:!!early,completed:doneCount(),
+    levels:COASTS.map((c,i)=>{const r=res[i];return {name:c.name,sort:r.f+r.u,think:r.t,errors:r.err,hint:false}}).concat([{name:"統整",sort:sumRes.pts,think:0,errors:sumRes.errors,hint:false},{name:"",sort:ROW_MARK,think:"",errors:"",hint:false}])};
+  send(lastPayload)}
 $("againBtn").onclick=()=>show("login");
 function ask(title,text,yes){$("mTitle").textContent=title;$("mText").textContent=text;$("modal").classList.add("on");$("mYes").onclick=()=>{$("modal").classList.remove("on");yes()};$("mNo").onclick=()=>$("modal").classList.remove("on")}
 
