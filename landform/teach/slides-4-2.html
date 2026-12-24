@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5上4-2 沿海的利用為什麼呈現多元發展？｜上課簡報</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#15211b;overflow:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#view{position:absolute;inset:0 0 58px 0;overflow:hidden}
+#view.noted{bottom:calc(58px + 24vh)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+#stage section{position:absolute;inset:0;width:1920px;height:1080px;display:none!important}
+#stage section.now{display:flex!important}
+#stage aside{display:none}
+.fragment{opacity:0;transition:opacity .35s}.fragment.visible{opacity:1}
+#bar{position:absolute;left:0;right:0;bottom:0;height:58px;display:flex;align-items:center;gap:10px;padding:0 14px;box-sizing:border-box;color:#F6F1E6;background:#0f1914}
+#bar button{font:inherit;font-weight:700;color:#F6F1E6;background:#2b4336;border:0;border-radius:10px;min-height:42px;padding:0 16px;cursor:pointer}
+#bar button:disabled{opacity:.35}#bar .on{background:#C46A1F}#pos{margin:0 auto;white-space:nowrap}
+#note{position:absolute;left:0;right:0;bottom:58px;height:24vh;box-sizing:border-box;overflow:auto;background:#FFF8E8;color:#1F2A24;padding:14px 20px;font-size:19px;line-height:1.7;display:none}
+.noted+#note{display:block}
+@media(max-width:620px){#bar{gap:6px;padding:0 8px}#bar button{padding:0 11px;font-size:14px}#full{display:none}}
+:root{
+  --forest:#1F3A2E; --paper:#F6F1E6; --sand:#EADFC8; --earth:#C46A1F; --river:#2F78B0;
+  --ink:#1F2A24; --soft:#4B564F; --mist:#C9DCCF;
+  --t0:#5E7F45; --t1:#8C6A2E; --t2:#B0582A; --t3:#2F78B0; --t4:#3E8A5C;
+}
+section{padding:128px;background:var(--paper);color:var(--ink);font-family:'Noto Sans TC','Microsoft JhengHei',Arial,sans-serif;box-sizing:border-box;display:flex;flex-direction:column}
+section h1,section h2,section h3,section p{margin:0}
+section h2{font-size:64px;font-weight:900;line-height:1.15;color:var(--forest)}
+section h3{font-size:36px;font-weight:700;line-height:1.25}
+section p{font-size:32px;line-height:1.5;color:var(--soft)}
+.eyebrow{font-size:26px;font-weight:700;color:var(--earth);letter-spacing:.04em;margin-bottom:16px}
+.page{font-size:26px;color:var(--soft)}
+
+/* 深色版 */
+section.dark{background:var(--forest);color:var(--paper)}
+section.dark h1,section.dark h2{color:var(--paper)}
+section.dark p{color:var(--mist)}
+section.dark .eyebrow{color:#F0B271}
+
+/* 封面 */
+section.cover{justify-content:flex-end;padding:128px 128px 140px}
+.cover h1{font-size:96px;font-weight:900;line-height:1.15;color:var(--paper);width:1500px}
+.cover .unit{font-size:36px;font-weight:700;color:#F0B271;margin-bottom:24px}
+.cover .sub{font-size:32px;color:var(--mist);margin-top:32px}
+
+/* 大問題 */
+section.ask{justify-content:center}
+.ask .q{font-size:72px;font-weight:900;line-height:1.3;color:var(--paper);width:1500px}
+.ask .hint{font-size:32px;margin-top:48px;color:var(--mist)}
+
+/* 圖解區 */
+.fig{position:relative;flex:1;margin-top:40px}
+.lbl{position:absolute;margin:0;white-space:nowrap;font-size:30px;font-weight:700;color:var(--ink)}
+.lbl.w{color:var(--paper)}
+.lbl.small{font-size:26px;font-weight:500}
+
+/* 重點卡片 */
+.cards{display:flex;gap:32px;margin-top:48px}
+.card{flex:1;background:#FBF8F1;border:3px solid var(--sand);border-radius:24px;padding:36px;box-sizing:border-box}
+.card h3{color:var(--forest);margin-bottom:12px}
+.card p{font-size:30px}
+
+/* 五種地形 */
+.tiles{display:flex;gap:24px;margin-top:48px;flex:1}
+.tile{flex:1;border-radius:24px;padding:28px 24px;box-sizing:border-box;color:var(--paper);display:flex;flex-direction:column;gap:12px}
+.tile h3{font-size:44px;font-weight:900;color:var(--paper)}
+.tile p{font-size:28px;line-height:1.45;color:#F7EFE2}
+.tile svg{display:block}
+
+/* 案例：三步驟 */
+section.case{padding:112px 128px 128px}
+.casehead{display:flex;align-items:baseline;gap:28px}
+.tag{font-size:32px;font-weight:900;color:var(--paper);border-radius:12px;padding:6px 20px}
+.steps{display:flex;gap:0;margin-top:44px}
+.step{flex:1;background:#FBF8F1;border:3px solid var(--sand);border-radius:24px;padding:32px 32px 36px;box-sizing:border-box;position:relative}
+.step + .step{margin-left:56px}
+.step .n{font-size:26px;font-weight:900;color:var(--earth);margin-bottom:8px}
+.step h3{font-size:40px;font-weight:900;color:var(--forest);margin-bottom:14px}
+.step p{font-size:30px;line-height:1.5;color:var(--ink)}
+.arrow{position:absolute;left:-50px;top:50%;width:44px;height:44px;margin-top:-22px}
+.think{margin-top:40px;background:var(--forest);border-radius:24px;padding:28px 40px;box-sizing:border-box;display:flex;gap:28px;align-items:center}
+.think .k{font-size:30px;font-weight:900;color:#F0B271;white-space:nowrap}
+.think p{font-size:32px;color:var(--paper);line-height:1.45}
+
+/* 框架（強調頁） */
+section.accent{background:var(--earth);justify-content:center}
+.accent h2{color:#FFF8EC;font-size:72px}
+.accent p{color:#FFF1DE}
+.flow{display:flex;align-items:center;gap:28px;margin-top:64px}
+.flow .box{background:#FFF8EC;border-radius:24px;padding:28px 40px;box-sizing:border-box;flex:1}
+.flow .box h3{font-size:48px;font-weight:900;color:var(--forest)}
+.flow .box p{font-size:28px;color:var(--soft);margin-top:8px}
+.flow .to{font-size:56px;font-weight:900;color:#FFF8EC}
+
+/* 統整表 */
+table.sum{border-collapse:collapse;width:100%;margin-top:40px}
+table.sum th,table.sum td{border:2px solid var(--sand);padding:14px 18px;font-size:26px;line-height:1.4;text-align:left;vertical-align:middle}
+table.sum th{background:var(--forest);color:var(--paper);font-weight:700}
+table.sum td{background:#FBF8F1;color:var(--ink)}
+table.sum td.k{font-weight:900;white-space:nowrap}
+
+/* 複習提問 */
+.qa{display:flex;flex-direction:column;gap:24px;margin-top:44px}
+.qrow{display:flex;gap:28px;align-items:center;background:#FBF8F1;border:3px solid var(--sand);border-radius:20px;padding:22px 32px;box-sizing:border-box}
+.qrow .qn{font-size:32px;font-weight:900;color:var(--earth);white-space:nowrap}
+.ans{font-size:30px;font-weight:900;color:var(--river);white-space:nowrap}
+.ans.fragment{opacity:0}
+.ans.fragment.visible{opacity:1;animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+
+/* 進場 */
+.rise{animation:rise .6s ease-out both}
+.d1{animation-delay:.15s}.d2{animation-delay:.3s}.d3{animation-delay:.45s}.d4{animation-delay:.6s}.d5{animation-delay:.75s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+
+/* 版面放大（填滿畫面） */
+.cards.tall{flex:1}
+.cards.tall .card{display:flex;flex-direction:column;justify-content:center;padding:48px}
+.cards.tall .card h3{font-size:48px;margin-bottom:20px}
+.cards.tall .card p{font-size:36px;line-height:1.55}
+.steps{flex:1}
+.step{display:flex;flex-direction:column;justify-content:center;padding:40px}
+.step .n{font-size:32px}
+.step h3{font-size:52px;margin-bottom:20px}
+.step p{font-size:36px;line-height:1.55}
+.think{padding:32px 44px}
+.think .k{font-size:34px}
+.think p{font-size:36px}
+table.sum th,table.sum td{font-size:32px;padding:22px 24px}
+.tile h3{font-size:52px}
+.tile p{font-size:32px}
+.qa{flex:1;justify-content:space-between}
+.qrow{padding:26px 36px}
+.qrow .qn{font-size:36px}
+.qrow .qt{flex:1;font-size:36px;color:var(--ink)}
+.qrow .ans{font-size:36px}
+
+/* ===== 4-2 海岸 ===== */
+:root{--c0:#8E631A;--c1:#2F6FA6;--c2:#4F7340;--c3:#B0405F;--sea:#DCEBF2;--sea2:#9CC7E4;--land:#E5D3A8}
+.split{display:flex;gap:44px;flex:1;margin-top:36px}
+.figbox{flex:1.15;position:relative;background:var(--sea);border-radius:24px;overflow:hidden}
+.figbox svg{position:absolute;left:0;top:0}
+.side{flex:1;display:flex;flex-direction:column;gap:24px}
+.side .card{flex:1;display:flex;flex-direction:column;justify-content:center;padding:32px 36px}
+.side .card h3{font-size:40px;color:var(--forest);margin-bottom:10px}
+.side .card p{font-size:32px;color:var(--ink);line-height:1.5}
+.side .card .k{font-size:26px;font-weight:900;letter-spacing:.04em;margin-bottom:6px}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:24px;flex:1}
+.zone{border-radius:24px;padding:30px 32px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.zone h3{font-size:44px;font-weight:900;color:#FBF8F1}
+.zone p{font-size:30px;line-height:1.45;color:#F8F1E6}
+.mapbox{width:520px;flex:none}
+.mind{flex:1.25;position:relative}
+.node{position:absolute;box-sizing:border-box;border-radius:18px;padding:14px 22px;display:flex;align-items:center;justify-content:center;text-align:center}
+.node p{font-size:30px;font-weight:700;color:var(--ink);line-height:1.3}
+.node.c{background:var(--c3)}.node.c p{color:#FBF8F1;font-size:36px;font-weight:900}
+.node.b{background:#FBF8F1;border:3px solid var(--sand)}
+.node.l{background:#F4E9EC;border:3px solid #E3C3CC}
+.node.l p{font-weight:500}
+.inq{flex:1;display:flex;flex-direction:column;gap:18px}
+.inq .st{background:#FBF8F1;border:3px solid var(--sand);border-radius:20px;padding:20px 28px;box-sizing:border-box}
+.inq .st .k{font-size:26px;font-weight:900;color:var(--earth);margin-bottom:4px}
+.inq .st p{font-size:30px;color:var(--ink);line-height:1.45}
+table.sum.big th,table.sum.big td{font-size:36px;padding:30px 28px}
+
+</style>
+</head>
+<body>
+<div id="view"><div id="stage">
+<section id="cover" class="dark cover" data-transition="fade">
+<svg style="position:absolute;left:0;top:0;width:1920px;height:640px" width="1920" height="640" viewBox="0 0 1920 640" data-alt="decorative">
+<path d="M0 0 L1920 0 L1920 640 L0 640 Z" fill="#1F3A2E"/>
+<path d="M0 470 C260 430 420 500 640 470 S1040 420 1280 460 S1700 500 1920 450 L1920 640 L0 640 Z" fill="#2A5A6E"/>
+<path d="M0 540 C300 505 520 570 800 540 S1240 500 1520 540 S1800 560 1920 530 L1920 640 L0 640 Z" fill="#2F6FA6" opacity=".85"/>
+<path d="M1180 470 L1280 300 L1350 360 L1430 220 L1520 380 L1580 470 Z" fill="#2C5241"/>
+<path d="M120 470 C220 452 330 450 430 462" stroke="#E5D3A8" stroke-width="14" fill="none" stroke-linecap="round" opacity=".9"/>
+</svg>
+<p class="unit rise">第四單元　土地的利用與變遷</p>
+<h1 class="rise d1">4-2 沿海的利用為什麼<br>呈現多元發展？</h1>
+<p class="sub rise d2">翰林 五上　課本 p.86–89</p>
+<aside>上一課從高山走到平原，這一課走到海邊。臺灣四面環海，西、北、東、南的海岸長得不一樣，人們利用的方式也不一樣。</aside>
+</section>
+
+<section id="q-open" class="dark ask">
+<p class="eyebrow rise">想一想　p.86</p>
+<p class="q rise d1">從古至今，<br>人們有哪些海岸利用的方式？</p>
+<p class="hint rise d2">先說說看你去過的海邊：是沙灘、岩石，還是懸崖？</p>
+<aside>開場提問，讓學生分享去過的海邊（例如：七股、野柳、清水斷崖、墾丁）。先不給答案，最後一張投影片回到這個問題。</aside>
+</section>
+
+<section id="coastmap">
+<p class="eyebrow">臺灣的海岸　p.86–88</p>
+<h2>四個方向，四種不同的海岸</h2>
+<div class="split">
+<div class="figbox mapbox rise d1">
+<svg width="520" height="656" viewBox="0 0 520 656" aria-label="臺灣地圖：西部海岸平直多沙洲，北部海岸線曲折，東部海岸陡峭，南部有珊瑚礁海岸">
+<g transform="translate(60 20) scale(1.1)">
+<path d="M 259.4 35.0 L 288.4 57.5 L 322.9 77.0 L 302.2 102.5 L 303.6 140.0 L 288.4 177.5 L 270.5 230.0 L 253.9 290.0 L 237.3 350.0 L 205.6 417.5 L 178.0 470.0 L 164.2 545.0 L 149.0 540.5 L 143.5 507.5 L 128.3 474.5 L 104.9 447.5 L 84.2 437.0 L 67.6 402.5 L 57.9 372.5 L 63.5 335.0 L 67.6 297.5 L 88.3 245.0 L 109.0 207.5 L 132.5 162.5 L 173.9 105.5 L 205.6 68.0 L 240.1 50.0 Z" fill="#E5D3A8" stroke="#C9B98E" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 210 120 L 245 200 L 230 300 L 195 390 L 165 450" stroke="#7E9A6C" stroke-width="18" fill="none" stroke-linecap="round" opacity=".55"/>
+<path d="M 84.2 437.0 L 67.6 402.5 L 57.9 372.5 L 63.5 335.0 L 67.6 297.5 L 88.3 245.0 L 109.0 207.5" stroke="#8E631A" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 173.9 105.5 L 205.6 68.0 L 240.1 50.0 L 259.4 35.0 L 288.4 57.5 L 322.9 77.0" stroke="#2F6FA6" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 303.6 140.0 L 288.4 177.5 L 270.5 230.0 L 253.9 290.0 L 237.3 350.0 L 205.6 417.5" stroke="#4F7340" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 178.0 470.0 L 164.2 545.0 L 149.0 540.5 L 143.5 507.5 L 128.3 474.5" stroke="#B0405F" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>
+<p class="lbl" style="left:22px;top:356px;color:#8E631A">西部</p>
+<p class="lbl" style="left:176px;top:40px;color:#2F6FA6">北部</p>
+<p class="lbl" style="left:402px;top:300px;color:#4F7340">東部</p>
+<p class="lbl" style="left:270px;top:592px;color:#B0405F">南部</p>
+<p class="lbl small" style="left:206px;top:300px;color:#4B564F">中央山脈</p>
+</div>
+<div class="zones">
+<div class="zone rise d1" style="background:var(--c0)"><h3>西部</h3><p>地形平緩，有沙灘、沙洲、潟湖。</p></div>
+<div class="zone rise d2" style="background:var(--c1)"><h3>北部</h3><p>海岸線曲折，有岬角和海灣。</p></div>
+<div class="zone rise d3" style="background:var(--c2)"><h3>東部</h3><p>海岸陡峭，山脈靠近海邊。</p></div>
+<div class="zone rise d4" style="background:var(--c3)"><h3>南部</h3><p>海水溫暖，形成珊瑚礁海岸。</p></div>
+</div>
+</div>
+<aside>先看全臺灣：四個方向的海岸各有特色，接下來一個一個看。可以請學生在課本或地圖上找出七股、野柳、清水斷崖、墾丁大約在哪裡。</aside>
+</section>
+
+<section id="eastwest">
+<p class="eyebrow">海岸的開發與利用　p.86</p>
+<h2>山地把臺灣分成東、西兩邊</h2>
+<div class="fig rise d1" style="flex:none;height:380px;background:var(--sea);border-radius:24px;overflow:hidden">
+<svg style="position:absolute;left:0;top:0" width="1664" height="380" viewBox="0 0 1664 380" aria-label="臺灣東西剖面示意：西部地勢平緩、慢慢升高到中央山脈，東部山地很快就落入大海，海岸陡峭">
+<path d="M0 300 L1664 300 L1664 380 L0 380 Z" fill="#9CC7E4"/>
+<path d="M180 300 C380 290 560 270 720 230 C860 190 940 120 1020 70 C1080 40 1120 60 1170 110 C1230 160 1260 190 1300 210 L1320 300 Z" fill="#E5D3A8"/>
+<path d="M880 175 C950 120 1010 70 1050 55 C1090 45 1130 75 1170 110 C1210 145 1240 170 1270 190 Z" fill="#7E9A6C" opacity=".8"/>
+<path d="M180 300 C380 290 560 270 720 230 C860 190 940 120 1020 70 C1080 40 1120 60 1170 110 C1230 160 1260 190 1300 210 L1320 300" fill="none" stroke="#8D7B55" stroke-width="4"/>
+<path d="M1300 210 L1320 300" stroke="#4F7340" stroke-width="10" stroke-linecap="round"/>
+<path d="M180 300 L520 284" stroke="#8E631A" stroke-width="10" stroke-linecap="round"/>
+</svg>
+<p class="lbl" style="left:60px;top:250px;color:#2F6FA6">臺灣海峽</p>
+<p class="lbl" style="left:1440px;top:250px;color:#2F6FA6">太平洋</p>
+<p class="lbl" style="left:960px;top:16px;color:#4F7340">中央山脈</p>
+<p class="lbl" style="left:300px;top:200px;color:#8E631A">西部：慢慢升高</p>
+<p class="lbl" style="left:1290px;top:140px;color:#4F7340">東部：很快落入大海</p>
+</div>
+<div class="cards" style="margin-top:36px;flex:1">
+<div class="card rise d2"><h3>西部地形較平緩</h3><p>河川在出海口堆積，形成沙灘、沙洲等地形。</p></div>
+<div class="card rise d3"><h3>東部海岸陡峭</h3><p>高山緊靠海邊，船隻不容易靠岸登陸。</p></div>
+</div>
+<aside>連結 4-1：板塊運動讓臺灣中間隆起高聳的山地。提問：如果你是古時候坐船來臺灣的移民，會想從西邊還是東邊上岸？為什麼？</aside>
+</section>
+
+<section id="west" class="case">
+<div class="casehead"><span class="tag" style="background:var(--c0)">西部</span><h2>平緩的沙岸</h2><span class="page">課本 p.86</span></div>
+<div class="split">
+<div class="figbox rise d1">
+<svg width="866" height="724" viewBox="0 0 866 724" aria-label="西部海岸示意圖（由上往下看）：河川流進潟湖，潟湖外有一道長長的沙洲，岸上有魚塭，潟湖裡有蚵架">
+<path d="M0 0 L866 0 L866 262 C700 250 560 275 420 268 C280 262 140 282 0 276 Z" fill="#E5D3A8"/>
+<path d="M0 276 C140 282 280 262 420 268 C560 275 700 250 866 262 L866 440 L0 440 Z" fill="#BFE0DA"/>
+<path d="M0 456 L866 456 L866 724 L0 724 Z" fill="#9CC7E4"/>
+<path d="M40 438 C140 426 260 424 372 432 L372 458 C260 452 140 454 40 462 Z" fill="#EADFC0" stroke="#C9B98E" stroke-width="2"/>
+<path d="M468 432 C600 424 720 426 866 434 L866 460 C720 452 600 452 468 458 Z" fill="#EADFC0" stroke="#C9B98E" stroke-width="2"/>
+<path d="M230 0 C250 80 220 150 270 210 C300 245 300 262 310 280" fill="none" stroke="#2F78B0" stroke-width="16" stroke-linecap="round"/>
+<g fill="#9CC7E4" stroke="#6E9FBE" stroke-width="3">
+<rect x="520" y="140" width="82" height="40" rx="4"/><rect x="616" y="140" width="82" height="40" rx="4"/><rect x="712" y="140" width="82" height="40" rx="4"/>
+<rect x="520" y="192" width="82" height="40" rx="4"/><rect x="616" y="192" width="82" height="40" rx="4"/><rect x="712" y="192" width="82" height="40" rx="4"/>
+</g>
+<g stroke="#8D7B55" stroke-width="4" stroke-linecap="round">
+<path d="M560 320 V350 M590 320 V350 M620 320 V350 M650 320 V350 M680 320 V350"/>
+<path d="M560 370 V400 M590 370 V400 M620 370 V400 M650 370 V400 M680 370 V400"/>
+<path d="M552 335 H688 M552 385 H688"/>
+</g>
+<path d="M400 500 L460 500 L448 516 L412 516 Z" fill="#8D7B55"/><path d="M430 500 V470 L452 496 Z" fill="#FBF8F1"/>
+</svg>
+<p class="lbl" style="left:290px;top:96px;color:#2F78B0">河川</p>
+<p class="lbl" style="left:614px;top:86px">魚塭</p>
+<p class="lbl" style="left:130px;top:330px;color:#1F5C55">潟湖</p>
+<p class="lbl" style="left:706px;top:336px">蚵架</p>
+<p class="lbl" style="left:150px;top:478px">沙洲</p>
+<p class="lbl" style="left:560px;top:560px;color:#1F4E79">臺灣海峽</p>
+</div>
+<div class="side">
+<div class="card rise d2"><p class="k" style="color:var(--c0)">地形特色</p><h3>沙灘、沙洲、潟湖</h3><p>河川在出海口堆積，形成沙灘、沙洲；沙洲圍出潟湖。</p></div>
+<div class="card rise d3"><p class="k" style="color:var(--c0)">人們怎麼利用</p><h3>製鹽、養殖牡蠣</h3><p>早期移民用小型船舶靠岸登陸。臺南北門潟湖鹹水、淡水交會，牡蠣長得更好。</p></div>
+</div>
+</div>
+<aside>對照課本 p.86 圖 1（北門潟湖蚵架）、圖 2（七股沙洲、潟湖、魚塭）。提問：為什麼潟湖適合養牡蠣？（鹹水與淡水交互作用，牡蠣品質更佳）</aside>
+</section>
+
+<section id="north" class="case">
+<div class="casehead"><span class="tag" style="background:var(--c1)">北部</span><h2>曲折的海岸線</h2><span class="page">課本 p.87</span></div>
+<div class="split">
+<div class="figbox rise d1">
+<svg width="866" height="724" viewBox="0 0 866 724" aria-label="北部海岸示意圖（由上往下看）：海岸線有凸出去的岬角和凹進來的海灣，海灣裡有港口和漁船，岬角上有野柳的奇岩">
+<path d="M0 0 L866 0 L866 724 L0 724 Z" fill="#9CC7E4"/>
+<path d="M0 724 L0 330 C60 320 110 200 150 180 C190 170 220 300 260 360 C300 420 360 430 400 380 C450 310 480 190 520 175 C560 165 600 300 640 370 C680 430 760 440 800 380 C830 340 850 330 866 330 L866 724 Z" fill="#C9D9B0"/>
+<path d="M0 330 C60 320 110 200 150 180 C190 170 220 300 260 360 C300 420 360 430 400 380 C450 310 480 190 520 175 C560 165 600 300 640 370 C680 430 760 440 800 380 C830 340 850 330 866 330" fill="none" stroke="#8D7B55" stroke-width="5"/>
+<rect x="322" y="336" width="18" height="86" fill="#6B5B3E"/>
+<path d="M356 352 L404 352 L394 366 L364 366 Z" fill="#B0582A"/><path d="M378 352 V326 L396 348 Z" fill="#FBF8F1"/>
+<g fill="#B79E6E"><circle cx="512" cy="214" r="13"/><rect x="508" y="222" width="8" height="18"/><circle cx="540" cy="232" r="11"/><rect x="536" y="239" width="7" height="15"/><circle cx="494" cy="250" r="10"/><rect x="491" y="256" width="6" height="14"/></g>
+</svg>
+<p class="lbl" style="left:110px;top:124px;color:#1F4E79">岬角</p>
+<p class="lbl" style="left:438px;top:110px;color:#1F4E79">岬角（野柳）</p>
+<p class="lbl" style="left:690px;top:330px;color:#1F4E79">海灣</p>
+<p class="lbl" style="left:406px;top:300px;color:#1F4E79">港口</p>
+<p class="lbl" style="left:360px;top:560px">陸地</p>
+</div>
+<div class="side">
+<div class="card rise d2"><p class="k" style="color:var(--c1)">地形特色</p><h3>岬角和海灣</h3><p>海岸凸出去的尖端是岬角，凹進來的地方是海灣。</p></div>
+<div class="card rise d3"><p class="k" style="color:var(--c1)">人們怎麼利用</p><h3>天然良港、地質景觀</h3><p>海灣可以躲避風雨，發展成港口（例如深澳漁港），利於移民登陸、漁業和海運。野柳地質公園帶來觀光。</p></div>
+</div>
+</div>
+<aside>課本 p.87：隨著人口增加，西部的開發逐漸向北移動。對照圖 3 野柳地質公園、圖 4 北部海岸地形（岬角、海灣、港口）。提問：船為什麼喜歡停在海灣裡，而不是岬角旁？</aside>
+</section>
+
+<section id="east" class="case">
+<div class="casehead"><span class="tag" style="background:var(--c2)">東部</span><h2>陡峭的海岸</h2><span class="page">課本 p.88</span></div>
+<div class="split">
+<div class="figbox rise d1">
+<svg width="866" height="724" viewBox="0 0 866 724" aria-label="東部海岸剖面示意圖：高山很快落入大海形成斷崖，山腳有被抬升的階地，人們在階地上開墾梯田，並沿著海岸建造公路與鐵路">
+<path d="M0 470 L866 470 L866 724 L0 724 Z" fill="#9CC7E4"/>
+<path d="M0 724 L0 110 C100 70 200 60 280 100 C350 140 390 200 410 260 L430 330 L560 330 L574 470 L590 724 Z" fill="#B8A27A"/>
+<path d="M0 110 C100 70 200 60 280 100 C350 140 390 200 410 260 L430 330 L560 330 L574 470" fill="none" stroke="#8D7B55" stroke-width="4"/>
+<path d="M60 96 C140 70 210 68 270 98 C320 124 350 160 372 200 L60 200 Z" fill="#7E9A6C" opacity=".7"/>
+<g fill="#8DBB6A" stroke="#5F8A45" stroke-width="2"><rect x="440" y="314" width="34" height="16"/><rect x="478" y="314" width="34" height="16"/></g>
+<rect x="520" y="320" width="34" height="10" fill="#4B564F"/>
+<path d="M520 316 H554" stroke="#4B564F" stroke-width="3" stroke-dasharray="6 4"/>
+</svg>
+<p class="lbl" style="left:120px;top:140px;color:#2E4A24">高山</p>
+<p class="lbl" style="left:440px;top:262px">階地・梯田</p>
+<p class="lbl" style="left:600px;top:340px">公路、鐵路</p>
+<p class="lbl" style="left:600px;top:420px">斷崖</p>
+<p class="lbl" style="left:660px;top:560px;color:#123B5C">太平洋</p>
+</div>
+<div class="side">
+<div class="card rise d2"><p class="k" style="color:var(--c2)">地形特色</p><h3>海岸陡峭，較晚開發</h3><p>移民難以登陸，山脈又像屏障，和西部交流不易，所以保留了許多自然生態。</p></div>
+<div class="card rise d3"><p class="k" style="color:var(--c2)">人們怎麼利用</p><h3>階地梯田、海岸公路</h3><p>花蓮豐濱的居民在被抬升的階地上開墾梯田；人們也沿著海岸建造公路與鐵路。</p></div>
+</div>
+</div>
+<aside>對照課本 p.88 圖 1（豐濱梯田）、圖 3（清水斷崖）、圖 4（沿海公路與鐵路）。提問：較晚開發，對東部是壞事還是好事？（交通不便，但保留了自然生態與環境）</aside>
+</section>
+
+<section id="south" class="case">
+<div class="casehead"><span class="tag" style="background:var(--c3)">南部</span><h2>美麗的珊瑚礁海岸</h2><span class="page">課本 p.88</span></div>
+<div class="split">
+<div class="figbox rise d1">
+<svg width="866" height="724" viewBox="0 0 866 724" aria-label="南部珊瑚礁海岸示意圖：太陽照著溫暖清澈的海水，海底長滿珊瑚，魚群在珊瑚間游動">
+<circle cx="760" cy="80" r="44" fill="#F2B65A"/>
+<path d="M0 190 L866 190 L866 724 L0 724 Z" fill="#6FB3D9"/>
+<path d="M0 190 C80 200 150 230 210 290 L0 290 Z" fill="#EADFC0"/>
+<path d="M0 560 C200 540 420 570 640 548 C740 540 820 552 866 548 L866 724 L0 724 Z" fill="#E5D3A8"/>
+<path d="M120 560 C120 500 220 500 220 560 Z" fill="#E7889B"/>
+<path d="M300 556 C300 470 440 470 440 556 Z" fill="#F2A65A"/>
+<path d="M560 552 C560 500 650 500 650 552 Z" fill="#C95B7A"/>
+<path d="M720 552 C720 510 800 510 800 552 Z" fill="#E7889B"/>
+<g stroke="#D96A7E" stroke-width="10" stroke-linecap="round" fill="none"><path d="M500 556 V470 M500 510 L470 480 M500 495 L530 462"/><path d="M260 560 V500 M260 525 L238 502"/></g>
+<g fill="#F7D56B"><ellipse cx="380" cy="380" rx="30" ry="16"/><path d="M408 380 L432 364 L432 396 Z"/><ellipse cx="610" cy="320" rx="26" ry="14"/><path d="M634 320 L656 306 L656 334 Z"/></g>
+<g fill="#FBF8F1"><ellipse cx="660" cy="420" rx="22" ry="12"/><path d="M682 420 L702 408 L702 432 Z"/></g>
+</svg>
+<p class="lbl" style="left:560px;top:30px;color:#8E4F12">熱帶氣候</p>
+<p class="lbl" style="left:240px;top:230px;color:#123B5C">溫暖乾淨的海水</p>
+<p class="lbl" style="left:330px;top:596px;color:#7A2E45">珊瑚礁</p>
+</div>
+<div class="side">
+<div class="card rise d2"><p class="k" style="color:var(--c3)">地形特色</p><h3>珊瑚礁海岸</h3><p>臺灣南部屬熱帶氣候區，溫暖乾淨的海水適合珊瑚生長。</p></div>
+<div class="card rise d3"><p class="k" style="color:var(--c3)">人們怎麼利用</p><h3>觀光與保育</h3><p>獨特景觀吸引人們前來觀光；政府把適合的區域開發成觀光區，讓民眾體驗大自然。</p></div>
+</div>
+</div>
+<aside>對照課本 p.88 圖 2（南部珊瑚礁）。提問：很多人來看珊瑚，珊瑚會不會受傷？要怎麼兼顧觀光和保育？下一頁的探究活動會再談。</aside>
+</section>
+
+<section id="think" class="accent">
+<p class="eyebrow rise" style="color:#FFE7C8">想一想　p.88</p>
+<h2 class="rise d1">臺灣各地海岸的開發與經濟發展，<br>會因自然環境影響而有什麼差異？</h2>
+<div class="flow rise d2">
+<div class="box"><h3>自然環境</h3><p>地形平緩或陡峭、海岸線曲折、海水溫度</p></div>
+<p class="to">→</p>
+<div class="box"><h3>開發早晚</h3><p>好不好登陸、交通方不方便</p></div>
+<p class="to">→</p>
+<div class="box"><h3>利用方式</h3><p>製鹽養殖、港口海運、梯田公路、觀光保育</p></div>
+</div>
+<aside>小組討論 2 分鐘，請各組挑一個方向的海岸說明。參考答案：西部地形平緩、較早開發，發展製鹽與養殖；北部有天然良港，發展漁業、海運與觀光；東部海岸陡峭、較晚開發，保留自然生態；南部有珊瑚礁，發展觀光並重視保育。</aside>
+</section>
+
+<section id="inquiry">
+<p class="eyebrow">探究社會有絕招　p.89</p>
+<h2>用心智圖整理：南部珊瑚礁海岸</h2>
+<div class="split">
+<div class="inq">
+<div class="st rise d1"><p class="k">發現問題</p><p>沿海的利用為什麼呈現多元發展？</p></div>
+<div class="st rise d2"><p class="k">蒐集資料</p><p>翻閱課本、上網搜尋、查找書籍、戶外調查、小組討論</p></div>
+<div class="st rise d3"><p class="k">提出做法</p><p>人們如何開發南部的珊瑚礁海岸？用心智圖整理資料。</p></div>
+<div class="st rise d4"><p class="k">行動省思</p><p>規劃探訪墾丁國家公園，了解珊瑚礁保育現況。</p></div>
+</div>
+<div class="mind rise d2">
+<svg width="900" height="656" viewBox="0 0 900 656" aria-label="心智圖：中心是珊瑚礁海岸，分出地理環境（礁岸地形）、過去開發（不易上岸、開發較晚）、現今規劃（設立國家公園、保護珊瑚礁生態）三個分支">
+<g stroke="#C9A0AC" stroke-width="6" fill="none" stroke-linecap="round">
+<path d="M450 300 C380 220 250 140 150 136"/>
+<path d="M260 98 H300"/>
+<path d="M450 356 C380 430 250 520 150 520"/>
+<path d="M260 558 C280 540 290 510 300 508"/>
+<path d="M260 558 C280 580 290 600 300 608"/>
+<path d="M570 328 H660"/>
+<path d="M770 280 C770 230 760 190 750 166"/>
+<path d="M770 356 C770 400 760 440 750 470"/>
+</g>
+</svg>
+<div class="node c" style="left:330px;top:280px;width:240px;height:96px"><p>珊瑚礁海岸</p></div>
+<div class="node b" style="left:40px;top:60px;width:220px;height:76px"><p>地理環境</p></div>
+<div class="node l" style="left:300px;top:60px;width:220px;height:76px"><p>礁岸地形</p></div>
+<div class="node b" style="left:40px;top:520px;width:220px;height:76px"><p>過去開發</p></div>
+<div class="node l" style="left:300px;top:470px;width:220px;height:76px"><p>不易上岸</p></div>
+<div class="node l" style="left:300px;top:570px;width:220px;height:76px"><p>開發較晚</p></div>
+<div class="node b" style="left:660px;top:290px;width:220px;height:76px"><p>現今規劃</p></div>
+<div class="node l" style="left:620px;top:90px;width:260px;height:76px"><p>設立國家公園</p></div>
+<div class="node l" style="left:620px;top:470px;width:260px;height:76px"><p>保護珊瑚礁生態</p></div>
+</div>
+</div>
+<aside>對照課本 p.89。可以讓學生用同樣的心智圖，換成另一種海岸（例如東部陡峭海岸或西部沙岸）自己畫一張。提醒：探究成果不一定要寫成文字，也可以口頭發表。</aside>
+</section>
+
+<section id="summary">
+<p class="eyebrow">統整　p.86–89</p>
+<h2>四種海岸的特色與利用</h2>
+<table class="sum big rise d1">
+<tr><th>海岸</th><th>地形特色</th><th>人們怎麼利用</th></tr>
+<tr><td class="k" style="color:var(--c0)">西部</td><td>地形平緩；沙灘、沙洲、潟湖</td><td>製鹽、養殖牡蠣、魚塭</td></tr>
+<tr><td class="k" style="color:var(--c1)">北部</td><td>海岸線曲折；岬角、海灣</td><td>天然良港，發展漁業、海運；野柳地質公園觀光</td></tr>
+<tr><td class="k" style="color:var(--c2)">東部</td><td>海岸陡峭；較晚開發，保留自然生態</td><td>在階地開墾梯田；沿海岸建公路與鐵路</td></tr>
+<tr><td class="k" style="color:var(--c3)">南部</td><td>海水溫暖乾淨；珊瑚礁海岸</td><td>開發觀光區；設立國家公園保護珊瑚礁</td></tr>
+</table>
+<aside>可以先遮住第三欄，請學生分組說出每個海岸的利用方式，再一起對答案。也可以搭配預習單「挑戰一下」的表格一起核對。</aside>
+</section>
+
+<section id="review">
+<p class="eyebrow">提問複習</p>
+<h2>考考你：答對了嗎？</h2>
+<div class="qa">
+<div class="qrow"><p class="qn">Q1</p><p class="qt">早期移民利用西部海岸，從事哪些活動？</p><p class="ans fragment">製鹽、養殖牡蠣</p></div>
+<div class="qrow"><p class="qn">Q2</p><p class="qt">海岸凹進去、利於發展成港口的地形叫什麼？</p><p class="ans fragment">海灣</p></div>
+<div class="qrow"><p class="qn">Q3</p><p class="qt">東部地區為什麼比較晚開發？</p><p class="ans fragment">海岸陡峭、山脈阻隔</p></div>
+<div class="qrow"><p class="qn">Q4</p><p class="qt">為什麼南部能形成珊瑚礁海岸？</p><p class="ans fragment">海水溫暖乾淨</p></div>
+<div class="qrow"><p class="qn">Q5</p><p class="qt">為了保護珊瑚礁生態，政府設立了什麼？</p><p class="ans fragment">國家公園</p></div>
+</div>
+<aside>每按一下顯示一題答案。可以先讓學生舉手或在小白板寫答案，再揭曉。</aside>
+</section>
+
+<section id="close" class="dark ask" data-transition="fade">
+<p class="eyebrow rise">回到開場的問題　p.86</p>
+<p class="q rise d1">從古至今，<br>人們有哪些海岸利用的方式？</p>
+<p class="hint rise d2">人們依照海岸的地形與環境，發展出製鹽養殖、港口海運、梯田交通、觀光保育等不同的利用方式。</p>
+<aside>請學生用自己的話回答，再對照這句總結。下一課 4-3 會談土地開發與環境保護該如何抉擇。</aside>
+</section>
+
+</div></div>
+<div id="note"></div>
+<div id="bar"><button id="prev">◀ 上一頁</button><button id="tip">講述提示</button><span id="pos"></span><button id="full">全螢幕</button><button id="next">下一步 ▶</button></div>
+<script>
+const S=[...document.querySelectorAll("#stage section")],$=i=>document.getElementById(i);let n=Math.min(S.length-1,Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const v=$("view"),k=Math.min(v.clientWidth/1920,v.clientHeight/1080);$("stage").style.transform=`scale(${k}) translate(-50%,-50%)`}
+function show(i,all){n=i;S.forEach((s,j)=>s.classList.toggle("now",j===n));S[n].querySelectorAll(".fragment").forEach(f=>f.classList.toggle("visible",!!all));const a=S[n].querySelector("aside");$("note").textContent=a?a.textContent.trim():"這一頁沒有提示。";ui();try{history.replaceState(null,"","#"+(n+1))}catch(e){}}
+const left=()=>S[n].querySelectorAll(".fragment:not(.visible)");
+function ui(){$("pos").textContent=`${n+1}／${S.length}`;$("prev").disabled=n===0;$("next").disabled=n===S.length-1&&!left().length;$("next").textContent=left().length?"揭曉答案 ▶":"下一頁 ▶"}
+function next(){const l=left();if(l.length){l[0].classList.add("visible");ui()}else if(n<S.length-1)show(n+1)}
+function prev(){if(n>0)show(n-1,true)}
+$("next").onclick=next;$("prev").onclick=prev;$("view").onclick=next;
+$("tip").onclick=()=>{const o=$("view").classList.toggle("noted");$("tip").classList.toggle("on",o);fit()};
+$("full").onclick=()=>{const d=document;d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen().catch(()=>{})};
+addEventListener("keydown",e=>{if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();next()}if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();prev()}});
+let x0=null;addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>60)d<0?next():prev()});
+addEventListener("resize",fit);fit();show(n);
+</script>
+</body>
+</html>

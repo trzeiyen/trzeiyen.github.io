@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5上4-1 人們如何適應不同地形創造所需？｜上課簡報</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#15211b;overflow:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#view{position:absolute;inset:0 0 58px 0;overflow:hidden}
+#view.noted{bottom:calc(58px + 24vh)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+#stage section{position:absolute;inset:0;width:1920px;height:1080px;display:none!important}
+#stage section.now{display:flex!important}
+#stage aside{display:none}
+.fragment{opacity:0;transition:opacity .35s}.fragment.visible{opacity:1}
+#bar{position:absolute;left:0;right:0;bottom:0;height:58px;display:flex;align-items:center;gap:10px;padding:0 14px;box-sizing:border-box;color:#F6F1E6;background:#0f1914}
+#bar button{font:inherit;font-weight:700;color:#F6F1E6;background:#2b4336;border:0;border-radius:10px;min-height:42px;padding:0 16px;cursor:pointer}
+#bar button:disabled{opacity:.35}#bar .on{background:#C46A1F}#pos{margin:0 auto;white-space:nowrap}
+#note{position:absolute;left:0;right:0;bottom:58px;height:24vh;box-sizing:border-box;overflow:auto;background:#FFF8E8;color:#1F2A24;padding:14px 20px;font-size:19px;line-height:1.7;display:none}
+.noted+#note{display:block}
+@media(max-width:620px){#bar{gap:6px;padding:0 8px}#bar button{padding:0 11px;font-size:14px}#full{display:none}}
+:root{
+  --forest:#1F3A2E; --paper:#F6F1E6; --sand:#EADFC8; --earth:#C46A1F; --river:#2F78B0;
+  --ink:#1F2A24; --soft:#4B564F; --mist:#C9DCCF;
+  --t0:#5E7F45; --t1:#8C6A2E; --t2:#B0582A; --t3:#2F78B0; --t4:#3E8A5C;
+}
+section{padding:128px;background:var(--paper);color:var(--ink);font-family:'Noto Sans TC','Microsoft JhengHei',Arial,sans-serif;box-sizing:border-box;display:flex;flex-direction:column}
+section h1,section h2,section h3,section p{margin:0}
+section h2{font-size:64px;font-weight:900;line-height:1.15;color:var(--forest)}
+section h3{font-size:36px;font-weight:700;line-height:1.25}
+section p{font-size:32px;line-height:1.5;color:var(--soft)}
+.eyebrow{font-size:26px;font-weight:700;color:var(--earth);letter-spacing:.04em;margin-bottom:16px}
+.page{font-size:26px;color:var(--soft)}
+
+/* 深色版 */
+section.dark{background:var(--forest);color:var(--paper)}
+section.dark h1,section.dark h2{color:var(--paper)}
+section.dark p{color:var(--mist)}
+section.dark .eyebrow{color:#F0B271}
+
+/* 封面 */
+section.cover{justify-content:flex-end;padding:128px 128px 140px}
+.cover h1{font-size:96px;font-weight:900;line-height:1.15;color:var(--paper);width:1500px}
+.cover .unit{font-size:36px;font-weight:700;color:#F0B271;margin-bottom:24px}
+.cover .sub{font-size:32px;color:var(--mist);margin-top:32px}
+
+/* 大問題 */
+section.ask{justify-content:center}
+.ask .q{font-size:72px;font-weight:900;line-height:1.3;color:var(--paper);width:1500px}
+.ask .hint{font-size:32px;margin-top:48px;color:var(--mist)}
+
+/* 圖解區 */
+.fig{position:relative;flex:1;margin-top:40px}
+.lbl{position:absolute;margin:0;white-space:nowrap;font-size:30px;font-weight:700;color:var(--ink)}
+.lbl.w{color:var(--paper)}
+.lbl.small{font-size:26px;font-weight:500}
+
+/* 重點卡片 */
+.cards{display:flex;gap:32px;margin-top:48px}
+.card{flex:1;background:#FBF8F1;border:3px solid var(--sand);border-radius:24px;padding:36px;box-sizing:border-box}
+.card h3{color:var(--forest);margin-bottom:12px}
+.card p{font-size:30px}
+
+/* 五種地形 */
+.tiles{display:flex;gap:24px;margin-top:48px;flex:1}
+.tile{flex:1;border-radius:24px;padding:28px 24px;box-sizing:border-box;color:var(--paper);display:flex;flex-direction:column;gap:12px}
+.tile h3{font-size:44px;font-weight:900;color:var(--paper)}
+.tile p{font-size:28px;line-height:1.45;color:#F7EFE2}
+.tile svg{display:block}
+
+/* 案例：三步驟 */
+section.case{padding:112px 128px 128px}
+.casehead{display:flex;align-items:baseline;gap:28px}
+.tag{font-size:32px;font-weight:900;color:var(--paper);border-radius:12px;padding:6px 20px}
+.steps{display:flex;gap:0;margin-top:44px}
+.step{flex:1;background:#FBF8F1;border:3px solid var(--sand);border-radius:24px;padding:32px 32px 36px;box-sizing:border-box;position:relative}
+.step + .step{margin-left:56px}
+.step .n{font-size:26px;font-weight:900;color:var(--earth);margin-bottom:8px}
+.step h3{font-size:40px;font-weight:900;color:var(--forest);margin-bottom:14px}
+.step p{font-size:30px;line-height:1.5;color:var(--ink)}
+.arrow{position:absolute;left:-50px;top:50%;width:44px;height:44px;margin-top:-22px}
+.think{margin-top:40px;background:var(--forest);border-radius:24px;padding:28px 40px;box-sizing:border-box;display:flex;gap:28px;align-items:center}
+.think .k{font-size:30px;font-weight:900;color:#F0B271;white-space:nowrap}
+.think p{font-size:32px;color:var(--paper);line-height:1.45}
+
+/* 框架（強調頁） */
+section.accent{background:var(--earth);justify-content:center}
+.accent h2{color:#FFF8EC;font-size:72px}
+.accent p{color:#FFF1DE}
+.flow{display:flex;align-items:center;gap:28px;margin-top:64px}
+.flow .box{background:#FFF8EC;border-radius:24px;padding:28px 40px;box-sizing:border-box;flex:1}
+.flow .box h3{font-size:48px;font-weight:900;color:var(--forest)}
+.flow .box p{font-size:28px;color:var(--soft);margin-top:8px}
+.flow .to{font-size:56px;font-weight:900;color:#FFF8EC}
+
+/* 統整表 */
+table.sum{border-collapse:collapse;width:100%;margin-top:40px}
+table.sum th,table.sum td{border:2px solid var(--sand);padding:14px 18px;font-size:26px;line-height:1.4;text-align:left;vertical-align:middle}
+table.sum th{background:var(--forest);color:var(--paper);font-weight:700}
+table.sum td{background:#FBF8F1;color:var(--ink)}
+table.sum td.k{font-weight:900;white-space:nowrap}
+
+/* 複習提問 */
+.qa{display:flex;flex-direction:column;gap:24px;margin-top:44px}
+.qrow{display:flex;gap:28px;align-items:center;background:#FBF8F1;border:3px solid var(--sand);border-radius:20px;padding:22px 32px;box-sizing:border-box}
+.qrow .qn{font-size:32px;font-weight:900;color:var(--earth);white-space:nowrap}
+.ans{font-size:30px;font-weight:900;color:var(--river);white-space:nowrap}
+.ans.fragment{opacity:0}
+.ans.fragment.visible{opacity:1;animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+
+/* 進場 */
+.rise{animation:rise .6s ease-out both}
+.d1{animation-delay:.15s}.d2{animation-delay:.3s}.d3{animation-delay:.45s}.d4{animation-delay:.6s}.d5{animation-delay:.75s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+
+/* 版面放大（填滿畫面） */
+.cards.tall{flex:1}
+.cards.tall .card{display:flex;flex-direction:column;justify-content:center;padding:48px}
+.cards.tall .card h3{font-size:48px;margin-bottom:20px}
+.cards.tall .card p{font-size:36px;line-height:1.55}
+.steps{flex:1}
+.step{display:flex;flex-direction:column;justify-content:center;padding:40px}
+.step .n{font-size:32px}
+.step h3{font-size:52px;margin-bottom:20px}
+.step p{font-size:36px;line-height:1.55}
+.think{padding:32px 44px}
+.think .k{font-size:34px}
+.think p{font-size:36px}
+table.sum th,table.sum td{font-size:32px;padding:22px 24px}
+.tile h3{font-size:52px}
+.tile p{font-size:32px}
+.qa{flex:1;justify-content:space-between}
+.qrow{padding:26px 36px}
+.qrow .qn{font-size:36px}
+.qrow .qt{flex:1;font-size:36px;color:var(--ink)}
+.qrow .ans{font-size:36px}
+
+</style>
+</head>
+<body>
+<div id="view"><div id="stage">
+<section id="cover" class="dark cover" data-transition="fade">
+<svg style="position:absolute;left:0;top:0;width:1920px;height:640px" width="1920" height="640" viewBox="0 0 1920 640" data-alt="decorative">
+<path d="M0 520 L180 250 L300 330 L430 120 L560 300 L700 360 L860 330 L940 260 L1240 260 L1300 380 L1420 330 L1520 400 L1640 340 L1760 430 L1920 450 L1920 640 L0 640 Z" fill="#2C5241"/>
+<path d="M0 590 L220 400 L360 470 L520 380 L700 470 L900 440 L1100 470 L1300 430 L1500 480 L1700 470 L1920 500 L1920 640 L0 640 Z" fill="#355F4B"/>
+<path d="M420 140 C520 330 620 400 760 420 S1000 430 1160 455 S1460 500 1640 500 S1840 520 1920 520" fill="none" stroke="#5FA6D6" stroke-width="12" stroke-linecap="round" opacity=".85"/>
+</svg>
+<p class="unit rise">第四單元　土地的利用與變遷</p>
+<h1 class="rise d1">4-1 人們如何適應<br>不同地形創造所需？</h1>
+<p class="sub rise d2">翰林 五上　課本 p.78–85</p>
+<aside>今天跟著河川從高山走到大海，看看人們在山地、丘陵、台地、盆地、平原，各自怎麼利用土地。</aside>
+</section>
+
+<section id="q-open" class="dark ask">
+<p class="eyebrow rise">想一想　p.79</p>
+<p class="q rise d1" style="translate:0 1px">自古以來，臺灣豐富的地形<br>和多元的經濟活動，<br>有什麼關聯？</p>
+<p class="hint rise d2">先猜猜看，上完這一課再回來回答。</p>
+<aside>開場提問，不必馬上給答案。可以請兩三位學生說說看自己家附近是什麼地形、大家在做什麼工作。最後一張投影片會回到這個問題。</aside>
+</section>
+
+<section id="plates">
+<p class="eyebrow">臺灣島的誕生　p.78</p>
+<h2>兩個板塊互相擠壓，臺灣浮出海面</h2>
+<div class="fig rise d1">
+<svg style="position:absolute;left:0;top:0" width="1664" height="560" viewBox="0 0 1664 560" aria-label="臺灣島形成剖面圖：左邊歐亞板塊、右邊菲律賓海板塊互相擠壓，交界處的陸地隆起浮出海面">
+<rect x="0" y="210" width="1664" height="50" fill="#9CC7E4"/>
+<line x1="0" y1="210" x2="1664" y2="210" stroke="#2F78B0" stroke-width="3" stroke-dasharray="12 8"/>
+<path d="M540 262 C600 200 640 90 720 40 C760 60 790 120 850 165 C890 180 930 180 960 160 C990 135 1015 100 1050 95 C1090 110 1130 200 1210 262 Z" fill="#9A8A5C" stroke="#6B5C37" stroke-width="4"/>
+<rect x="0" y="260" width="880" height="300" fill="#C58F5A"/>
+<rect x="880" y="260" width="784" height="300" fill="#7F9C6B"/>
+<line x1="880" y1="260" x2="880" y2="560" stroke="#4A2E14" stroke-width="5" stroke-dasharray="14 10"/>
+<path d="M260 430 H560" stroke="#FBF8F1" stroke-width="14" stroke-linecap="round"/>
+<path d="M540 400 L600 430 L540 460 Z" fill="#FBF8F1"/>
+<path d="M1500 430 H1200" stroke="#FBF8F1" stroke-width="14" stroke-linecap="round"/>
+<path d="M1220 400 L1160 430 L1220 460 Z" fill="#FBF8F1"/>
+</svg>
+<p class="lbl" style="left:150px;top:470px;font-size:36px">歐亞板塊</p>
+<p class="lbl" style="left:1230px;top:470px;font-size:36px">菲律賓海板塊</p>
+<p class="lbl" style="left:660px;top:-14px;font-size:36px;font-weight:900;color:#1F3A2E">臺灣島</p>
+<p class="lbl small" style="left:24px;top:168px;color:#2F78B0">海平面</p>
+<p class="lbl small" style="left:900px;top:290px;color:#1F2A24">板塊交界</p>
+<p class="lbl small" style="left:1230px;top:0px;width:434px;white-space:normal;line-height:1.4;color:#4B564F">大約 600 萬年前，兩個板塊長期擠壓，臺灣漸漸浮出海面，形成陸地與山脈。</p>
+</div>
+<aside>對照課本 p.78 圖 1、圖 3。可以請兩位學生用手掌互推示範：手掌交界處會被擠高，就像臺灣島。補充：花蓮玉富自行車道橫跨兩個板塊。</aside>
+</section>
+
+<section id="rising">
+<p class="eyebrow">板塊至今仍在推擠　p.79</p>
+<h2>山一直被擠高，為什麼沒有越來越高？</h2>
+<div class="cards tall">
+<div class="card rise d1"><h3>持續推擠、碰撞</h3><p>地震頻繁發生，中央山脈、海岸山脈等地區不斷隆起。</p></div>
+<div class="card rise d2"><h3>侵蝕作用很強烈</h3><p>風、雨水、河水和海浪破壞地表，所以山脈沒有明顯升高。</p></div>
+<div class="card rise d3"><h3>花東縱谷平原</h3><p>中央山脈與海岸山脈之間的狹長平原。海岸山脈每年向西移動，往中央山脈靠攏。</p></div>
+</div>
+<aside>先問：「既然一直被擠高，為什麼玉山沒有一直長高？」讓學生猜，再揭曉侵蝕作用（p.79 小學堂）。對照課本 p.79 圖 4、圖 5。</aside>
+</section>
+
+<section id="terrains">
+<p class="eyebrow">臺灣的多元地形　p.79</p>
+<h2>五種地形，交織出美麗的地貌</h2>
+<div class="tiles">
+<div class="tile rise d1" style="background:var(--t0)">
+<svg width="265" height="110" viewBox="0 0 265 110" aria-label="山地示意：高聳的山峰"><path d="M0 110 L70 20 L110 60 L160 5 L265 110 Z" fill="#F6F1E6" opacity=".9"/></svg>
+<h3>山地</h3><p>高聳的山，是河川的發源地。</p></div>
+<div class="tile rise d2" style="background:var(--t1)">
+<svg width="265" height="110" viewBox="0 0 265 110" aria-label="丘陵示意：低緩起伏的小山"><path d="M0 110 C40 60 80 55 120 80 C160 50 210 55 265 110 Z" fill="#F6F1E6" opacity=".9"/></svg>
+<h3>丘陵</h3><p>地勢低緩、高低起伏。</p></div>
+<div class="tile rise d3" style="background:var(--t2)">
+<svg width="265" height="110" viewBox="0 0 265 110" aria-label="台地示意：頂部平坦、四周較陡"><path d="M0 110 L50 40 L215 40 L265 110 Z" fill="#F6F1E6" opacity=".9"/></svg>
+<h3>台地</h3><p>頂部平坦，地勢比周圍高。</p></div>
+<div class="tile rise d4" style="background:var(--t3)">
+<svg width="265" height="110" viewBox="0 0 265 110" aria-label="盆地示意：四周高、中間低平"><path d="M0 110 L0 25 L60 30 L95 85 L170 85 L205 30 L265 25 L265 110 Z" fill="#F6F1E6" opacity=".9"/></svg>
+<h3>盆地</h3><p>四周高，中間低平。</p></div>
+<div class="tile rise d5" style="background:var(--t4)">
+<svg width="265" height="110" viewBox="0 0 265 110" aria-label="平原示意：寬廣平坦的土地"><path d="M0 110 L0 80 L265 80 L265 110 Z" fill="#F6F1E6" opacity=".9"/><path d="M20 70 C80 60 160 75 250 66" stroke="#F6F1E6" stroke-width="6" fill="none" opacity=".7"/></svg>
+<h3>平原</h3><p>河川沖積而成，地勢平坦。</p></div>
+</div>
+<p style="margin-top:32px;font-size:28px">再加上各種不同的海岸地形景觀（4-2 會學到）。</p>
+<aside>課本 p.79 第二段。可以請學生用手比出每種地形的樣子：山地是尖的、台地是平頂、盆地像碗。附件一「臺灣的多元地形」有分布圖可以搭配。</aside>
+</section>
+
+<section id="river">
+<p class="eyebrow">臺灣的河川　p.80</p>
+<h2>河川從山地流向大海，一路經過不同地形</h2>
+<div class="fig rise d1" style="flex:none;height:340px">
+<svg style="position:absolute;left:0;top:0" width="1664" height="340" viewBox="0 0 1664 340" aria-label="河川剖面圖：上游山地、中游丘陵與台地、下游盆地與平原，最後流入大海">
+<path d="M0 300 L60 150 L130 70 L200 120 L260 90 L340 220 L420 200 L500 180 L580 210 L660 225 L680 160 L980 160 L1000 225 L1030 230 L1080 190 L1170 260 L1260 195 L1310 235 L1340 262 L1600 270 L1664 270 L1664 340 L0 340 Z" fill="#D8C9A6"/>
+<path d="M0 300 L60 150 L130 70 L200 120 L260 90 L340 220 L420 200 L500 180 L580 210 L660 225 L680 160 L980 160 L1000 225 L1030 230 L1080 190 L1170 260 L1260 195 L1310 235 L1340 262 L1600 270" fill="none" stroke="#8D7B55" stroke-width="4"/>
+<path d="M1580 270 L1664 270 L1664 340 L1580 340 Z" fill="#9CC7E4"/>
+<path d="M140 80 C190 170 260 215 360 215 S560 205 700 235 S920 250 1040 245 S1220 265 1340 265 S1520 280 1640 282" fill="none" stroke="#2F78B0" stroke-width="12" stroke-linecap="round"/>
+</svg>
+<p class="lbl" style="left:120px;top:18px;color:#5E7F45">山地</p>
+<p class="lbl" style="left:440px;top:136px;color:#8C6A2E">丘陵</p>
+<p class="lbl" style="left:800px;top:104px;color:#B0582A">台地</p>
+<p class="lbl" style="left:1140px;top:150px;color:#2F78B0">盆地</p>
+<p class="lbl" style="left:1420px;top:210px;color:#3E8A5C">平原</p>
+<p class="lbl small" style="left:250px;top:290px;color:#4B564F">上游</p>
+<p class="lbl small" style="left:760px;top:290px;color:#4B564F">中游</p>
+<p class="lbl small" style="left:1280px;top:290px;color:#4B564F">下游</p>
+</div>
+<div class="cards" style="margin-top:36px">
+<div class="card rise d2"><h3>坡度大、長度短</h3><p>臺灣地形狹長，河川很快就流進大海，水資源不容易蓄存。</p></div>
+<div class="card rise d3"><h3>主要河川</h3><p>淡水河、濁水溪、高屏溪。人們沿著河川開墾，發展經濟活動。</p></div>
+</div>
+<aside>對照課本 p.80 的河川剖面圖。提問：順著住家附近的河川，你能看到哪些地形？接下來的五個案例，就照這個順序從上游走到下游。</aside>
+</section>
+
+<section id="framework" class="accent" data-transition="fade">
+<p class="eyebrow rise" style="color:#FFE2BF">看懂每個案例的三個步驟　p.81–85</p>
+<h2 class="rise d1">人們怎麼利用土地，會隨時代改變</h2>
+<div class="flow">
+<div class="box rise d2"><h3>早期利用</h3><p>先民怎麼善用這種地形？</p></div>
+<p class="to rise d2">→</p>
+<div class="box rise d3"><h3>發展轉型</h3><p>後來遇到什麼改變或問題？</p></div>
+<p class="to rise d3">→</p>
+<div class="box rise d4"><h3>永續經營</h3><p>現在怎麼兼顧發展和環境？</p></div>
+</div>
+<aside>課本 p.81–85 每一種地形都用這三格來介紹。請學生看每個案例時，都用這三個問題來讀。</aside>
+</section>
+
+<section id="mountain" class="case">
+<div class="casehead"><span class="tag" style="background:var(--t0)">山地</span><h2>宜蘭 太平山</h2><span class="page">課本 p.81</span></div>
+<div class="steps">
+<div class="step rise d1"><p class="n">1</p><h3>早期利用</h3><p>曾是臺灣早期著名的林場，大量採伐林木。</p></div>
+<div class="step rise d2"><svg class="arrow" width="44" height="44" viewBox="0 0 44 44" aria-label="接著"><path d="M6 22 H32 M24 12 L36 22 L24 32" stroke="#C46A1F" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="n">2</p><h3>發展轉型</h3><p>政府於民國 80 年規定禁伐天然林木，林業一度沒落。</p></div>
+<div class="step rise d3"><svg class="arrow" width="44" height="44" viewBox="0 0 44 44" aria-label="接著"><path d="M6 22 H32 M24 12 L36 22 L24 32" stroke="#C46A1F" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="n">3</p><h3>永續經營</h3><p>林場轉型為國家森林遊樂區，吸引遊客造訪。</p></div>
+</div>
+<div class="think rise d4"><span class="k">想一想</span><p>臺灣目前對山地利用所產生的經濟活動，與過去有什麼不同？為什麼會出現轉變？</p></div>
+<aside>參考答案：過去砍伐林木賣錢，現在發展觀光、保育山林。轉變原因是禁伐天然林木、林業沒落，加上山地保育觀念成熟。補充：永續經營的方式開發山地，可以確保生態環境不因人為開發而受影響。</aside>
+</section>
+
+<section id="hills" class="case">
+<div class="casehead"><span class="tag" style="background:var(--t1)">丘陵</span><h2>新竹 北埔（竹東丘陵）</h2><span class="page">課本 p.82</span></div>
+<div class="steps">
+<div class="step rise d1"><p class="n">1</p><h3>早期利用</h3><p>利用排水良好的丘陵地種植茶樹，發展出階梯形狀的茶園。</p></div>
+<div class="step rise d2"><svg class="arrow" width="44" height="44" viewBox="0 0 44 44" aria-label="接著"><path d="M6 22 H32 M24 12 L36 22 L24 32" stroke="#C46A1F" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="n">2</p><h3>發展轉型</h3><p>地形起伏，可以使用的土地一直很有限。</p></div>
+<div class="step rise d3"><svg class="arrow" width="44" height="44" viewBox="0 0 44 44" aria-label="接著"><path d="M6 22 H32 M24 12 L36 22 L24 32" stroke="#C46A1F" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="n">3</p><h3>永續經營</h3><p>結合茶文化與觀光體驗，發展休閒農業，吸引遊客。</p></div>
+</div>
+<div class="think rise d4"><span class="k">提問</span><p>丘陵居住的空間受限，北埔居民怎麼善用自然環境？</p></div>
+<aside>參考答案：選擇坡度較緩的丘陵地蓋房子，利用排水良好的特性種茶、開梯狀茶園；現在再加上茶文化和觀光體驗。</aside>
+</section>
+
+<section id="plateau" class="case">
+<div class="casehead"><span class="tag" style="background:var(--t2)">台地</span><h2>桃園台地</h2><span class="page">課本 p.83</span></div>
+<div class="steps">
+<div class="step rise d1"><p class="n">1</p><h3>早期利用</h3><p>台地取水不易，居民挖掘埤塘儲存雨水，作為灌溉用途。</p></div>
+<div class="step rise d2"><svg class="arrow" width="44" height="44" viewBox="0 0 44 44" aria-label="接著"><path d="M6 22 H32 M24 12 L36 22 L24 32" stroke="#C46A1F" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="n">2</p><h3>發展轉型</h3><p>人口增加、工商業發展，有些埤塘被填平，設置工業園區或住宅。</p></div>
+<div class="step rise d3"><svg class="arrow" width="44" height="44" viewBox="0 0 44 44" aria-label="接著"><path d="M6 22 H32 M24 12 L36 22 L24 32" stroke="#C46A1F" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="n">3</p><h3>永續經營</h3><p>有些埤塘保留成為生態公園，學校師生也行動保護埤塘。</p></div>
+</div>
+<div class="think rise d4"><span class="k">想一想</span><p>比較從過去到現在，人們對於丘陵或台地的土地利用方式有什麼改變？</p></div>
+<aside>補充：根據歷史記載，桃園埤塘數量曾經高達數千口，有「千塘之鄉」的美稱。參考答案：從單純的農業（種茶、灌溉稻田），轉變為觀光、工商業，並開始重視保育。</aside>
+</section>
+
+<section id="basin" class="case">
+<div class="casehead"><span class="tag" style="background:var(--t3)">盆地</span><h2>臺北盆地</h2><span class="page">課本 p.84</span></div>
+<div class="steps">
+<div class="step rise d1"><p class="n">1</p><h3>早期利用</h3><p>淡水河具有航運功能，人們沿著河岸開墾、交易商品，發展出市街。</p></div>
+<div class="step rise d2"><svg class="arrow" width="44" height="44" viewBox="0 0 44 44" aria-label="接著"><path d="M6 22 H32 M24 12 L36 22 L24 32" stroke="#C46A1F" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="n">2</p><h3>發展轉型</h3><p>人口快速成長，汽機車數量大幅增加，出現交通擁擠與環境汙染。</p></div>
+<div class="step rise d3"><svg class="arrow" width="44" height="44" viewBox="0 0 44 44" aria-label="接著"><path d="M6 22 H32 M24 12 L36 22 L24 32" stroke="#C46A1F" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="n">3</p><h3>永續經營</h3><p>政府興建捷運等大眾運輸系統，改善交通壅塞與環境汙染。</p></div>
+</div>
+<div class="think rise d4"><span class="k">想一想</span><p>盆地環境的土地利用從農業轉變為工商業後，政府如何應對引發的環境問題？</p></div>
+<aside>參考答案：興建捷運等大眾運輸系統，減少汽機車使用，改善交通擁擠與空氣汙染。可以問學生：你搭過捷運嗎？它幫我們解決了什麼問題？</aside>
+</section>
+
+<section id="plain" class="case">
+<div class="casehead"><span class="tag" style="background:var(--t4)">平原</span><h2>屏東平原</h2><span class="page">課本 p.85</span></div>
+<div class="steps">
+<div class="step rise d1"><p class="n">1</p><h3>早期利用</h3><p>地勢平坦、水源充足，農民生產稻米和甘蔗，製糖業興盛，設有糖廠。</p></div>
+<div class="step rise d2"><svg class="arrow" width="44" height="44" viewBox="0 0 44 44" aria-label="接著"><path d="M6 22 H32 M24 12 L36 22 L24 32" stroke="#C46A1F" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="n">2</p><h3>發展轉型</h3><p>製糖業沒落後，利用氣候炎熱的特性，改種蓮霧等熱帶水果。</p></div>
+<div class="step rise d3"><svg class="arrow" width="44" height="44" viewBox="0 0 44 44" aria-label="接著"><path d="M6 22 H32 M24 12 L36 22 L24 32" stroke="#C46A1F" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="n">3</p><h3>永續經營</h3><p>政府舉辦熱帶農業博覽會，吸引觀光人潮，展現在地農業的創新。</p></div>
+</div>
+<div class="think rise d4"><span class="k">提問</span><p>屏東平原種的作物，為什麼會從甘蔗變成蓮霧等熱帶水果？</p></div>
+<aside>參考答案：製糖業沒落，甘蔗需求變少；屏東氣候炎熱，適合種熱帶水果。平原地形是農業生產的精華區。習作：第四單元 1（p.18–19）。</aside>
+</section>
+
+<section id="summary">
+<p class="eyebrow">統整　p.81–85</p>
+<h2>五種地形的土地利用</h2>
+<table class="sum rise d1">
+<tr><th>地形</th><th>案例</th><th>早期利用</th><th>發展轉型</th><th>永續經營</th></tr>
+<tr><td class="k">山地</td><td>宜蘭太平山</td><td>林場，採伐林木</td><td>禁伐天然林木，林業沒落</td><td>國家森林遊樂區</td></tr><tr><td class="k">丘陵</td><td>新竹北埔</td><td>種茶樹、階梯狀茶園</td><td>可用土地有限</td><td>茶文化＋觀光體驗</td></tr><tr><td class="k">台地</td><td>桃園台地</td><td>挖埤塘灌溉</td><td>部分埤塘被填平</td><td>生態公園、保護埤塘</td></tr><tr><td class="k">盆地</td><td>臺北盆地</td><td>淡水河航運，形成市街</td><td>人車變多、交通擁擠、汙染</td><td>興建捷運</td></tr><tr><td class="k">平原</td><td>屏東平原</td><td>稻米、甘蔗，製糖業</td><td>改種蓮霧等熱帶水果</td><td>熱帶農業博覽會</td></tr>
+</table>
+<aside>可以先遮住後三欄，請學生分組口頭說出每一格，再一起對答案。共同點：人們依地形特色利用土地，會隨時代轉型，現在更重視永續經營。</aside>
+</section>
+
+<section id="review">
+<p class="eyebrow">提問複習</p>
+<h2>考考你：答對了嗎？</h2>
+<div class="qa">
+<div class="qrow"><p class="qn">Q1</p><p class="qt">臺灣島是哪兩個板塊互相擠壓形成的？</p><p class="ans fragment">歐亞板塊、菲律賓海板塊</p></div>
+<div class="qrow"><p class="qn">Q2</p><p class="qt">山脈不斷隆起，卻沒有明顯升高，是因為什麼？</p><p class="ans fragment">侵蝕作用</p></div>
+<div class="qrow"><p class="qn">Q3</p><p class="qt">桃園台地為什麼被稱為「千塘之鄉」？</p><p class="ans fragment">取水不易，挖了很多埤塘</p></div>
+<div class="qrow"><p class="qn">Q4</p><p class="qt">臺北盆地興建什麼，改善交通與汙染？</p><p class="ans fragment">捷運</p></div>
+<div class="qrow"><p class="qn">Q5</p><p class="qt">屏東平原製糖業沒落後，改種什麼？</p><p class="ans fragment">蓮霧等熱帶水果</p></div>
+</div>
+<aside>每按一下顯示一題答案。可以先讓學生舉手或在小白板寫答案，再揭曉。</aside>
+</section>
+
+<section id="close" class="dark ask" data-transition="fade">
+<p class="eyebrow rise">回到開場的問題　p.79</p>
+<p class="q rise d1">臺灣豐富的地形<br>和多元的經濟活動，<br>有什麼關聯？</p>
+<p class="hint rise d2">人們依照地形特色利用土地；時代改變，利用方式也跟著轉型，現在更重視永續經營。</p>
+<aside>請學生用自己的話回答，再對照這句總結。下一課 4-2 會走到海邊，看沿海的土地怎麼利用。</aside>
+</section>
+
+</div></div>
+<div id="note"></div>
+<div id="bar"><button id="prev">◀ 上一頁</button><button id="tip">講述提示</button><span id="pos"></span><button id="full">全螢幕</button><button id="next">下一步 ▶</button></div>
+<script>
+const S=[...document.querySelectorAll("#stage section")],$=i=>document.getElementById(i);let n=Math.min(S.length-1,Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const v=$("view"),k=Math.min(v.clientWidth/1920,v.clientHeight/1080);$("stage").style.transform=`scale(${k}) translate(-50%,-50%)`}
+function show(i,all){n=i;S.forEach((s,j)=>s.classList.toggle("now",j===n));S[n].querySelectorAll(".fragment").forEach(f=>f.classList.toggle("visible",!!all));const a=S[n].querySelector("aside");$("note").textContent=a?a.textContent.trim():"這一頁沒有提示。";ui();try{history.replaceState(null,"","#"+(n+1))}catch(e){}}
+const left=()=>S[n].querySelectorAll(".fragment:not(.visible)");
+function ui(){$("pos").textContent=`${n+1}／${S.length}`;$("prev").disabled=n===0;$("next").disabled=n===S.length-1&&!left().length;$("next").textContent=left().length?"揭曉答案 ▶":"下一頁 ▶"}
+function next(){const l=left();if(l.length){l[0].classList.add("visible");ui()}else if(n<S.length-1)show(n+1)}
+function prev(){if(n>0)show(n-1,true)}
+$("next").onclick=next;$("prev").onclick=prev;$("view").onclick=next;
+$("tip").onclick=()=>{const o=$("view").classList.toggle("noted");$("tip").classList.toggle("on",o);fit()};
+$("full").onclick=()=>{const d=document;d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen().catch(()=>{})};
+addEventListener("keydown",e=>{if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();next()}if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();prev()}});
+let x0=null;addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>60)d<0?next():prev()});
+addEventListener("resize",fit);fit();show(n);
+</script>
+</body>
+</html>
