@@ -210,6 +210,15 @@ td.l{text-align:left}
 .lbl.okc{border-color:var(--ok)!important;background:#eefaf2!important}.lbl.badc{border-color:var(--bad)!important;background:#fdeeed!important}
 .sumPool{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;min-height:52px;background:#efe9dc;border-radius:12px;padding:8px}
 table.sum{width:100%;border-collapse:collapse;font-size:.92em}table.sum th,table.sum td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}table.sum th{background:#f1ece0}
+.dio .dioStage{position:absolute;left:8px;top:8px;font-weight:900;font-size:.8em;background:rgba(20,42,60,.82);color:#fff;border-radius:8px;padding:2px 10px}
+.dtag{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:.72em;font-weight:800;background:rgba(255,255,255,.92);border-radius:7px;padding:1px 7px;color:#1f2a37}
+.dtag.use{background:#fff6e5;border:2px solid #d89b1d}
+.tline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 2px 2px}
+.tline .playBtn{padding:.35em .8em;min-height:40px}
+.tline input{flex:1 1 160px;accent-color:#c46a1f;height:32px}
+.tline .ticks{flex:1 1 100%;display:flex;justify-content:space-between;font-size:.78em;font-weight:800;color:var(--muted)}
+.tline .ticks span{cursor:pointer;padding:2px 6px;border-radius:6px}.tline .ticks span.on{background:#c46a1f;color:#fff}
+.dioCap{font-size:.9em;line-height:1.55;background:#f6f1e6;border-radius:8px;padding:6px 10px;margin-top:6px;min-height:3.2em}
 </style>
 </head>
 <body>
@@ -345,9 +354,12 @@ function loadCoast(){
   $("taskBox").style.display="";$("sumBox").style.display="none";
   $("lvTag").textContent=`第 ${cur+1} 站｜${C.name}`;$("lvTag").style.background=C.color;
   $("lvTitle").textContent=`${C.place}（課本 ${C.page}）`;$("lvIntro").textContent=C.intro;
-  $("illu").className="illu";$("illu").innerHTML=ILLU[C.key]+`<div class="cap">示意圖：${C.place}</div>`;
+  if(!dioOK()){$("illu").className="illu";$("illu").innerHTML=ILLU[C.key]+`<div class="cap">示意圖：${C.place}</div>`}
+  else{$("illu").className="illu";DIO.load(C.key)}
   MAP.go(C.key);showStep();
 }
+let dioReady=null;
+function dioOK(){if(dioReady===null){dioReady=false;try{if(DIO.ok()){DIO.init($("illu"));dioReady=true}}catch(e){console.log(e)}}return dioReady}
 function showStep(){
   const C=COASTS[cur];tries=0;$("msg").textContent="";$("msg").className="msg";$("nextBtn").style.display="none";
   let q,opts,ans;
@@ -369,8 +381,8 @@ function answer(btn,i,ans){
 function stepDone(html,bad){
   [...$("opts").children].forEach(b=>b.disabled=true);$("msg").className="msg "+(bad?"bad":"ok");$("msg").innerHTML=html;updateScore();
   const k=KEYS[cur];
-  if(step===0){$("illu").classList.add("show1");MAP.reveal(k,"feat")}
-  if(step===1){$("illu").classList.add("show2");MAP.reveal(k,"use")}
+  if(step===0){$("illu").classList.add("show1");MAP.reveal(k,"feat");if(dioReady)DIO.set(1)}
+  if(step===1){$("illu").classList.add("show2");MAP.reveal(k,"use");if(dioReady)DIO.set(2)}
   if(step===2){res[cur].done=true;drawBar();$("nextBtn").textContent=cur<3?"搭船到下一段海岸 ▶":"開始統整 ▶"}else $("nextBtn").textContent="下一步 ▶";
   $("nextBtn").style.display="";
 }
@@ -470,6 +482,199 @@ south:`<svg viewBox="0 0 400 230"><rect width="400" height="230" fill="#3fa9c9"/
  <rect x="296" y="14" width="80" height="30" rx="5" fill="#2f8f5b"/><rect x="333" y="44" width="6" height="18" fill="#7a5a33"/>
  ${T(200,180,"珊瑚礁","h1")}${T(120,138,"溫暖乾淨的海水","h1","#fff")}${T(336,34,"國家公園","h2","#fff")}${T(120,62,"觀光區","h2","#7a3e10")}</svg>`
 };
+</script>
+<script>
+/* ===== 海岸小模型（3D）＋時間滑桿：① 地形形成 → ② 早期利用 → ③ 現在的樣子 ===== */
+const DIO=(function(){
+  let ok=false;try{const c=document.createElement("canvas");ok=!!(window.THREE&&THREE.OrbitControls&&(c.getContext("webgl")||c.getContext("experimental-webgl")))}catch(e){}
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+  function hash(x,y){const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)}
+  function noise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return lerp(lerp(hash(xi,yi),hash(xi+1,yi),u),lerp(hash(xi,yi+1),hash(xi+1,yi+1),u),v)}
+  const fbm=(x,y)=>noise(x,y)*0.6+noise(x*2.3,y*2.3)*0.3+noise(x*5,y*5)*0.1;
+  const X0=-3,X1=3,Z0=-2,Z1=2,NX=120,NZ=80,BOT=-1.3;
+  let R,scene,cam,ctrl,canvas,box,ovl,K=null,T=0,target=0,G,geo,wallG={},waterG={},sea,tags=[],dyn=[],parts=null,lastT=-1,raf=0,visible=false;
+  const C=(r,g,b)=>new THREE.Color(r/255,g/255,b/255);
+  const COL={grass:C(132,182,92),field:C(178,200,104),forest:C(66,122,70),rock:C(140,124,104),sand:C(232,214,160),bed:C(196,176,126),deep:C(70,110,140),cliff:C(126,108,88)};
+  const L=c=>new THREE.MeshLambertMaterial({color:c});
+
+  /* ---------- 四段海岸的地形與道具 ---------- */
+  const DEF={
+   west:{ // 西部：河口泥沙堆成沙洲、圍出潟湖
+    cam:[-4.2,4.4,5.4],tgt:[0,-0.1,0],
+    H(x,z,f){let h;
+      if(x>0.9)h=0.12+0.04*fbm(x*1.5,z*1.5);else h=-0.06-(0.9-x)*0.17;
+      const rv=Math.exp(-(((z-0.25-0.12*Math.sin(x*1.3))/0.16)**2));if(x>0.6)h=lerp(h,-0.05,rv);         // 河道
+      const xr=-1.05+0.22*Math.sin(z*1.2),ridge=Math.exp(-(((x-xr)/0.17)**2))*(1-Math.exp(-(((z-1.3)/0.18)**2)));
+      if(x>xr&&x<0.9)h=lerp(h,-0.11,ease(f)*sm(xr,xr+0.3,x));                                             // 潟湖變淺
+      h=Math.max(h,-0.62+0.7*ease(f)*ridge);return Math.max(h,-0.75)},
+    col(x,z,h,f){if(h>0.06)return x>0.9?COL.field:COL.sand;if(h>-0.02)return COL.sand;return COL.bed},
+    silt:{from:[2.8,0.25],to:()=>[-1.05+Math.random()*0.25,-1.6+Math.random()*2.8]},
+    props(add){
+      // 早期：鹽田、蚵架、小船
+      for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.02,0.32),L(0xf8f8f4));m.position.set(1.4+(i%3)*0.38,0.16,-1.4+Math.floor(i/3)*0.4);add(m,1.15)}
+      for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.22,5),L(0x7a5a33));m.position.set(-0.55+(i%2)*0.35,0,-1.2+Math.floor(i/2)*0.34);add(m,1.25)}
+      add(boat(0xc46a1f,0.6),1.2,o=>{o.position.set(0.5,0.02,0.6);o.rotation.y=0.4});
+      // 現在：魚塭
+      for(let i=0;i<4;i++){const g=new THREE.Group();const rim=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.05,0.36),L(0xb9a77a));g.add(rim);const w=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.052,0.3),L(0x5aa0c8));w.position.y=0.002;g.add(w);
+        g.position.set(1.45+(i%2)*0.6,0.15,0.75+Math.floor(i/2)*0.45);add(g,1.6)}
+      for(let i=0;i<10;i++){const m=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.22,5),L(0x7a5a33));m.position.set(0.0+(i%2)*0.3,0,-1.0+Math.floor(i/2)*0.34);add(m,1.65)}
+    },
+    tags:[["沙洲",[-1.05,0.25,0.2],0.65],["潟湖",[-0.2,0.2,0.7],0.65],["河川出海口",[1.0,0.3,0.25],0],["臺灣海峽",[-2.4,0.25,0.6],0],
+          ["鹽田",[1.8,0.4,-1.2],1.15],["蚵架",[-0.4,0.35,-1.0],1.25],["小船停靠",[0.5,0.35,0.6],1.2,1.5],["魚塭",[1.75,0.4,0.95],1.6]]},
+   north:{ // 北部：海浪侵蝕出岬角和海灣
+    cam:[0.6,4.6,5.6],tgt:[0,-0.1,0],
+    zc(x,f){return 0.75-f*(0.85*Math.max(0,-Math.sin(x*1.6+0.5))+0.12)},
+    H(x,z,f){const zc=this.zc(x,f),cape=Math.max(0,Math.sin(x*1.6+0.5));
+      if(z<zc){const d=zc-z;return 0.18+Math.min(d,0.6)*0.35+0.35*fbm(x*0.9+3,z*0.9)+0.15*cape*f*Math.exp(-d*2)}
+      return Math.max(-0.7,0.1-(z-zc)*1.6)},
+    col(x,z,h,f){const zc=this.zc(x,f);if(h<-0.02)return COL.bed;if(z>zc-0.12)return COL.rock;return h>0.55?COL.forest:COL.grass},
+    waves:true,
+    props(add){
+      add(boat(0xffffff,0.7),1.15,o=>{o.position.set(-1.3,0.02,0.35)});add(boat(0xffffff,0.6),1.2,o=>{o.position.set(-1.0,0.02,0.6);o.rotation.y=0.6});
+      const bw=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.08,0.08),L(0x9a9a92));bw.position.set(2.5,0.03,0.75);bw.rotation.y=0.25;add(bw,1.6);
+      for(let i=0;i<4;i++)add(boat(0xc46a1f,0.55),1.6,o=>{o.position.set(2.2+(i%2)*0.3,0.02,0.15+Math.floor(i/2)*0.25);o.rotation.y=i});
+      const ship=new THREE.Group();const hull=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.12,0.22),L(0x2f5d86));ship.add(hull);
+      [[-0.25,0x4f9a55],[0,0xd8a24a],[0.22,0xc8463d]].forEach(([x,c])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.12,0.18),L(c));m.position.set(x,0.12,0);ship.add(m)});
+      add(ship,1.65,o=>{o.position.set(-0.5,0.05,1.65)},(o,t)=>{o.position.x=-2.4+((t/9000)%1)*4.8});
+      const q=new THREE.Group();const st=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.05,0.2,8),L(0xc4a27a));st.position.y=0.1;q.add(st);const hd=new THREE.Mesh(new THREE.SphereGeometry(0.09,12,8),L(0xb08e64));hd.scale.set(1.2,0.75,0.9);hd.position.y=0.24;q.add(hd);
+      add(q,1.6,o=>{o.position.set(0.67,0.45,0.62)});
+      for(let i=0;i<6;i++){const p=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,0.06,6),L([0xc8463d,0x2f78b0,0xffd166][i%3]));p.position.set(0.45+i*0.06,0.5,0.45+(i%2)*0.08);add(p,1.7)}
+    },
+    tags:[["岬角",[0.67,0.75,0.65],0.6],["海灣",[-1.3,0.3,0.1],0.6],["海灣",[2.6,0.3,0.1],0.6],["移民的船",[-1.15,0.4,0.5],1.15,1.5],["漁港",[2.35,0.45,0.25],1.6],["海運",[0,0.5,1.65],1.65],["野柳女王頭",[0.67,1.2,0.62],1.6]]},
+   east:{ // 東部：陸地抬升，形成斷崖和階地
+    cam:[3.4,3.6,6.0],tgt:[0,0.1,0],
+    H(x,z,f){const up=ease(f),zc=0.95,tw=sm(-0.6,0.2,x);
+      if(z>zc)return Math.max(-1.1,lerp(0.85,0.3,tw)*up-0.1-(z-zc)*3.2);
+      let h=0.15+(0.3+1.05*up)*(0.55+0.45*fbm(x*0.8,z*0.8))*sm(0.95,-1.6,z);
+      h+=(1-tw)*(0.2+0.55*up)*sm(-0.3,0.3,z);
+      const step=lerp(-0.25,0.22,up);if(z>0.42)h=lerp(h,step,tw*sm(0.42,0.52,z));
+      return h},
+    col(x,z,h,f){const tw=sm(-0.6,0.2,x);if(h<-0.02)return COL.deep;if(z>0.93)return COL.cliff;if(z>0.45&&tw>0.5&&h<0.32)return COL.grass;return h>0.75?COL.forest:C(98,150,80)},
+    props(add){
+      for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.03,0.12),L([0x9fcf6a,0x8cc05a][i%2]));m.position.set(1.2+(i%2)*0.5,0.235,0.55+Math.floor(i/2)*0.14);add(m,1.15)}
+      for(let i=0;i<2;i++){const g=new THREE.Group();const w=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.08,0.1),L(0xf2ece0));g.add(w);const r=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.07,4),L(0xb5523b));r.rotation.y=Math.PI/4;r.position.y=0.07;g.add(r);g.position.set(2.3+i*0.3,0.27,0.6);add(g,1.2)}
+      const H=this.H.bind(this),rp=[],tp=[];
+      for(let x=-3;x<=3.001;x+=0.1){let z=0.74;if(x<0){z=0.96;while(z<1.5&&H(x,z,1)>0.42)z+=0.01}rp.push(new THREE.Vector3(x,Math.max(H(x,z,1),0.05)+0.035,z))}
+      const road=new THREE.CatmullRomCurve3(rp);add(new THREE.Mesh(new THREE.TubeGeometry(road,80,0.035,6),L(0x555555)),1.6);
+      for(let x=-0.15;x<=3.001;x+=0.1)tp.push(new THREE.Vector3(x,H(x,0.58,1)+0.03,0.58));
+      const rail=new THREE.CatmullRomCurve3(tp);add(new THREE.Mesh(new THREE.TubeGeometry(rail,60,0.02,6),L(0x1f2a37)),1.6);
+      const train=new THREE.Group();[0,1,2].forEach(i=>{const c=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.08,0.08),L(i?0xe9e4da:0x2f78b0));c.position.x=-i*0.22;train.add(c)});
+      add(train,1.65,null,(o,t)=>{const u=(t/7000)%1,p=rail.getPointAt(1-u),p2=rail.getPointAt(Math.max(0,1-u-0.01));o.position.set(p.x,p.y+0.05,p.z);o.lookAt(p2.x,p2.y+0.05,p2.z);o.rotateY(Math.PI/2)});
+      const tun=new THREE.Mesh(new THREE.TorusGeometry(0.08,0.035,6,12,Math.PI),L(0x6b5a48));tun.rotation.y=Math.PI/2;tun.position.set(-0.15,H(-0.15,0.58,1)+0.03,0.58);add(tun,1.6);
+    },
+    tags:[["斷崖",[-1.5,0.9,1.0],0.6],["階地（被抬升）",[2.1,0.6,0.62],0.6],["太平洋",[0,-0.1,1.8],0],["山脈",[-0.5,1.5,-1.2],0.3],["梯田",[1.0,0.38,0.85],1.15],["公路",[-1.6,0.65,1.05],1.6],["鐵路",[2.5,0.5,0.58],1.6],["隧道",[-0.15,0.5,0.58],1.6]]},
+   south:{ // 南部：溫暖海水讓珊瑚長成珊瑚礁
+    cam:[1.2,2.9,4.7],tgt:[0,-0.2,0.4],
+    H(x,z,f){if(z<-0.6)return 0.22+0.3*fbm(x*0.8,z*0.8)*sm(-0.6,-2,z);if(z<-0.2)return lerp(0.22,0.02,sm(-0.6,-0.2,z));
+      const reef=sm(0.1,0.5,z)*(1-sm(1.5,1.9,z));return -0.32+reef*ease(f)*0.18+0.04*fbm(x*2,z*2)},
+    col(x,z,h,f){if(h>0.15)return COL.grass;if(h>-0.03)return COL.sand;return C(214,198,150)},
+    clear:true,
+    props(add){
+      const cc=[0xf28b82,0xf7b267,0xffd166,0xc77dff,0xff8fab,0x7fd1ae];
+      for(let i=0;i<70;i++){const x=-2.7+Math.random()*5.4,z=0.25+Math.random()*1.4;const g=new THREE.Group();const c=cc[i%6];
+        const k=Math.floor(Math.random()*3);if(k===0){for(let j=0;j<4;j++){const b=new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.015,0.12,5),L(c));b.position.set((j-1.5)*0.03,0.06,0);b.rotation.z=(j-1.5)*0.35;g.add(b)}}
+        else{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(0.04+Math.random()*0.04,0),L(c));m.scale.y=0.7;g.add(m)}
+        g.userData.cx=x;g.userData.cz=z;g.userData.d=Math.random()*0.6;g.userData.sc=1.6+Math.random()*0.8;dyn.push({o:g,coral:true});scene.add(g)}
+      for(let i=0;i<6;i++){const f=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(0.04,8,6),L(0xffb347));b.scale.set(1.6,0.8,0.6);f.add(b);const tl=new THREE.Mesh(new THREE.ConeGeometry(0.03,0.05,4),L(0xffb347));tl.rotation.z=Math.PI/2;tl.position.x=-0.07;f.add(tl);
+        add(f,0.5,null,(o,t)=>{const a=t/3000+i*1.1;o.position.set(Math.cos(a)*(1.2+i*0.2),-0.14-(i%3)*0.04,0.9+Math.sin(a)*0.45);o.rotation.y=-a})}
+      for(let i=0;i<3;i++){const g=new THREE.Group();const w=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.09,0.12),L(0xf2ece0));g.add(w);const r=new THREE.Mesh(new THREE.ConeGeometry(0.13,0.08,4),L(0xb5523b));r.rotation.y=Math.PI/4;r.position.y=0.08;g.add(r);g.position.set(-2+i*0.35,0.3,-1.0);add(g,1.15)}
+      add(boat(0xc46a1f,0.55),1.2,o=>{o.position.set(-1.2,0.02,0.05)});
+      const sg=new THREE.Group();const s=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.24,0.04),L(0x2f8f5b));s.position.y=0.36;sg.add(s);const p=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.3,0.04),L(0x7a5a33));p.position.y=0.15;sg.add(p);sg.position.set(1.6,0.25,-0.9);add(sg,1.6);
+      for(let i=0;i<12;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(0.03,8,6),L(0xc8463d));b.position.set(-2.6+i*0.47,0.02,1.85);add(b,1.65)}
+      for(let i=0;i<8;i++){const pp=new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.015,0.06,6),L([0x2f78b0,0xffd166,0xc8463d][i%3]));pp.position.set(0.2+i*0.18,0.06,-0.35+(i%2)*0.08);add(pp,1.65)}
+      add(boat(0x2f78b0,0.7),1.7,null,(o,t)=>{const a=t/6000;o.position.set(Math.sin(a)*1.6,0.03,1.0+Math.cos(a)*0.3);o.rotation.y=-a});
+    },
+    tags:[["溫暖乾淨的海水",[-1.9,0.15,1.3],0.25],["珊瑚礁",[0.4,0.05,0.9],0.6],["漁村",[-1.65,0.65,-1.0],1.15],["國家公園",[1.6,0.85,-0.9],1.6],["保護區浮球",[0.6,0.2,1.85],1.65],["觀光船",[0,0.35,1.25],1.7]]}
+  };
+  const CAP={
+    west:["河川把泥沙帶到出海口，慢慢堆成沙洲，沙洲後面圍出潟湖。","早期移民搭小船在這裡登陸，利用海岸製鹽，在潟湖養殖牡蠣。","現在沿海還能看到許多魚塭和蚵架。"],
+    north:["海浪不斷拍打海岸，比較軟的岩石被侵蝕成凹進去的海灣，比較硬的岩石留下來成為凸出的岬角。","海灣可以躲避風雨，早期移民的船從這裡登陸。","現在海灣發展成漁港和海運港口，野柳地質公園吸引遊客觀光。"],
+    east:["板塊推擠讓陸地不斷抬升，海岸變得陡峭，形成斷崖；原本在海邊的平台被抬高，變成階地。","海岸陡峭，早期移民很難登陸；豐濱的居民在被抬升的階地上開墾梯田。","現在人們沿著海岸建造公路和鐵路，東部也保留了許多自然生態。"],
+    south:["南部屬於熱帶氣候，溫暖乾淨的海水讓珊瑚慢慢長大，形成珊瑚礁海岸。","早期這裡是靠海生活的小漁村。","現在設立國家公園保護珊瑚礁，也開發成觀光區，讓民眾體驗大自然。"]};
+  function boat(c,s){const b=new THREE.Group();const h=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.06,0.1),L(c===0xffffff?0x8a5a34:c));b.add(h);const sl=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.2,3),L(0xffffff));sl.position.y=0.13;b.add(sl);b.scale.setScalar(s/0.6);return b}
+  function strataTex(){const c=document.createElement("canvas");c.width=256;c.height=256;const g=c.getContext("2d");const cols=["#c9935c","#b47c49","#ddb07f","#a86e3e","#c58a55","#94633a"];let y=0,k=0;
+    while(y<256){const th=10+hash(k,3)*20;g.fillStyle=cols[k%cols.length];g.fillRect(0,y,256,th+1);g.fillStyle="rgba(0,0,0,.12)";g.fillRect(0,y+th-1,256,1.5);y+=th;k++}
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t}
+
+  /* ---------- 介面 ---------- */
+  function init(el){
+    box=el;box.innerHTML=`<div class="dio" style="position:relative"><canvas style="width:100%;display:block;border-radius:10px;background:linear-gradient(#cfe3ef,#f1f5f2);touch-action:none"></canvas><div class="dioOv" style="position:absolute;inset:0;pointer-events:none"></div><div class="dioStage"></div></div>
+      <div class="tline"><button class="ghost playBtn">▶ 播放</button><input type="range" min="0" max="200" value="0" aria-label="時間"><div class="ticks"><span data-t="0">① 地形形成</span><span data-t="100">② 早期利用</span><span data-t="200">③ 現在的樣子</span></div></div>
+      <div class="dioCap"></div>`;
+    canvas=box.querySelector("canvas");ovl=box.querySelector(".dioOv");
+    const rg=box.querySelector("input");rg.oninput=()=>{target=T=rg.value/100;playing=false};
+    box.querySelector(".playBtn").onclick=()=>play();
+    box.querySelectorAll(".ticks span").forEach(s=>s.onclick=()=>{target=+s.dataset.t/100;playing=false});
+    R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;
+    cam=new THREE.PerspectiveCamera(38,1.5,0.1,60);ctrl=new THREE.OrbitControls(cam,canvas);ctrl.enableDamping=true;ctrl.enablePan=false;ctrl.minDistance=3.5;ctrl.maxDistance=11;ctrl.maxPolarAngle=Math.PI*0.48;
+    addEventListener("resize",resize);
+  }
+  let playing=false;
+  function play(){if(T>=1.99)T=0;playing=true;target=T<0.99?1:T<1.49?1.5:2}
+  function resize(){if(!R)return;const w=canvas.parentNode.clientWidth||400,h=Math.round(w*0.66);R.setSize(w,h,false);canvas.style.height=h+"px";cam.aspect=w/h;cam.updateProjectionMatrix()}
+  function load(key){
+    if(!ok)return false;if(!R)return false;
+    K=DEF[key];K.key=key;T=0;target=1;playing=true;lastT=-1;dyn=[];tags.forEach(t=>t.el.remove());tags=[];
+    scene=new THREE.Scene();scene.fog=new THREE.Fog(0xe6eef2,12,24);
+    scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a5a,0.72));const d=new THREE.DirectionalLight(0xfff2dc,0.5);d.position.set(-4,8,6);scene.add(d);
+    geo=new THREE.PlaneGeometry(X1-X0,Z1-Z0,NX,NZ);geo.rotateX(-Math.PI/2);geo.setAttribute("color",new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count*3),3));
+    scene.add(new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true})));
+    const sm_=new THREE.MeshLambertMaterial({map:strataTex(),side:THREE.DoubleSide});
+    ["front","left","right","back"].forEach(k=>{const g=new THREE.BufferGeometry();wallG[k]=g;scene.add(new THREE.Mesh(g,sm_))});
+    const wm=new THREE.MeshLambertMaterial({color:K.clear?0x3fb6c9:0x2f7fb8,transparent:true,opacity:K.clear?0.32:0.5,depthWrite:false,side:THREE.DoubleSide});
+    ["front","left","right"].forEach(k=>{const g=new THREE.BufferGeometry();waterG[k]=g;const m=new THREE.Mesh(g,wm);m.renderOrder=1;scene.add(m)});
+    const sg=new THREE.PlaneGeometry(X1-X0,Z1-Z0,40,26);sg.rotateX(-Math.PI/2);
+    sea=new THREE.Mesh(sg,new THREE.MeshPhongMaterial({color:K.clear?0x5cc8d8:0x3d8fc6,transparent:true,opacity:K.clear?0.42:0.62,shininess:90,depthWrite:false}));sea.renderOrder=2;scene.add(sea);
+    // 泥沙／浪花粒子
+    const pg=new THREE.BufferGeometry();pg.setAttribute("position",new THREE.BufferAttribute(new Float32Array(160*3),3));
+    parts=new THREE.Points(pg,new THREE.PointsMaterial({color:K.waves?0xffffff:0x8a6a3a,size:0.06}));parts.userData.p=Array.from({length:K.waves?70:160},()=>newP());scene.add(parts);
+    K.props((o,from,setup,anim)=>{if(setup)setup(o);o.userData.from=from;o.userData.anim=anim;o.userData.base=o.position.clone();dyn.push({o});scene.add(o)});
+    K.tags.forEach(([txt,p,from,until])=>{const el=document.createElement("div");el.className="dtag"+(from>=1?" use":"");el.textContent=txt;ovl.appendChild(el);tags.push({el,p:new THREE.Vector3(...p),from,until:until||9})});
+    cam.position.set(...K.cam);ctrl.target.set(...K.tgt);ctrl.update();
+    resize();rebuild(0);if(!raf)raf=requestAnimationFrame(loop);return true}
+  function newP(){if(K.waves){return {x:-3+Math.random()*6,z:1.0+Math.random()*0.6,v:0.3+Math.random()*0.3}}
+    if(K.silt){const[to0,to1]=K.silt.to();return {x:K.silt.from[0],z:K.silt.from[1]+(Math.random()-0.5)*0.15,tx:to0,tz:to1,k:0,v:0.15+Math.random()*0.2}}return null}
+  function rebuild(f){
+    const P=geo.attributes.position,Cc=geo.attributes.color;
+    for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),h=K.H(x,z,f);P.setY(i,h);let c=K.col(x,z,h,f).clone();const n=0.9+0.2*fbm(x*6,z*6);c.multiplyScalar(n);Cc.setXYZ(i,c.r,c.g,c.b)}
+    P.needsUpdate=Cc.needsUpdate=true;geo.computeVertexNormals();
+    const wall=(g,pts)=>{const n=pts.length,pos=[],uv=[],idx=[];pts.forEach(([x,z,u])=>{const h=K.H(x,z,f);pos.push(x,h,z);uv.push(u/2,h/1.2)});pts.forEach(([x,z,u])=>{pos.push(x,BOT,z);uv.push(u/2,BOT/1.2)});
+      for(let i=0;i<n-1;i++)idx.push(i,n+i,i+1,i+1,n+i,n+i+1);g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals()};
+    const water=(g,pts)=>{const n=pts.length,pos=[],idx=[];pts.forEach(([x,z])=>pos.push(x,Math.min(0,K.H(x,z,f)),z));pts.forEach(([x,z])=>pos.push(x,0,z));for(let i=0;i<n-1;i++)idx.push(i,n+i,i+1,i+1,n+i,n+i+1);
+      g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals()};
+    const fr=[],bk=[],lf=[],rt=[];for(let i=0;i<=NX;i++){const x=X0+i*(X1-X0)/NX;fr.push([x,Z1,x]);bk.push([x,Z0,x])}for(let j=0;j<=NZ;j++){const z=Z0+j*(Z1-Z0)/NZ;lf.push([X0,z,z]);rt.push([X1,z,z])}
+    wall(wallG.front,fr);wall(wallG.back,bk);wall(wallG.left,lf);wall(wallG.right,rt);water(waterG.front,fr);water(waterG.left,lf);water(waterG.right,rt);
+  }
+  let last=0;
+  function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(0.05,(t-last)/1000);last=t;
+    if(!K||!canvas.offsetParent)return;
+    if(Math.abs(target-T)>0.001){const sp=T<1?0.25:0.6;T+=Math.sign(target-T)*Math.min(Math.abs(target-T),dt*sp);if(Math.abs(target-T)<0.002){T=target;if(playing&&T<2&&T>=1){playing=false}}}
+    const f=Math.min(1,T);if(Math.abs(f-lastT)>0.004||lastT<0){lastT=f;rebuild(f)}
+    box.querySelector("input").value=Math.round(T*100);
+    box.querySelectorAll(".ticks span").forEach(s=>{const v=+s.dataset.t/100;s.classList.toggle("on",v===0?T<1:v===1?T>=1&&T<1.5:T>=1.5)});
+    const stg=T<1?0:T<1.5?1:2;const cap=box.querySelector(".dioCap");const txt=CAP[K.key][stg];if(cap.textContent!==txt)cap.textContent=txt;
+    box.querySelector(".dioStage").textContent=["① 地形形成","② 早期利用","③ 現在的樣子"][stg]+(T<1?`　${Math.round(f*100)}%`:"");
+    // 海浪
+    const sp=sea.geometry.attributes.position;for(let i=0;i<sp.count;i++){const x=sp.getX(i),z=sp.getZ(i);sp.setY(i,Math.sin(x*3+t/500)*0.012+Math.cos(z*4+t/650)*0.01)}sp.needsUpdate=true;
+    // 粒子：泥沙流向沙洲、浪花打向海岸
+    const pa=parts.geometry.attributes.position;parts.visible=T<1.02&&T>0.01;
+    if(parts.visible)parts.userData.p.forEach((q,i)=>{if(!q){pa.setXYZ(i,0,-9,0);return}
+      if(K.waves){q.z-=q.v*dt;const zc=K.zc(q.x,f);if(q.z<zc+0.05)Object.assign(q,newP());pa.setXYZ(i,q.x,0.03,q.z)}
+      else{q.k+=q.v*dt;if(q.k>=1)Object.assign(q,newP());const x=lerp(q.x,q.tx,q.k),z=lerp(q.z,q.tz,q.k*q.k);pa.setXYZ(i,x,Math.max(K.H(x,z,f),-0.05)+0.04,z)}});
+    pa.needsUpdate=true;
+    dyn.forEach(({o,coral})=>{if(coral){const s=clamp((f-o.userData.d)/0.4,0,1);o.visible=s>0.01;o.scale.setScalar(s*o.userData.sc);o.position.set(o.userData.cx,K.H(o.userData.cx,o.userData.cz,f),o.userData.cz);return}
+      const fr=o.userData.from;const s=fr<1?clamp((T-fr)/0.3,0,1):clamp((T-fr)/0.15,0,1);o.visible=s>0.01;
+      if(o.visible){o.scale.setScalar(Math.max(0.01,ease(s))*(o.userData.s0||1));if(o.userData.anim)o.userData.anim(o,t);
+        else if(o.userData.base&&o.userData.base.y===0){const b=o.userData.base;o.position.y=Math.max(K.H(b.x,b.z,f),-0.1)+0.11}}});
+    ctrl.update();R.render(scene,cam);
+    const W=canvas.clientWidth,Hh=canvas.clientHeight;
+    tags.forEach(g=>{const vis=T>=g.from&&T<g.until&&(g.from>0||T>0.3);if(!vis){g.el.style.display="none";return}const p=g.p.clone().project(cam);
+      g.el.style.display=p.z<1?"":"none";g.el.style.left=(p.x+1)/2*W+"px";g.el.style.top=(1-p.y)/2*Hh+"px"});
+  }
+  function set(v){target=Math.max(T,v);playing=false}
+  return {ok:()=>ok,init,load,set};
+})();
+
 </script>
 <script>
 /* ===== 3D 真實地形地圖（資料與序章共用 ../3d2/） ===== */
