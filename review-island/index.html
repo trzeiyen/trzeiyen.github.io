@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>點亮社會島</title>
+<meta name="claude:search" content="國小社會科複習用的 3D 小島遊戲。學生選課本單元、輸入班級座號，進入島上的地點學概念或闖關刷題，答對就點亮島上的燈。黃昏色調的低多邊形海島，題目有選擇、是非和配對。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 黃昏的島，學生一處一處把燈點亮。紫霞天、暖橘燈；閱讀面板一律白底深字 */
+:root{color-scheme:light;--ink:#2a2350;--sub:#625b85;--lamp:#ff7a3d;--deep:#4a3f78;--line:#ded8ee;--ok:#1d7a55;--no:#b8324a}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;overflow:hidden}
+body{font:500 17px/1.6 "Noto Sans TC","PingFang TC",sans-serif;color:var(--ink);background:linear-gradient(#3d2c63,#a14f7f 38%,#f0917a 62%,#ffc894)}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;min-height:48px;border-radius:14px;font-weight:700;touch-action:manipulation}
+:focus-visible{outline:3px solid #1b6fd0;outline-offset:2px}h1,h2,h3,p{margin:0}[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.pri{background:var(--lamp);color:#2a1030;padding:10px 22px;box-shadow:0 4px 0 #c9501b}.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #c9501b}.sec{background:#ece7f7;padding:10px 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D 小島，可以拖曳旋轉"></canvas>
+
+<style>
+header{position:fixed;left:16px;right:16px;top:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none;color:#fff;text-shadow:0 2px 8px rgba(40,15,60,.6)}
+header h1{font-weight:900;white-space:nowrap;font-size:clamp(26px,4.6vw,42px);line-height:1.1}header p{font-weight:700;font-size:15px}
+#hb{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;flex:0 1 auto}#who,#swap{pointer-events:auto;background:#fff;color:var(--ink);padding:6px 14px;min-height:44px;font-size:15px;flex:none}
+.tag{position:fixed;left:0;top:0;background:#fff;padding:4px 14px;min-height:44px;font-size:15px;line-height:1.3;white-space:nowrap;box-shadow:0 6px 18px rgba(40,15,60,.35)}
+.tag small{display:block;font-size:13px;color:var(--sub)}.tag.lit{background:#ffd9a0}
+#nav{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:760px;margin:auto}
+#nav button{background:#fff;padding:8px 4px;font-size:15px;line-height:1.3}#nav button.lit{background:#ffd9a0}#nav small{display:block;font-size:13px;font-weight:500;color:var(--sub)}
+@media(max-width:600px){#sub{font-size:14px;line-height:1.35}.tag{padding:3px 10px;font-size:14px}#nav button{font-size:14px}}
+body.open #hb{display:none}body:not(.in) :is(.tag,#nav,#hb){display:none}body.open :is(.tag,#nav){display:none}
+</style>
+<header><div><h1>點亮社會島</h1><p id="sub">答對題目，把島上的燈一盞一盞點亮</p></div><div id="hb"><button id="swap">換單元</button><button id="who"></button></div></header>
+<div id="tags"></div><nav id="nav" aria-label="島上的地點"></nav>
+
+<style>
+#login{position:fixed;inset:0;display:grid;place-items:end center;overflow:auto;padding:90px 14px 18px}
+#login form{background:#fff;border-radius:24px;padding:20px;width:min(520px,100%);display:grid;gap:14px;box-shadow:0 14px 50px rgba(40,15,60,.45)}
+fieldset{border:0;padding:0;margin:0}legend,label{font-weight:700;padding:0}legend{margin-bottom:6px}
+.books{display:flex;flex-wrap:wrap;gap:8px}.books button{flex:1;background:#ece7f7;min-width:120px}.books [aria-pressed=true]{background:var(--deep);color:#fff}.books button:disabled{background:none;border:2px dashed var(--line);color:var(--sub);font-weight:500}
+.units{display:grid;gap:8px}.units label{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:9px 14px;cursor:pointer;line-height:1.35}
+.units input{width:20px;height:20px;accent-color:var(--lamp);flex:none}.units label:has(:checked){border-color:var(--lamp);background:#fff1e8}.units label.off{color:var(--sub);cursor:default;border-style:dashed}.units small{display:block;font-weight:500;font-size:14px;color:var(--sub)}
+.row{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:8px}.row label{font-size:14px}.row input{width:100%;height:50px;border:2px solid #9e95c0;border-radius:12px;text-align:center;font-size:20px;font-weight:700;background:#fff}
+.hint{font-size:14px;color:var(--sub)}.err{color:var(--no);font-weight:700}.err:empty{display:none}
+@media(min-width:900px) and (orientation:landscape){#login{place-items:center end;padding:90px 5vw 24px}}
+</style>
+<section id="login"><form id="lf" novalidate>
+ <fieldset><legend>選課本</legend><div class="books" id="books"></div></fieldset><fieldset><legend>選單元</legend><div class="units" id="units"></div></fieldset>
+ <div><div class="row"><label for="cls">班級<input id="cls" inputmode="numeric" maxlength="3" placeholder="501" autocomplete="off"></label><label for="s0">座號<input id="s0" inputmode="numeric" maxlength="2" autocomplete="off"></label><label for="s1">同伴<input id="s1" inputmode="numeric" maxlength="2" autocomplete="off"></label><label for="s2">同伴<input id="s2" inputmode="numeric" maxlength="2" autocomplete="off"></label></div>
+ <p class="hint">一個人玩，同伴空著就好。</p></div>
+ <p class="err" id="lerr" role="alert"></p><button class="pri">登島</button><p class="hint" style="text-align:center">由 Zeiyen 老師製作　<a href="/island/" style="color:#4a3f78;font-weight:700">回時光社會島</a></p>
+</form></section>
+
+<style>
+#panel{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+#ph{background:var(--deep);color:#fff;padding:10px 12px 10px 18px;display:flex;gap:10px;align-items:center;flex:none}#ph div{flex:1}#ph h2{font-size:19px;font-weight:900;line-height:1.3}#ph p{font-size:14px}
+#ph button{background:#fff;color:var(--ink);padding:0 16px;flex:none;min-height:44px}
+#pb{flex:1;overflow-y:auto;padding:18px 18px 28px;overscroll-behavior:contain}#pb>*{max-width:680px;margin:0 auto 16px}
+#pf{flex:none;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:10px;justify-content:center}#pf:empty{display:none}#pf button{flex:1;max-width:330px}
+.dots{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}.dots i{height:9px;border-radius:5px;background:#ddd6ee}.dots .y{background:#2f9e74}.dots .f{background:#ffb35c}.dots .n{background:#d9526a}.dots .now{background:var(--deep)}
+.q{font-size:21px;font-weight:700;line-height:1.55}.fig svg{display:block;width:100%;max-height:36vh;border-radius:14px}
+.opts{display:grid;gap:10px}.opts button{background:#fff;border:2px solid #b9b0d6;text-align:start;padding:11px 16px;font-size:18px;line-height:1.45;min-height:54px}
+.opts .sel{border-color:var(--deep);background:#ece7f7}.opts .y{border-color:#2f9e74;background:#dcf3e9}.opts .n{border-color:#d9526a;background:#fce4e8}.opts button:disabled{color:inherit;cursor:default}.opts b{margin-inline-end:8px}
+.tf{grid-template-columns:1fr 1fr}.tf button{text-align:center;font-size:21px;min-height:76px}
+.mt{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px}.mt>div{display:grid;gap:10px;align-content:start}.mt button{min-height:60px;padding:8px 12px;font-size:17px;text-align:center}
+.fb{border-radius:16px;padding:14px 16px}.fb.y{background:#dcf3e9}.fb.n{background:#fce4e8}.fb h3{font-size:19px}.fb.y h3{color:var(--ok)}.fb.n h3{color:var(--no)}.fb small{font-size:14px;color:#4c4670}
+.kind{display:inline-block;background:#ffe3cf;border-radius:8px;padding:2px 12px;font-weight:700;font-size:15px}
+.menu{display:grid;gap:12px}.menu button{display:block;text-align:start;padding:18px 20px;font-size:21px;line-height:1.4}.menu small{display:block;font-size:15px;font-weight:500}.menu .sec{background:#ece7f7}
+.card h3{font-size:24px;font-weight:900;line-height:1.3;margin-bottom:12px}.card p{font-size:18px;margin-top:12px}.pg{font-size:14px!important;color:var(--sub)}
+table{border-collapse:collapse;width:100%;font-size:17px}th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--deep);color:#fff;font-size:15px}td:first-child{font-weight:700}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:26px;counter-reset:n}.steps li{background:#ffe3cf;border-radius:14px;padding:14px;text-align:center;font-weight:700;font-size:19px;position:relative}.steps li+li::before{content:"";position:absolute;left:50%;top:-20px;margin-left:-10px;border:10px solid transparent;border-top:13px solid var(--lamp);border-bottom:0}
+.big{font-size:76px;font-weight:900;line-height:1;text-align:center}.res{text-align:center}.res h3{font-size:25px;font-weight:900}.sum{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-block:1px solid var(--line);padding:12px 0}.sum b{display:block;font-size:27px;line-height:1.2}.sum span{font-size:14px}
+.todo{padding:0;margin:0;list-style:none}.todo li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0;font-weight:700}.todo span{color:var(--sub);font-weight:500;font-size:15px;flex:none}
+@media(min-width:900px) and (orientation:landscape){.has3d #panel{left:auto;width:56vw;box-shadow:-10px 0 40px rgba(40,15,60,.35)}}
+</style>
+<section id="panel" hidden aria-live="polite"><div id="ph"><div><h2 id="pt"></h2><p id="pp"></p></div><button id="px">回到島上</button></div><div id="pb" tabindex="-1"></div><div id="pf"></div></section>
+
+<script src="figs.js"></script>
+<script src="bank-h5a-3.js"></script>
+<script src="bank-h5a-4.js"></script>
+<script src="bank-k6a-3.js"></script>
+<script src="bank-k6a-4.js"></script>
+<script>
+{
+/* ====== 設定 ====== */
+const GAS_URL='';                     // ← 部署 Code.gs 後，把 /exec 網址貼在這裡；空白時只存在這台平板
+const COMING=[];   // 還沒做好的版本，例如 {pub:'南一',book:'五上',note:'建造中'}
+const PT=10,FIX=5,PASS=80,NQ=10;     // 答對、訂正成功、點亮門檻、每關題數
+/* ================== */
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mem={},LS={get(k){try{return JSON.parse(localStorage.getItem('ri:'+k))}catch(e){return mem[k]||null}},set(k,v){mem[k]=v;try{localStorage.setItem('ri:'+k,JSON.stringify(v))}catch(e){}},del(k){delete mem[k];try{localStorage.removeItem('ri:'+k)}catch(e){}}};
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let me=null,pack=null,st=null,save=null,cur=null,view='',ci=0;
+const skey=()=>`${me.unit}:${me.cls}-${me.seats[0]}`,put=()=>LS.set(skey(),save);
+const find=(sid,i)=>pack.stages.find(s=>s.id===sid).qs[i],lit=id=>(save.best[id]||0)>=PASS;
+
+/* 上傳：先排進佇列，網路斷了下次再送；rid 相同的後台只收一次 */
+let sending=false;
+async function flush(){if(!GAS_URL||sending)return;sending=true;try{let q;while((q=LS.get('queue')||[]).length){const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])});const j=await r.json();if(!j.ok)break;LS.set('queue',(LS.get('queue')||[]).filter(x=>x.rid!==q[0].rid))}}catch(e){}sending=false;upText()}
+const upText=()=>{const e=$('#up');if(e)e.textContent=!GAS_URL?'成績存在這台平板上，可以把這個畫面拿給老師看。':(LS.get('queue')||[]).length?'成績已存好，連上網路就會傳給老師。':'成績已經傳給老師了。'};
+addEventListener('online',flush);setInterval(flush,30000);
+async function pull(){if(!GAS_URL)return;const k=skey();try{const j=await(await fetch(`${GAS_URL}?a=prog&unit=${encodeURIComponent(me.unit)}&cls=${me.cls}&seat=${me.seats[0]}`)).json();if(!j.ok||!me||k!==skey())return;for(const s in j.best)save.best[s]=Math.max(save.best[s]||0,j.best[s]);put();paint()}catch(e){}}
+
+/* 登島 */
+const key=p=>p.pub+p.book,BOOKS=[...new Set(PACKS.map(key))];let book='',touched=false;
+function units(b,id){book=b;const L=PACKS.filter(p=>key(p)===b),on=id||L[L.length-1].id;$('#books').innerHTML=BOOKS.map(k=>`<button type="button" data-b="${k}" aria-pressed="${k===b}">${k}</button>`).join('')+COMING.map(c=>`<button type="button" disabled>${c.pub}${c.book}（${c.note}）</button>`).join('');
+ $('#units').innerHTML=L.map(p=>`<label><input type="radio" name="u" value="${p.id}" ${p.id===on?'checked':''}><span>${p.unit}<small>${p.name}</small></span></label>`).join('')}
+units(BOOKS[0]);$('#books').onclick=e=>{const b=e.target.dataset.b;if(b){touched=true;units(b)}};
+$('#cls').oninput=e=>{const g={5:'五',6:'六'}[e.target.value[0]],b=g&&BOOKS.find(k=>k.includes(g+'上')||k.includes(g+'下'));if(b&&b!==book&&!touched)units(b)};
+$('#lf').onsubmit=e=>{e.preventDefault();const cls=$('#cls').value.trim(),n=['#s0','#s1','#s2'].map(i=>$(i).value.trim()),bad=m=>$('#lerr').textContent=m;
+ if(!/^[1-6]\d\d$/.test(cls))return bad('班級請填三個數字，例如 501。');if(!n[0])return bad('請填座號。');
+ const s=n.filter(x=>x).map(Number);if(s.some(x=>!(x>=1&&x<=50)))return bad('座號請填 1 到 50 的數字。');if(new Set(s).size<s.length)return bad('座號重複了，請再檢查。');
+ bad('');me={cls,seats:s,unit:$('[name=u]:checked').value};LS.set('me',me);enter()};
+function enter(){pack=PACKS.find(p=>p.id===me.unit);save=LS.get(skey())||{best:{},runs:{},read:{}};
+ document.body.classList.add('in');$('#login').hidden=true;$('#sub').textContent=`${pack.pub}${pack.book}${pack.unit}`;$('#who').textContent=`${me.cls} 班 ${me.seats.join('、')} 號｜換人`;
+ const h=s=>{const b=save.best[s.id];return b==null?(save.runs[s.id]?'進行中':'還沒挑戰'):`最高 ${b} 分`};
+ $('#tags').innerHTML=pack.stages.map(s=>`<button class="tag" id="tag-${s.id}" data-go="${s.id}"></button>`).join('');$('#nav').innerHTML=pack.stages.map(s=>`<button data-go="${s.id}"></button>`).join('');paint=()=>{document.querySelectorAll('[data-go]').forEach(b=>{const s=pack.stages.find(x=>x.id===b.dataset.go);b.innerHTML=`${s.place}<small>${h(s)}</small>`;b.classList.toggle('lit',lit(s.id))});const m={};pack.stages.forEach(s=>m[s.id]=lit(s.id));window.World&&(World.models(pack.stages),World.lit(m))};paint();window.World&&World.focus();pull();flush()}
+let paint=()=>{};window.onWorld=()=>{if(me)paint();if(st)stage3d()};
+addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)openPlace(b.dataset.go)});
+const leave=()=>{me=null;save=null;LS.del('me');document.body.classList.remove('in');$('#login').hidden=false;$('#lerr').textContent='';window.World&&(World.lit({}),World.focus())};
+$('#swap').onclick=()=>{const m=me;touched=true;units(key(pack),m.unit);$('#cls').value=m.cls;[0,1,2].forEach(i=>$('#s'+i).value=m.seats[i]||'');leave()};
+$('#who').onclick=()=>{touched=false;leave();['cls','s0','s1','s2'].forEach(i=>$('#'+i).value='')};
+
+/* 地點面板 */
+const wide=()=>innerWidth>=900&&innerWidth>innerHeight;
+function stage3d(){if(!window.World)return;World.side(wide()?Math.round(innerWidth*.56):0);World.run(wide());World.focus(st.id)}
+addEventListener('resize',()=>{if(st)stage3d()});
+function draw(body,foot=''){$('#pb').innerHTML=body;$('#pf').innerHTML=foot;$('#pb').scrollTop=0}
+window.openPlace=id=>{if(!me||st)return;st=pack.stages.find(s=>s.id===id);document.body.classList.add('open');$('#panel').hidden=false;$('#pt').textContent=st.title;$('#pp').textContent=`${st.place}　課本第 ${st.pages} 頁`;stage3d();menu()};
+$('#px').onclick=()=>{st=null;document.body.classList.remove('open');$('#panel').hidden=true;if(window.World){World.side(0);World.run(true);World.focus()}paint()};
+function menu(){const r=save.runs[st.id],b=save.best[st.id];
+ draw(`<div class="menu"><button class="pri" data-a="run">${r?`繼續闖關（第 ${r.i+1} 題）`:'闖關刷題'}<small>${NQ} 題，答對一題 ${PT} 分，訂正成功補 ${FIX} 分</small></button>${st.boss?'':`<button class="sec" data-a="learn">學習概念<small>${st.cards.length} 張概念卡，再做 2 題小檢查${save.read[st.id]?'（已看完）':''}</small></button>`}</div>
+ <p>${lit(st.id)?`這裡已經點亮了，最高 ${b} 分。想更熟練可以再挑戰，題目會不一樣。`:b!=null?`最高 ${b} 分，再加油一點，拿到 ${PASS} 分就能點亮！`:`拿到 ${PASS} 分，就能點亮「${st.place}」。`}</p>${st.boss?'<p>這裡會從三課的題目裡混合出題，適合考試前挑戰。</p>':''}`)}
+
+/* 學習概念 */
+function learn(){const C=st.cards,n=C.length+st.checks.length,bar=`<div class="dots">${Array.from({length:n},(_,i)=>`<i class="${i===ci?'now':i<ci?'y':''}"></i>`).join('')}</div>`;
+ if(ci<C.length){const c=C[ci];return draw(`${bar}<article class="card"><h3>${c.h}</h3>${c.f?FIG(c.f):''}${c.tb?`<table>${c.tb.map((r,i)=>`<tr>${r.map(x=>i?`<td>${x}</td>`:`<th>${x}</th>`).join('')}</tr>`).join('')}</table>`:''}<p>${c.t}</p><p class="pg">課本第 ${c.p} 頁</p></article>`,`<button class="sec" data-a="${ci?'prev':'menu'}">${ci?'上一張':'返回'}</button><button class="pri" data-a="next">${ci===C.length-1?'做小檢查':'下一張'}</button>`)}
+ const k=st.checks[ci-C.length];draw(`${bar}<span class="kind">小檢查</span><p class="q">${k.q}</p><div class="opts tf"><button data-c="1">○ 對</button><button data-c="0">✕ 錯</button></div><div id="cf"></div>`)}
+function check(b){const k=st.checks[ci-st.cards.length],a=b.dataset.c==='1',ok=a===k.a,lastOne=ci===st.cards.length+st.checks.length-1;document.querySelectorAll('[data-c]').forEach(x=>{x.disabled=true;if((x.dataset.c==='1')===k.a)x.classList.add('y')});if(!ok)b.classList.add('n');
+ $('#cf').innerHTML=`<div class="fb ${ok?'y':'n'}"><h3>${ok?'答對了！':'再想一想'}</h3><p>${k.e}</p></div>`;if(lastOne){save.read[st.id]=1;put()}$('#pf').innerHTML=lastOne?'<button class="sec" data-a="menu">返回</button><button class="pri" data-a="run">去闖關</button>':'<button class="pri" data-a="next">下一題</button>'}
+
+/* 闖關：每題狀態 s：q 作答 → w 答錯看解析 → t 類似題 → r 類似題答錯 → d 完成。每一步都存檔 */
+const orderOf=q=>q.t==='mc'?(q.keep?q.keep.map(x=>q.o.indexOf(x)):mix(q.o.map((_,i)=>i))):q.t==='mt'?mix(q.m.map((_,i)=>i)):[];
+function newRun(){let L=[];if(st.boss){const ls=mix(pack.stages.filter(s=>!s.boss)),n=[4,3,3];ls.forEach((s,i)=>mix(s.qs.map((_,k)=>k)).slice(0,n[i]).forEach(k=>L.push([s.id,k])));L=mix(L)}else L=mix(st.qs.map((_,k)=>[st.id,k])).slice(0,NQ);
+ return{rid:uid(),i:0,secs:0,L:L.map(([s,k])=>{const v=Math.random()*2|0,q=find(s,k);return{s,k,v,o:orderOf(q.v[v]),st:'q',ok:null,fix:false}})}}
+let tick=0;setInterval(()=>{if(cur&&st&&view==='run'&&!document.hidden){cur.secs++;if(++tick%10===0)put()}},1000);
+function run(){cur=save.runs[st.id]||(save.runs[st.id]=newRun());view='run';put();ask()}
+const curQ=it=>find(it.s,it.k).v[it.st==='q'||it.st==='w'||(it.st==='d'&&it.ok)?it.v:1-it.v];
+let pick=null,link={},ls=null;
+function bars(){return`<div class="dots" aria-label="第 ${cur.i+1} 題，共 ${cur.L.length} 題">${cur.L.map((x,i)=>`<i class="${x.st==='d'?(x.ok?'y':'f'):x.ok===false?'n':i===cur.i?'now':''}"></i>`).join('')}</div>`}
+function ask(){const it=cur.L[cur.i],q=curQ(it),twin=it.st==='t';pick=null;link={};ls=null;
+ if(it.st!=='q'&&it.st!=='t')return fb(it);
+ let h=q.t==='mc'?`<div class="opts" role="group">${it.o.map((x,n)=>`<button data-o="${x}"><b>${n+1}.</b>${q.o[x]}</button>`).join('')}</div>`:q.t==='tf'?'<div class="opts tf"><button data-o="1">○ 對</button><button data-o="0">✕ 錯</button></div>':
+ `<p>先點左邊，再點右邊，把它們連成一對。</p><div class="mt opts"><div>${q.m.map((m,i)=>`<button data-l="${i}">${m[0]}</button>`).join('')}</div><div>${it.o.map(i=>`<button data-r="${i}">${q.m[i][1]}</button>`).join('')}</div></div>`;
+ draw(`${bars()}<span class="kind">${twin?'訂正：類似題':`第 ${cur.i+1} 題`}</span><p class="q">${q.q}</p>${FIG(q.f)}${h}`,'<button class="pri" data-a="send" disabled style="opacity:.5">交出答案</button>')}
+const ready=b=>{const s=$('[data-a=send]');s.disabled=!b;s.style.opacity=b?1:.5};
+function paintMt(){const C=['①','②','③','④'],n=Object.keys(link);document.querySelectorAll('[data-l]').forEach(b=>{const l=b.dataset.l,on=l in link;b.classList.toggle('sel',on||ls===l);b.innerHTML=(on?`<b>${C[l]}</b>`:'')+curQ(cur.L[cur.i]).m[l][0]});document.querySelectorAll('[data-r]').forEach(b=>{const l=n.find(k=>link[k]===b.dataset.r);b.classList.toggle('sel',l!=null);b.innerHTML=(l!=null?`<b>${C[l]}</b>`:'')+curQ(cur.L[cur.i]).m[b.dataset.r][1]});ready(n.length===curQ(cur.L[cur.i]).m.length)}
+function send(){const it=cur.L[cur.i],q=curQ(it),ok=q.t==='mc'?pick==='0':q.t==='tf'?(pick==='1')===q.a:q.m.every((m,i)=>q.m[link[i]][1]===m[1]);
+ if(it.st==='q'){it.ok=ok;it.st=ok?'d':'w';it.a=q.t==='mt'?'':pick}else{if(ok){it.st='d';it.fix=true}else it.st='r'}put();fb(it)}
+function fb(it){const q=curQ(it),good=it.st==='d',last=cur.i===cur.L.length-1;
+ const ans=q.t==='mc'?q.o[0]:q.t==='tf'?(q.a?'○ 對':'✕ 錯'):q.m.map(m=>`${m[0]}：${m[1]}`).join('<br>'),yours=it.st==='w'&&it.a!=null&&it.a!==''?(q.t==='mc'?q.o[it.a]:it.a==='1'?'○ 對':'✕ 錯'):'';
+ const p=find(it.s,it.k).p;
+ draw(`${bars()}<p class="q">${q.q}</p>${FIG(q.f)}<div class="fb ${good?'y':'n'}"><h3>${good?(it.ok?`答對了！＋${PT} 分`:`訂正成功！＋${FIX} 分`):it.st==='r'?'還差一點，看完提示再試一次':'這題答錯了，先看解析'}</h3>${it.st==='r'?'':yours?`<p>你的答案：${yours}</p>`:''}${it.st==='r'?'':`<p><b>正確答案：${q.t==='mt'?'<br>':''}${ans}</b></p>`}<p>${q.e}</p><small>課本第 ${p} 頁</small></div>`,
+ good?`<button class="pri" data-a="nextq">${last?'看結果':'下一題'}</button>`:`<button class="pri" data-a="twin">${it.st==='r'?'再試一次':'做一題類似題來訂正'}</button>`)}
+function twin(){const it=cur.L[cur.i];it.st='t';it.o=orderOf(curQ(it));put();ask()}
+function done(){const L=cur.L,ok=L.filter(x=>x.ok).length,fx=L.filter(x=>x.fix).length,score=ok*PT+fx*FIX,was=lit(st.id),old=save.best[st.id];
+ const ans={};L.forEach(x=>ans[`${x.s}-${x.k}`]=x.ok?1:0);const q=LS.get('queue')||[];q.push({game:'review-island',rid:cur.rid,unit:me.unit,cls:me.cls,seats:me.seats,stage:st.id,score,first:ok,fixed:fx,secs:cur.secs,ans});if(GAS_URL)LS.set('queue',q);
+ save.best[st.id]=Math.max(old||0,score);delete save.runs[st.id];cur=null;view='';put();paint();
+ const miss=L.filter(x=>!x.ok).map(x=>find(x.s,x.k)),all=pack.stages.every(s=>lit(s.id));
+ draw(`<div class="res"><div class="big">${score}</div><h3>${score>=PASS?(was?'燈火通明，又更熟練了！':all?'四處都亮了，社會島天亮了！':`「${st.place}」點亮了！`):`再 ${PASS-score} 分就能點亮，先看看下面的觀念`}</h3></div><div class="sum"><div><b>${ok}</b><span>一次答對</span></div><div><b>${fx}</b><span>訂正成功</span></div><div><b>${old!=null?Math.max(old,score):score}</b><span>最高分</span></div></div>${miss.length?`<div><h3>這些觀念再看一次</h3><ul class="todo">${miss.map(m=>`<li>${m.k}<span>課本第 ${m.p} 頁</span></li>`).join('')}</ul></div>`:'<p>十題全部一次答對，太厲害了！</p>'}<p class="hint" id="up"></p>`,
+ `${st.boss?'<button class="sec" data-a="menu">再挑戰</button>':'<button class="sec" data-a="learn">學習概念</button>'}<button class="pri" data-a="home">回到島上</button>`);upText();flush()}
+$('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.c!=null)return check(b);
+ if(d.o!=null){pick=d.o;document.querySelectorAll('[data-o]').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b)});return ready(true)}
+ if(d.l!=null){if(d.l in link){delete link[d.l]}ls=d.l;return paintMt()}
+ if(d.r!=null){for(const k in link)if(link[k]===d.r)delete link[k];if(ls!=null){link[ls]=d.r;ls=null}return paintMt()}
+ ({run,send,twin,menu(){view='';menu()},learn(){view='';ci=0;learn()},next(){ci++;learn()},prev(){ci--;learn()},nextq(){if(cur.i===cur.L.length-1)return done();cur.i++;put();ask()},home(){$('#px').click()}})[d.a]?.()});
+me=LS.get('me');if(me&&PACKS.some(p=>p.id===me.unit))enter();else me=null;
+}
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="world.js"></script>
+<script src="/count.js"></script>
+</body>
+</html>

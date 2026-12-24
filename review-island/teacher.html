@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>點亮社會島｜教師後台</title>
+<meta name="claude:search" content="點亮社會島的教師後台。老師選單元和班級，查看每位學生各關的最高分、點亮情形，以及全班最常答錯的觀念排行，可以複製成績表。">
+<style>
+:root{color-scheme:light;--ink:#2a2350;--deep:#4a3f78;--lamp:#ff7a3d;--line:#ded8ee;--sub:#625b85}
+*{box-sizing:border-box;min-width:0}body{margin:0;font:500 16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:#fff}
+header{background:var(--deep);color:#fff;padding:20px 16px}.w{max-width:1100px;margin:0 auto}h1{margin:0;font-size:30px;line-height:1.2}h2{font-size:22px;margin:30px 0 6px}p{margin:0 0 10px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px;align-items:end}label{font-size:14px;font-weight:700}input,select,button{font:inherit;width:100%;height:48px;border-radius:12px;border:2px solid #9e95c0;padding:0 12px;color:var(--ink);background:#fff}
+button{background:var(--lamp);border:0;font-weight:700;cursor:pointer;color:#2a1030}button.s{background:#ece7f7;width:auto;padding:0 18px}:focus-visible{outline:3px solid #ffb35c;outline-offset:2px}
+main{padding:16px}#msg{font-weight:700;min-height:1.6em}.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border-block:1px solid var(--line)}.k div{padding:12px 0}.k b{display:block;font-size:34px;line-height:1.15}
+.weak div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) 8.5em;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.weak i{display:block;height:18px;border-radius:5px;background:var(--lamp)}.weak span{font-size:14px;color:var(--sub)}.weak small{display:block;color:var(--sub);font-size:14px}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:center}th{background:var(--deep);color:#fff;font-size:14px}.on{background:#ffd9a0;font-weight:700}
+@media(max-width:600px){.weak div{grid-template-columns:1fr 7.5em}.weak i{grid-row:2}.weak span{grid-row:1;grid-column:2;text-align:end}}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>點亮社會島　教師後台</h1><form id="f"><label>單元<select id="unit"></select></label><label>班級<input id="cls" inputmode="numeric" maxlength="3" placeholder="例如 501"></label><label>後台密碼<input id="key" type="password" autocomplete="off"></label><button>讀取成績</button></form></div></header>
+<main class="w"><p id="msg" role="status">填好班級和密碼後，按「讀取成績」。<br></p><button class="s" id="demo">先看示範畫面</button>
+<div id="out" hidden><div class="k" id="k"></div>
+<h2>全班最需要再教的觀念</h2><p>依「第一次作答的答錯率」排序，同一組共用平板只算一次。至少 3 次作答才列入。</p><div class="weak" id="weak"></div>
+<h2>每位學生的最高分</h2><p>橘色代表 80 分以上，已經點亮。</p><div class="t"><table id="tb"></table></div><p style="margin-top:14px"><button class="s" id="copy">複製成績表，貼到試算表</button></p></div></main>
+<script src="bank-h5a-3.js"></script><script src="bank-h5a-4.js"></script><script src="bank-k6a-3.js"></script><script src="bank-k6a-4.js"></script>
+<script>
+{
+const GAS_URL='';   // ← 和 index.html 貼同一個 /exec 網址
+const PASS=80,$=s=>document.querySelector(s),pack=()=>PACKS.find(p=>p.id===$('#unit').value);let grid=[];
+$('#unit').innerHTML=PACKS.map(p=>`<option value="${p.id}">${p.pub}${p.book}　${p.unit}</option>`).join('');
+$('#cls').oninput=e=>{const g={5:'五',6:'六'}[e.target.value[0]],p=g&&PACKS.filter(p=>p.book[0]===g).pop();if(p&&pack().book[0]!==g)$('#unit').value=p.id};
+try{$('#key').value=sessionStorage.getItem('ri-key')||''}catch(e){}
+$('#f').onsubmit=async e=>{e.preventDefault();const m=t=>$('#msg').textContent=t;if(!GAS_URL)return m('還沒接上試算表。部署 Code.gs 後，把網址貼到這個檔案的 GAS_URL。');if(!/^\d{3}$/.test($('#cls').value))return m('班級請填三個數字，例如 501。');
+ m('讀取中…');try{const j=await(await fetch(`${GAS_URL}?key=${encodeURIComponent($('#key').value)}&unit=${pack().id}&cls=${$('#cls').value}`)).json();if(!j.ok)return m('密碼不正確，或「設定」工作表的 B1 還沒填密碼。');try{sessionStorage.setItem('ri-key',$('#key').value)}catch(e){}show(j.rows);m(j.rows.length?`${$('#cls').value} 班，更新於 ${new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}`:'這個班還沒有成績。')}catch(e){m('讀取失敗。請確認網路，以及部署的存取權是「所有人」。')}};
+$('#demo').onclick=()=>{let z=5;const r=()=>(z=z*16807%2147483647)/2147483647,rows=[];for(let s=1;s<=28;s++)pack().stages.forEach((g,gi)=>{if(r()<.18+gi*.13)return;const ans={};let ok=0;for(let k=0;k<10;k++){const sid=g.boss?['s1','s2','s3'][k%3]:g.id,q=g.boss?(k*3+s)%10:k,y=r()<(.9-(q*7%10)*.055)?1:0;ans[`${sid}-${q}`]=y;ok+=y}const first=Object.values(ans).filter(x=>x).length,n=Object.keys(ans).length,sc=Math.min(100,first*10+(10-first)*5);rows.push({ts:Date.now(),rid:s+g.id,seat:s,stage:g.id,score:sc,first,fixed:n-first,secs:300,ans})});show(rows);$('#msg').textContent='這是示範畫面，資料是隨機產生的，不是真的學生成績。'};
+function show(rows){$('#out').hidden=!rows.length;const S=pack().stages,by={},c={},seen={};rows.forEach(r=>{const b=by[r.seat]=by[r.seat]||{n:0};b.n++;b[r.stage]=Math.max(b[r.stage]??0,r.score);if(seen[r.rid])return;seen[r.rid]=1;for(const k in r.ans){const x=c[k]=c[k]||[0,0];x[1]++;if(!r.ans[k])x[0]++}});
+ const seats=Object.keys(by).map(Number).sort((a,b)=>a-b),all=seats.filter(s=>S.every(g=>(by[s][g.id]||0)>=PASS)).length;
+ $('#k').innerHTML=[[seats.length,'參加人數'],[Object.keys(seen).length,'挑戰次數'],[all,'四處全部點亮']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
+ const W=Object.entries(c).filter(x=>x[1][1]>=3&&x[1][0]).map(([k,[w,n]])=>{const[a,b]=k.split('-'),g=S.find(s=>s.id===a),q=g&&g.qs&&g.qs[b];return q&&{k:q.k,p:q.p,t:g.title.slice(0,3)+' '+g.place,w,n,r:w/n}}).filter(x=>x).sort((a,b)=>b.r-a.r||b.n-a.n).slice(0,8);
+ $('#weak').innerHTML=W.length?W.map(x=>`<div><b>${x.k}<small>${x.t}　課本第 ${x.p} 頁</small></b><i style="width:${Math.max(2,x.r*100)}%"></i><span>${Math.round(x.r*100)}%（${x.w}／${x.n} 次）</span></div>`).join(''):'<p>作答次數還不夠，暫時沒有排行。</p>';
+ grid=[['座號',...S.map(s=>s.place),'挑戰次數'],...seats.map(s=>[s,...S.map(g=>by[s][g.id]??''),by[s].n])];
+ $('#tb').innerHTML=grid.map((r,i)=>`<tr>${r.map((x,j)=>i?`<td class="${j&&j<r.length-1&&x!==''&&x>=PASS?'on':''}">${x===''?'未挑戰':x}</td>`:`<th>${x}</th>`).join('')}</tr>`).join('')}
+$('#copy').onclick=async()=>{const t=grid.map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(t);$('#copy').textContent='已複製'}catch(e){$('#copy').textContent='無法複製，請直接選取表格'}setTimeout(()=>$('#copy').textContent='複製成績表，貼到試算表',2500)};
+}
+</script>
+</body></html>
