@@ -218,6 +218,8 @@ table.sum{width:100%;border-collapse:collapse;font-size:.92em}table.sum th,table
 .tline input{flex:1 1 160px;accent-color:#c46a1f;height:32px}
 .tline .ticks{flex:1 1 100%;display:flex;justify-content:space-between;font-size:.78em;font-weight:800;color:var(--muted)}
 .tline .ticks span{cursor:pointer;padding:2px 6px;border-radius:6px}.tline .ticks span.on{background:#c46a1f;color:#fff}
+.dioLock{font-size:.8em;color:var(--muted);margin-top:4px}
+.tline .ticks span.lock{opacity:.4}
 .dioCap{font-size:.9em;line-height:1.55;background:#f6f1e6;border-radius:8px;padding:6px 10px;margin-top:6px;min-height:3.2em}
 </style>
 </head>
@@ -492,7 +494,7 @@ const DIO=(function(){
   function noise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return lerp(lerp(hash(xi,yi),hash(xi+1,yi),u),lerp(hash(xi,yi+1),hash(xi+1,yi+1),u),v)}
   const fbm=(x,y)=>noise(x,y)*0.6+noise(x*2.3,y*2.3)*0.3+noise(x*5,y*5)*0.1;
   const X0=-3,X1=3,Z0=-2,Z1=2,NX=120,NZ=80,BOT=-1.3;
-  let R,scene,cam,ctrl,canvas,box,ovl,K=null,T=0,target=0,G,geo,wallG={},waterG={},sea,tags=[],dyn=[],parts=null,lastT=-1,raf=0,visible=false;
+  let lastStg=-1,maxT=2,R,scene,cam,ctrl,canvas,box,ovl,K=null,T=0,target=0,G,geo,wallG={},waterG={},sea,tags=[],dyn=[],parts=null,lastT=-1,raf=0,visible=false;
   const C=(r,g,b)=>new THREE.Color(r/255,g/255,b/255);
   const COL={grass:C(132,182,92),field:C(178,200,104),forest:C(66,122,70),rock:C(140,124,104),sand:C(232,214,160),bed:C(196,176,126),deep:C(70,110,140),cliff:C(126,108,88)};
   const L=c=>new THREE.MeshLambertMaterial({color:c});
@@ -599,22 +601,26 @@ const DIO=(function(){
   /* ---------- 介面 ---------- */
   function init(el){
     box=el;box.innerHTML=`<div class="dio" style="position:relative"><canvas style="width:100%;display:block;border-radius:10px;background:linear-gradient(#cfe3ef,#f1f5f2);touch-action:none"></canvas><div class="dioOv" style="position:absolute;inset:0;pointer-events:none"></div><div class="dioStage"></div></div>
-      <div class="tline"><button class="ghost playBtn">▶ 播放</button><input type="range" min="0" max="200" value="0" aria-label="時間"><div class="ticks"><span data-t="0">① 地形形成</span><span data-t="100">② 早期利用</span><span data-t="200">③ 現在的樣子</span></div></div>
+      <div class="tline"><button class="ghost playBtn">▶ 播放</button><input type="range" min="0" max="200" value="0" aria-label="時間"><div class="ticks"></div></div><div class="dioLock"></div>
       <div class="dioCap"></div>`;
     canvas=box.querySelector("canvas");ovl=box.querySelector(".dioOv");
-    const rg=box.querySelector("input");rg.oninput=()=>{target=T=rg.value/100;playing=false};
+    const rg=box.querySelector("input");rg.oninput=()=>{target=T=Math.min(maxT,rg.value/100);playing=false};
     box.querySelector(".playBtn").onclick=()=>play();
-    box.querySelectorAll(".ticks span").forEach(s=>s.onclick=()=>{target=+s.dataset.t/100;playing=false});
+
     R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;
     cam=new THREE.PerspectiveCamera(38,1.5,0.1,60);ctrl=new THREE.OrbitControls(cam,canvas);ctrl.enableDamping=true;ctrl.enablePan=false;ctrl.minDistance=3.5;ctrl.maxDistance=11;ctrl.maxPolarAngle=Math.PI*0.48;
     addEventListener("resize",resize);
   }
   let playing=false;
-  function play(){if(T>=1.99)T=0;playing=true;target=T<0.99?1:T<1.49?1.5:2}
+  const AT=()=>K.at||[0,1,1.5],ST=()=>K.stages||["① 地形形成","② 早期利用","③ 現在的樣子"];
+  function play(){const at=AT().concat([2]);if(T>=Math.min(maxT,2)-0.01)T=0;playing=true;let nx=2;for(const a of at)if(a>T+0.01){nx=a;break}target=Math.min(maxT,nx===at[1]?at[1]:nx)}
   function resize(){if(!R)return;const w=canvas.parentNode.clientWidth||400,h=Math.round(w*0.66);R.setSize(w,h,false);canvas.style.height=h+"px";cam.aspect=w/h;cam.updateProjectionMatrix()}
-  function load(key){
+  function load(key,opt){
     if(!ok)return false;if(!R)return false;
-    K=DEF[key];K.key=key;T=0;target=1;playing=true;lastT=-1;dyn=[];tags.forEach(t=>t.el.remove());tags=[];
+    K=DEF[key];K.key=key;lastStg=-1;maxT=opt&&opt.max!==undefined?opt.max:2;
+    const tk=box.querySelector(".ticks");tk.innerHTML=ST().map((l,i)=>`<span data-t="${Math.round(AT()[i]*100)}">${l}</span>`).join("");
+    tk.querySelectorAll("span").forEach(sp=>sp.onclick=()=>{target=Math.min(maxT,+sp.dataset.t/100);playing=false});
+    box.querySelector(".dioLock").textContent=maxT<2&&opt&&opt.lockMsg?opt.lockMsg:"";T=0;target=1;playing=true;lastT=-1;dyn=[];tags.forEach(t=>t.el.remove());tags=[];
     scene=new THREE.Scene();scene.fog=new THREE.Fog(0xe6eef2,12,24);
     scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a5a,0.72));const d=new THREE.DirectionalLight(0xfff2dc,0.5);d.position.set(-4,8,6);scene.add(d);
     geo=new THREE.PlaneGeometry(X1-X0,Z1-Z0,NX,NZ);geo.rotateX(-Math.PI/2);geo.setAttribute("color",new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count*3),3));
@@ -628,7 +634,7 @@ const DIO=(function(){
     // 泥沙／浪花粒子
     const pg=new THREE.BufferGeometry();pg.setAttribute("position",new THREE.BufferAttribute(new Float32Array(160*3),3));
     parts=new THREE.Points(pg,new THREE.PointsMaterial({color:K.waves?0xffffff:0x8a6a3a,size:0.06}));parts.userData.p=Array.from({length:K.waves?70:160},()=>newP());scene.add(parts);
-    K.props((o,from,setup,anim)=>{if(setup)setup(o);o.userData.from=from;o.userData.anim=anim;o.userData.base=o.position.clone();dyn.push({o});scene.add(o)});
+    K.props((o,from,setup,anim,until,ground)=>{if(setup)setup(o);o.userData.from=from;o.userData.anim=anim;o.userData.until=until||9;o.userData.ground=ground;o.userData.base=o.position.clone();dyn.push({o});scene.add(o)},H_);
     K.tags.forEach(([txt,p,from,until])=>{const el=document.createElement("div");el.className="dtag"+(from>=1?" use":"");el.textContent=txt;ovl.appendChild(el);tags.push({el,p:new THREE.Vector3(...p),from,until:until||9})});
     cam.position.set(...K.cam);ctrl.target.set(...K.tgt);ctrl.update();
     resize();rebuild(0);if(!raf)raf=requestAnimationFrame(loop);return true}
@@ -636,7 +642,7 @@ const DIO=(function(){
     if(K.silt){const[to0,to1]=K.silt.to();return {x:K.silt.from[0],z:K.silt.from[1]+(Math.random()-0.5)*0.15,tx:to0,tz:to1,k:0,v:0.15+Math.random()*0.2}}return null}
   function rebuild(f){
     const P=geo.attributes.position,Cc=geo.attributes.color;
-    for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),h=K.H(x,z,f);P.setY(i,h);let c=K.col(x,z,h,f).clone();const n=0.9+0.2*fbm(x*6,z*6);c.multiplyScalar(n);Cc.setXYZ(i,c.r,c.g,c.b)}
+    for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),h=K.H(x,z,f);P.setY(i,h);let c=K.col(x,z,h,f,Math.max(T,AT()[Math.max(0,lastStg)])).clone();const n=0.9+0.2*fbm(x*6,z*6);c.multiplyScalar(n);Cc.setXYZ(i,c.r,c.g,c.b)}
     P.needsUpdate=Cc.needsUpdate=true;geo.computeVertexNormals();
     const wall=(g,pts)=>{const n=pts.length,pos=[],uv=[],idx=[];pts.forEach(([x,z,u])=>{const h=K.H(x,z,f);pos.push(x,h,z);uv.push(u/2,h/1.2)});pts.forEach(([x,z,u])=>{pos.push(x,BOT,z);uv.push(u/2,BOT/1.2)});
       for(let i=0;i<n-1;i++)idx.push(i,n+i,i+1,i+1,n+i,n+i+1);g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals()};
@@ -648,12 +654,14 @@ const DIO=(function(){
   let last=0;
   function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(0.05,(t-last)/1000);last=t;
     if(!K||!canvas.offsetParent)return;
-    if(Math.abs(target-T)>0.001){const sp=T<1?0.25:0.6;T+=Math.sign(target-T)*Math.min(Math.abs(target-T),dt*sp);if(Math.abs(target-T)<0.002){T=target;if(playing&&T<2&&T>=1){playing=false}}}
-    const f=Math.min(1,T);if(Math.abs(f-lastT)>0.004||lastT<0){lastT=f;rebuild(f)}
+    if(Math.abs(target-T)>0.001){const sp=T<1?0.25:(K.speed||0.6);T+=Math.sign(target-T)*Math.min(Math.abs(target-T),dt*sp);if(Math.abs(target-T)<0.002){T=target;if(playing&&T<2&&T>=1){playing=false}}}
+    const f=Math.min(1,T);let st0=0;AT().forEach((a,i)=>{if(T>=a-0.001)st0=i});
+    if(Math.abs(f-lastT)>0.004||lastT<0||st0!==lastStg){lastT=f;lastStg=st0;rebuild(f)}
     box.querySelector("input").value=Math.round(T*100);
-    box.querySelectorAll(".ticks span").forEach(s=>{const v=+s.dataset.t/100;s.classList.toggle("on",v===0?T<1:v===1?T>=1&&T<1.5:T>=1.5)});
-    const stg=T<1?0:T<1.5?1:2;const cap=box.querySelector(".dioCap");const txt=CAP[K.key][stg];if(cap.textContent!==txt)cap.textContent=txt;
-    box.querySelector(".dioStage").textContent=["① 地形形成","② 早期利用","③ 現在的樣子"][stg]+(T<1?`　${Math.round(f*100)}%`:"");
+    const at=AT();let stg=0;at.forEach((a,i)=>{if(T>=a-0.001)stg=i});
+    box.querySelectorAll(".ticks span").forEach((sp,i)=>{sp.classList.toggle("on",i===stg);sp.classList.toggle("lock",at[i]>maxT+0.001)});
+    const cap=box.querySelector(".dioCap");const txt=(K.cap||CAP[K.key])[stg];if(cap.textContent!==txt)cap.textContent=txt;
+    box.querySelector(".dioStage").textContent=ST()[stg]+(T<1?`　${Math.round(f*100)}%`:"");
     // 海浪
     const sp=sea.geometry.attributes.position;for(let i=0;i<sp.count;i++){const x=sp.getX(i),z=sp.getZ(i);sp.setY(i,Math.sin(x*3+t/500)*0.012+Math.cos(z*4+t/650)*0.01)}sp.needsUpdate=true;
     // 粒子：泥沙流向沙洲、浪花打向海岸
@@ -663,16 +671,21 @@ const DIO=(function(){
       else{q.k+=q.v*dt;if(q.k>=1)Object.assign(q,newP());const x=lerp(q.x,q.tx,q.k),z=lerp(q.z,q.tz,q.k*q.k);pa.setXYZ(i,x,Math.max(K.H(x,z,f),-0.05)+0.04,z)}});
     pa.needsUpdate=true;
     dyn.forEach(({o,coral})=>{if(coral){const s=clamp((f-o.userData.d)/0.4,0,1);o.visible=s>0.01;o.scale.setScalar(s*o.userData.sc);o.position.set(o.userData.cx,K.H(o.userData.cx,o.userData.cz,f),o.userData.cz);return}
-      const fr=o.userData.from;const s=fr<1?clamp((T-fr)/0.3,0,1):clamp((T-fr)/0.15,0,1);o.visible=s>0.01;
-      if(o.visible){o.scale.setScalar(Math.max(0.01,ease(s))*(o.userData.s0||1));if(o.userData.anim)o.userData.anim(o,t);
+      const fr=o.userData.from,un=o.userData.until;let s=fr<1?clamp((T-fr)/0.3,0,1):clamp((T-fr)/0.15,0,1);if(un<9)s=Math.min(s,clamp((un-T)/0.12,0,1));o.visible=s>0.01;
+      if(o.visible){o.scale.setScalar(Math.max(0.01,ease(s))*(o.userData.s0||1));if(o.userData.ground!==undefined){const b=o.userData.base;o.position.y=K.H(b.x,b.z,f)+o.userData.ground}
+        if(o.userData.anim)o.userData.anim(o,t,T);
         else if(o.userData.base&&o.userData.base.y===0){const b=o.userData.base;o.position.y=Math.max(K.H(b.x,b.z,f),-0.1)+0.11}}});
     ctrl.update();R.render(scene,cam);
     const W=canvas.clientWidth,Hh=canvas.clientHeight;
     tags.forEach(g=>{const vis=T>=g.from&&T<g.until&&(g.from>0||T>0.3);if(!vis){g.el.style.display="none";return}const p=g.p.clone().project(cam);
       g.el.style.display=p.z<1?"":"none";g.el.style.left=(p.x+1)/2*W+"px";g.el.style.top=(1-p.y)/2*Hh+"px"});
   }
-  function set(v){target=Math.max(T,v);playing=false}
-  return {ok:()=>ok,init,load,set};
+  function set(v){target=Math.max(T,Math.min(maxT,v));playing=false}
+  function unlock(v){maxT=v===undefined?2:v;const l=box.querySelector(".dioLock");if(l&&maxT>=2)l.textContent=""}
+  function H_(x,z,f){return K.H(x,z,f===undefined?1:f)}
+  function def(key,d){DEF[key]=d}
+  const kit={clamp,lerp,ease,sm,fbm,hash,C,COL,L,boat};
+  return {ok:()=>ok,init,load,set,unlock,def,kit};
 })();
 
 </script>
