@@ -3,7 +3,7 @@
    同一台裝置、同一件作品，40 分鐘內只算一次（換下一個班用同一台平板會再算一次）。
    不想被計入的裝置（例如備課用電腦）：打開任何作品時在網址後加 ?nocount=1；要恢復改成 ?nocount=0 */
 (function(){
-  var URL_='';               // ← 計數器的網頁應用程式網址；留空就完全不運作
+  var URL_='https://script.google.com/macros/s/AKfycbwuM6F-3HBLZ6-htGg4GWSyhkCV3DZ1zhe5VPUpZPbe5Rgu6zC0ixLX9i-wrfye8T5i/exec';               // ← 計數器的網頁應用程式網址；留空就完全不運作
   var GAP=40*60*1000;
   window.toolboxCount=function(){
     if(!URL_)return Promise.reject(new Error('off'));
