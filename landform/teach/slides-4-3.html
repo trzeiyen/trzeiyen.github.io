@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5上4-3 土地開發與環境保護該如何抉擇？｜上課簡報</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#15211b;overflow:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#view{position:absolute;inset:0 0 58px 0;overflow:hidden}
+#view.noted{bottom:calc(58px + 24vh)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+#stage section{position:absolute;inset:0;width:1920px;height:1080px;display:none!important}
+#stage section.now{display:flex!important}
+#stage aside{display:none}
+.fragment{opacity:0;transition:opacity .35s}.fragment.visible{opacity:1}
+#bar{position:absolute;left:0;right:0;bottom:0;height:58px;display:flex;align-items:center;gap:10px;padding:0 14px;box-sizing:border-box;color:#F6F1E6;background:#0f1914}
+#bar button{font:inherit;font-weight:700;color:#F6F1E6;background:#2b4336;border:0;border-radius:10px;min-height:42px;padding:0 16px;cursor:pointer}
+#bar button:disabled{opacity:.35}#bar .on{background:#C46A1F}#pos{margin:0 auto;white-space:nowrap}
+#note{position:absolute;left:0;right:0;bottom:58px;height:24vh;box-sizing:border-box;overflow:auto;background:#FFF8E8;color:#1F2A24;padding:14px 20px;font-size:19px;line-height:1.7;display:none}
+.noted+#note{display:block}
+@media(max-width:620px){#bar{gap:6px;padding:0 8px}#bar button{padding:0 11px;font-size:14px}#full{display:none}}
+:root{
+  --forest:#1F3A2E; --paper:#F6F1E6; --sand:#EADFC8; --earth:#C46A1F; --river:#2F78B0;
+  --ink:#1F2A24; --soft:#4B564F; --mist:#C9DCCF;
+  --t0:#5E7F45; --t1:#8C6A2E; --t2:#B0582A; --t3:#2F78B0; --t4:#3E8A5C;
+}
+section{padding:128px;background:var(--paper);color:var(--ink);font-family:'Noto Sans TC','Microsoft JhengHei',Arial,sans-serif;box-sizing:border-box;display:flex;flex-direction:column}
+section h1,section h2,section h3,section p{margin:0}
+section h2{font-size:64px;font-weight:900;line-height:1.15;color:var(--forest)}
+section h3{font-size:36px;font-weight:700;line-height:1.25}
+section p{font-size:32px;line-height:1.5;color:var(--soft)}
+.eyebrow{font-size:26px;font-weight:700;color:var(--earth);letter-spacing:.04em;margin-bottom:16px}
+.page{font-size:26px;color:var(--soft)}
+
+/* 深色版 */
+section.dark{background:var(--forest);color:var(--paper)}
+section.dark h1,section.dark h2{color:var(--paper)}
+section.dark p{color:var(--mist)}
+section.dark .eyebrow{color:#F0B271}
+
+/* 封面 */
+section.cover{justify-content:flex-end;padding:128px 128px 140px}
+.cover h1{font-size:96px;font-weight:900;line-height:1.15;color:var(--paper);width:1500px}
+.cover .unit{font-size:36px;font-weight:700;color:#F0B271;margin-bottom:24px}
+.cover .sub{font-size:32px;color:var(--mist);margin-top:32px}
+
+/* 大問題 */
+section.ask{justify-content:center}
+.ask .q{font-size:72px;font-weight:900;line-height:1.3;color:var(--paper);width:1500px}
+.ask .hint{font-size:32px;margin-top:48px;color:var(--mist)}
+
+/* 圖解區 */
+.fig{position:relative;flex:1;margin-top:40px}
+.lbl{position:absolute;margin:0;white-space:nowrap;font-size:30px;font-weight:700;color:var(--ink)}
+.lbl.w{color:var(--paper)}
+.lbl.small{font-size:26px;font-weight:500}
+
+/* 重點卡片 */
+.cards{display:flex;gap:32px;margin-top:48px}
+.card{flex:1;background:#FBF8F1;border:3px solid var(--sand);border-radius:24px;padding:36px;box-sizing:border-box}
+.card h3{color:var(--forest);margin-bottom:12px}
+.card p{font-size:30px}
+
+/* 五種地形 */
+.tiles{display:flex;gap:24px;margin-top:48px;flex:1}
+.tile{flex:1;border-radius:24px;padding:28px 24px;box-sizing:border-box;color:var(--paper);display:flex;flex-direction:column;gap:12px}
+.tile h3{font-size:44px;font-weight:900;color:var(--paper)}
+.tile p{font-size:28px;line-height:1.45;color:#F7EFE2}
+.tile svg{display:block}
+
+/* 案例：三步驟 */
+section.case{padding:112px 128px 128px}
+.casehead{display:flex;align-items:baseline;gap:28px}
+.tag{font-size:32px;font-weight:900;color:var(--paper);border-radius:12px;padding:6px 20px}
+.steps{display:flex;gap:0;margin-top:44px}
+.step{flex:1;background:#FBF8F1;border:3px solid var(--sand);border-radius:24px;padding:32px 32px 36px;box-sizing:border-box;position:relative}
+.step + .step{margin-left:56px}
+.step .n{font-size:26px;font-weight:900;color:var(--earth);margin-bottom:8px}
+.step h3{font-size:40px;font-weight:900;color:var(--forest);margin-bottom:14px}
+.step p{font-size:30px;line-height:1.5;color:var(--ink)}
+.arrow{position:absolute;left:-50px;top:50%;width:44px;height:44px;margin-top:-22px}
+.think{margin-top:40px;background:var(--forest);border-radius:24px;padding:28px 40px;box-sizing:border-box;display:flex;gap:28px;align-items:center}
+.think .k{font-size:30px;font-weight:900;color:#F0B271;white-space:nowrap}
+.think p{font-size:32px;color:var(--paper);line-height:1.45}
+
+/* 框架（強調頁） */
+section.accent{background:var(--earth);justify-content:center}
+.accent h2{color:#FFF8EC;font-size:72px}
+.accent p{color:#FFF1DE}
+.flow{display:flex;align-items:center;gap:28px;margin-top:64px}
+.flow .box{background:#FFF8EC;border-radius:24px;padding:28px 40px;box-sizing:border-box;flex:1}
+.flow .box h3{font-size:48px;font-weight:900;color:var(--forest)}
+.flow .box p{font-size:28px;color:var(--soft);margin-top:8px}
+.flow .to{font-size:56px;font-weight:900;color:#FFF8EC}
+
+/* 統整表 */
+table.sum{border-collapse:collapse;width:100%;margin-top:40px}
+table.sum th,table.sum td{border:2px solid var(--sand);padding:14px 18px;font-size:26px;line-height:1.4;text-align:left;vertical-align:middle}
+table.sum th{background:var(--forest);color:var(--paper);font-weight:700}
+table.sum td{background:#FBF8F1;color:var(--ink)}
+table.sum td.k{font-weight:900;white-space:nowrap}
+
+/* 複習提問 */
+.qa{display:flex;flex-direction:column;gap:24px;margin-top:44px}
+.qrow{display:flex;gap:28px;align-items:center;background:#FBF8F1;border:3px solid var(--sand);border-radius:20px;padding:22px 32px;box-sizing:border-box}
+.qrow .qn{font-size:32px;font-weight:900;color:var(--earth);white-space:nowrap}
+.ans{font-size:30px;font-weight:900;color:var(--river);white-space:nowrap}
+.ans.fragment{opacity:0}
+.ans.fragment.visible{opacity:1;animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+
+/* 進場 */
+.rise{animation:rise .6s ease-out both}
+.d1{animation-delay:.15s}.d2{animation-delay:.3s}.d3{animation-delay:.45s}.d4{animation-delay:.6s}.d5{animation-delay:.75s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+
+/* 版面放大（填滿畫面） */
+.cards.tall{flex:1}
+.cards.tall .card{display:flex;flex-direction:column;justify-content:center;padding:48px}
+.cards.tall .card h3{font-size:48px;margin-bottom:20px}
+.cards.tall .card p{font-size:36px;line-height:1.55}
+.steps{flex:1}
+.step{display:flex;flex-direction:column;justify-content:center;padding:40px}
+.step .n{font-size:32px}
+.step h3{font-size:52px;margin-bottom:20px}
+.step p{font-size:36px;line-height:1.55}
+.think{padding:32px 44px}
+.think .k{font-size:34px}
+.think p{font-size:36px}
+table.sum th,table.sum td{font-size:32px;padding:22px 24px}
+.tile h3{font-size:52px}
+.tile p{font-size:32px}
+.qa{flex:1;justify-content:space-between}
+.qrow{padding:26px 36px}
+.qrow .qn{font-size:36px}
+.qrow .qt{flex:1;font-size:36px;color:var(--ink)}
+.qrow .ans{font-size:36px}
+
+/* ===== 4-3 抉擇 ===== */
+:root{--c0:#7A5A3E;--c1:#2F6FA6;--c2:#3C7A52;--c3:#9C5F12;--sky:#DCEBF2}
+.duo{position:relative;margin-top:36px;height:400px;width:1664px}
+.duo svg{position:absolute;left:0;top:0}
+.cap{position:absolute;margin:0;top:18px;font-size:30px;font-weight:900;color:#FFF8EC;background:var(--forest);border-radius:12px;padding:6px 20px;white-space:nowrap}
+.cap.bad{background:#A33A2C}
+.cards.low{margin-top:32px;flex:1}
+.cards.low .card{display:flex;flex-direction:column;justify-content:center;padding:24px 36px}
+.cards.low .card h3{font-size:38px}
+.cards.low .card p{font-size:32px}
+.frame3{margin-top:36px;background:#FFF8EC;border-radius:24px;padding:30px 44px;box-sizing:border-box}
+.frame3 p{font-size:44px;font-weight:900;color:var(--forest);line-height:1.5}
+.accent .frame3 p{color:var(--forest)}
+.flow .box{min-height:220px}
+.flow .box p{font-size:32px;line-height:1.45}
+table.sum.roomy th,table.sum.roomy td{padding:30px 24px}
+
+</style>
+</head>
+<body>
+<div id="view"><div id="stage">
+<section id="cover" class="dark cover" data-transition="fade">
+<svg style="position:absolute;left:0;top:0;width:1920px;height:640px" width="1920" height="640" viewBox="0 0 1920 640" data-alt="decorative">
+<path d="M0 0 L1920 0 L1920 640 L0 640 Z" fill="#1F3A2E"/>
+<path d="M0 470 L220 250 L360 370 L560 160 L800 400 L960 330 L1140 470 L1920 470 L1920 640 L0 640 Z" fill="#2C5241"/>
+<path d="M0 540 C300 480 620 520 960 520 S1600 500 1920 520 L1920 640 L0 640 Z" fill="#3A6650"/>
+<g fill="#C9B98E"><path d="M1240 512 V330 H1320 V512 Z"/><path d="M1350 512 V250 H1440 V512 Z"/><path d="M1470 512 V360 H1560 V512 Z"/><path d="M1590 512 V290 H1670 V512 Z"/></g>
+<g fill="#1F3A2E" opacity=".55"><path d="M1258 352 h16 v22 h-16 Z M1288 352 h16 v22 h-16 Z M1258 396 h16 v22 h-16 Z M1288 396 h16 v22 h-16 Z M1370 276 h18 v24 h-18 Z M1402 276 h18 v24 h-18 Z M1370 322 h18 v24 h-18 Z M1402 322 h18 v24 h-18 Z M1370 368 h18 v24 h-18 Z M1402 368 h18 v24 h-18 Z M1490 384 h18 v22 h-18 Z M1522 384 h18 v22 h-18 Z M1608 314 h16 v22 h-16 Z M1636 314 h16 v22 h-16 Z M1608 358 h16 v22 h-16 Z M1636 358 h16 v22 h-16 Z"/></g>
+<path d="M0 596 C360 560 700 610 1060 584 S1660 570 1920 590 L1920 640 L0 640 Z" fill="#2F6FA6"/>
+</svg>
+<p class="unit rise">第四單元　土地的利用與變遷</p>
+<h1 class="rise d1">4-3 土地開發與環境保護<br>該如何抉擇？</h1>
+<p class="sub rise d2">翰林 五上　課本 p.90–93</p>
+<aside>前兩課看到人們怎麼利用不同的地形和海岸。這一課要想的是：開發帶來好處，也可能帶來問題，我們該怎麼選擇？</aside>
+</section>
+
+<section id="q-open" class="dark ask">
+<p class="eyebrow rise">想一想　p.93</p>
+<p class="q rise d1">當海岸的生態保育<br>和經濟開發產生衝突時，<br>該如何做出適當的選擇？</p>
+<p class="hint rise d2">先舉手表決：你比較想開發，還是比較想保護？為什麼？</p>
+<aside>這是課本 p.93 的「想一想」，先拿來開場。請學生舉手表決並記下人數，不用給答案，最後一頁會回到這個問題，看看有沒有人改變想法。</aside>
+</section>
+
+<section id="framework" class="accent">
+<p class="eyebrow rise" style="color:#FFE7C8">看懂每個案例的三個步驟　p.90–93</p>
+<h2 class="rise d1">人們開發土地，是為了追求更好的生活</h2>
+<div class="flow rise d2">
+<div class="box"><h3>開發</h3><p>人們為什麼利用這塊土地？</p></div>
+<p class="to">→</p>
+<div class="box"><h3>出了問題</h3><p>太重視經濟利益、缺乏整體規劃，會怎麼樣？</p></div>
+<p class="to">→</p>
+<div class="box"><h3>怎麼改善</h3><p>政府和民眾做了什麼，讓土地能永續發展？</p></div>
+</div>
+<aside>課本 p.91：人們開發土地是為了追求更好的生活，但過度重視經濟利益或缺乏整體規劃，可能導致各種問題。接下來四個案例（廬山、西南沿海、愛河、海岸）都用這三步來看。</aside>
+</section>
+
+<section id="slope">
+<p class="eyebrow">山坡地的開發　p.90</p>
+<h2>山坡地開發不當，災害更容易發生</h2>
+<div class="duo rise d1"><svg width="1664" height="400" viewBox="0 0 1664 400" aria-label="左邊的山坡長滿樹木，樹根抓住土壤；右邊的山坡蓋了房子、樹木變少，下大雨時土石往下滑"><defs><clipPath id="sla"><rect x="0" y="0" width="812" height="400" rx="24"/></clipPath><clipPath id="slb"><rect x="852" y="0" width="812" height="400" rx="24"/></clipPath></defs><g clip-path="url(#sla)"><rect x="0" y="0" width="812" height="400" rx="24" fill="#DCEBF2"/><path d="M0 400 V330 C160 316 280 262 420 184 C540 118 660 92 812 80 V400 Z" fill="#8DB07A"/><path d="M0 400 V362 C160 350 300 300 440 226 C560 160 680 134 812 122 V400 Z" fill="#B08A5A"/><path d="M90 322 v26 M90 328 l-16 22 M90 328 l16 22" stroke="#6B4A2B" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M90 322 V294.7" stroke="#6B4A2B" stroke-width="7.3500000000000005"/><circle cx="90" cy="277.9" r="25.200000000000003" fill="#4F8A55"/><path d="M180 306 v26 M180 312 l-16 22 M180 312 l16 22" stroke="#6B4A2B" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M180 306 V278.7" stroke="#6B4A2B" stroke-width="7.3500000000000005"/><circle cx="180" cy="261.9" r="25.200000000000003" fill="#4F8A55"/><path d="M270 270 v26 M270 276 l-16 22 M270 276 l16 22" stroke="#6B4A2B" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M270 270 V242.7" stroke="#6B4A2B" stroke-width="7.3500000000000005"/><circle cx="270" cy="225.9" r="25.200000000000003" fill="#4F8A55"/><path d="M360 222 v26 M360 228 l-16 22 M360 228 l16 22" stroke="#6B4A2B" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M360 222 V194.7" stroke="#6B4A2B" stroke-width="7.3500000000000005"/><circle cx="360" cy="177.9" r="25.200000000000003" fill="#4F8A55"/><path d="M450 172 v26 M450 178 l-16 22 M450 178 l16 22" stroke="#6B4A2B" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M450 172 V144.7" stroke="#6B4A2B" stroke-width="7.3500000000000005"/><circle cx="450" cy="127.9" r="25.200000000000003" fill="#4F8A55"/><path d="M540 126 v26 M540 132 l-16 22 M540 132 l16 22" stroke="#6B4A2B" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M540 126 V98.7" stroke="#6B4A2B" stroke-width="7.3500000000000005"/><circle cx="540" cy="81.9" r="25.200000000000003" fill="#4F8A55"/><path d="M640 100 v26 M640 106 l-16 22 M640 106 l16 22" stroke="#6B4A2B" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M640 100 V72.7" stroke="#6B4A2B" stroke-width="7.3500000000000005"/><circle cx="640" cy="55.9" r="25.200000000000003" fill="#4F8A55"/><path d="M740 88 v26 M740 94 l-16 22 M740 94 l16 22" stroke="#6B4A2B" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M740 88 V60.7" stroke="#6B4A2B" stroke-width="7.3500000000000005"/><circle cx="740" cy="43.9" r="25.200000000000003" fill="#4F8A55"/><path d="M281 108 l-7 22 M145 120 l-7 22 M530 89 l-7 22 M132 78 l-7 22 M60 121 l-7 22 M336 77 l-7 22 M267 136 l-7 22 M408 105 l-7 22 M216 83 l-7 22 M308 97 l-7 22 M66 152 l-7 22 M306 104 l-7 22 " stroke="#5E93BD" stroke-width="4" stroke-linecap="round" fill="none"/></g><g clip-path="url(#slb)"><rect x="852" y="0" width="812" height="400" rx="24" fill="#DCEBF2"/><path d="M852 400 V348 C1010 340 1130 300 1272 206 C1400 124 1520 96 1664 82 V400 Z" fill="#B08A5A"/><path d="M1180 268 C1270 214 1350 146 1450 112 L1500 140 C1420 170 1340 240 1210 300 C1130 334 1040 346 960 352 C1040 330 1110 306 1180 268 Z" fill="#8A6238"/><path d="M1540 92 h90 v-68 h-90 Z" fill="#FBF3E4" stroke="#8D7B55" stroke-width="3"/><path d="M1534 24 h102 v-12 h-102 Z" fill="#C4674A"/><rect x="1550" y="34" width="15" height="16" fill="#8FB4CC"/><rect x="1573" y="34" width="15" height="16" fill="#8FB4CC"/><rect x="1597" y="34" width="15" height="16" fill="#8FB4CC"/><rect x="1550" y="66" width="15" height="16" fill="#8FB4CC"/><rect x="1573" y="66" width="15" height="16" fill="#8FB4CC"/><rect x="1597" y="66" width="15" height="16" fill="#8FB4CC"/><g transform="rotate(-24 1330 200)"><path d="M1300 214 h74 v-64 h-74 Z" fill="#FBF3E4" stroke="#8D7B55" stroke-width="3"/><path d="M1294 150 h86 v-12 h-86 Z" fill="#C4674A"/><rect x="1310" y="160" width="19" height="16" fill="#8FB4CC"/><rect x="1337" y="160" width="19" height="16" fill="#8FB4CC"/></g><g transform="rotate(16 1080 330)"><path d="M1050 336 h74 v-60 h-74 Z" fill="#FBF3E4" stroke="#8D7B55" stroke-width="3"/><path d="M1044 276 h86 v-12 h-86 Z" fill="#C4674A"/><rect x="1060" y="286" width="19" height="16" fill="#8FB4CC"/><rect x="1087" y="286" width="19" height="16" fill="#8FB4CC"/></g><circle cx="980" cy="346" r="14" fill="#6F5538"/><circle cx="1012" cy="336" r="20" fill="#6F5538"/><circle cx="1150" cy="300" r="16" fill="#6F5538"/><circle cx="1180" cy="280" r="22" fill="#6F5538"/><circle cx="1240" cy="250" r="14" fill="#6F5538"/><circle cx="1130" cy="322" r="12" fill="#6F5538"/><circle cx="948" cy="352" r="10" fill="#6F5538"/><path d="M1088 91 l-7 22 M1207 107 l-7 22 M1271 81 l-7 22 M1235 119 l-7 22 M1408 101 l-7 22 M1072 101 l-7 22 M1374 105 l-7 22 M981 140 l-7 22 M1197 70 l-7 22 M1188 143 l-7 22 M1209 135 l-7 22 M1089 122 l-7 22 M1323 146 l-7 22 M1185 125 l-7 22 M1352 90 l-7 22 M1128 109 l-7 22 M1155 75 l-7 22 M973 75 l-7 22 M1363 150 l-7 22 M1177 136 l-7 22 " stroke="#5E93BD" stroke-width="4" stroke-linecap="round" fill="none"/></g></svg><p class="cap" style="left:24px">樹根抓住土壤</p><p class="cap bad" style="left:876px">土石往下滑</p></div>
+<div class="cards low">
+<div class="card rise d2"><h3>與環境共生</h3><p>早期原住民族學習祖先傳下來的山林知識，農耕、狩獵都和環境共生。</p></div>
+<div class="card rise d3"><h3>不當開發山坡地</h3><p>影響水土保持，遇上強降雨或地震，更容易發生山崩和土石流。</p></div>
+</div>
+<aside>先看圖提問：兩邊的山坡差在哪裡？下大雨時哪一邊比較危險？再說明課本 p.90：不當開發影響水土保持，形成水土流失，遇上強降雨或地震更容易引發山崩和土石流，造成生命與財產損失。圖是示意圖，不是照真實比例畫的。</aside>
+</section>
+
+<section id="lushan" class="case">
+<div class="casehead"><span class="tag" style="background:var(--c0)">山坡地</span><h2>南投 廬山溫泉</h2><span class="page">課本 p.90</span></div>
+<div class="steps">
+<div class="step rise d1"><p class="n">1</p><h3>開發</h3><p>溫泉水質好，塔羅灣溪兩側溫泉飯店林立。</p></div>
+<div class="step rise d2"><svg class="arrow" viewBox="0 0 44 44" aria-label="接著"><path d="M6 22 H34 M24 11 L35 22 L24 33" stroke="#C46A1F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="n">2</p><h3>出了問題</h3><p>民國 97 年辛樂克颱風來襲，溪水暴漲，飯店倒塌在河床上。</p></div>
+<div class="step rise d3"><svg class="arrow" viewBox="0 0 44 44" aria-label="接著"><path d="M6 22 H34 M24 11 L35 22 L24 33" stroke="#C46A1F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="n">3</p><h3>怎麼改善</h3><p>廬山仍有地層滑動，縣政府輔導業者遷到埔里 福興農場重建。</p></div>
+</div>
+<div class="think rise d4"><p class="k">提問</p><p>如果你是溫泉飯店的老闆，你願意搬走嗎？為什麼？</p></div>
+<aside>提問的參考方向：願意，因為地層還在滑動，留下來很危險；不願意，因為搬遷要花很多錢，客人也可能不來。兩邊都有道理，重點是請學生說出理由。這題是補充提問，課本沒有。</aside>
+</section>
+
+<section id="sink">
+<p class="eyebrow">西南沿海的養殖漁業　p.91</p>
+<h2>抽走太多地下水，土地就往下陷</h2>
+<div class="duo rise d1"><svg width="1664" height="400" viewBox="0 0 1664 400" aria-label="左邊地下水充足，地面平整；右邊超抽地下水，地下水層變薄，地面下陷，房子泡在水裡"><defs><clipPath id="ska"><rect x="0" y="0" width="812" height="400" rx="24"/></clipPath><clipPath id="skb"><rect x="852" y="0" width="812" height="400" rx="24"/></clipPath></defs><g clip-path="url(#ska)"><rect x="0" y="0" width="812" height="400" rx="24" fill="#DCEBF2"/><path d="M0 170 H812 V400 H0 Z" fill="#C9A66B"/><rect x="0" y="300" width="812" height="78" fill="#2F6FA6"/><path d="M330 170 h84 v-52 h-84 Z" fill="#FBF3E4" stroke="#8D7B55" stroke-width="3"/><path d="M318 118 h108 l-54 -40 Z" fill="#C4674A"/><rect x="362" y="136" width="20" height="34" fill="#8D7B55"/><rect x="120" y="170" width="150" height="26" rx="5" fill="#7FB6DA" stroke="#8D7B55" stroke-width="4"/><rect x="560" y="170" width="150" height="26" rx="5" fill="#7FB6DA" stroke="#8D7B55" stroke-width="4"/><path d="M300 150 V330" stroke="#6B7680" stroke-width="12"/></g><g clip-path="url(#skb)"><rect x="852" y="0" width="812" height="400" rx="24" fill="#DCEBF2"/><path d="M1010 200 H1500 V240 H1010 Z" fill="#7FB6DA"/><path d="M852 170 H982 C1082 170 1102 228 1252 228 S1442 170 1542 170 H1664 V400 H852 Z" fill="#C9A66B"/><rect x="852" y="352" width="812" height="26" fill="#2F6FA6"/><g transform="rotate(5 1240 226)"><path d="M1200 230 h84 v-52 h-84 Z" fill="#FBF3E4" stroke="#8D7B55" stroke-width="3"/><path d="M1188 178 h108 l-54 -40 Z" fill="#C4674A"/><rect x="1232" y="196" width="20" height="34" fill="#8D7B55"/></g><path d="M1034 205 H1482 C1440 214 1400 232 1252 232 C1120 232 1080 214 1034 205 Z" fill="#5FA3CF" opacity=".78"/><rect x="866" y="170" width="150" height="26" rx="5" fill="#7FB6DA" stroke="#8D7B55" stroke-width="4"/><rect x="1506" y="170" width="150" height="26" rx="5" fill="#7FB6DA" stroke="#8D7B55" stroke-width="4"/><path d="M1050 140 V365" stroke="#6B7680" stroke-width="12"/><path d="M1068 330 V262 M1058 276 L1068 260 L1078 276" stroke="#FFF8EC" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M1470 140 V365" stroke="#6B7680" stroke-width="12"/><path d="M1488 330 V262 M1478 276 L1488 260 L1498 276" stroke="#FFF8EC" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg><p class="cap" style="left:24px">地下水充足</p><p class="cap bad" style="left:876px">超抽地下水之後</p><p class="lbl w" style="left:40px;top:316px">地下水</p><p class="lbl" style="left:1180px;top:290px;color:#4A3418">地層下陷</p></div>
+<div class="cards low">
+<div class="card rise d2"><h3>為什麼要抽水？</h3><p>有些地方為了灌溉農作物、發展養殖漁業，需要很多水。</p></div>
+<div class="card rise d3"><h3>抽太多會怎樣？</h3><p>過度抽取地下水，造成地層下陷。</p></div>
+</div>
+<aside>可以用吸飽水的海綿比喻：把水擠掉，海綿就變扁了。提問：土地下陷之後，遇到大雨會怎麼樣？（容易淹水，這是補充，課本只寫到地層下陷。）圖是示意圖，不是照真實比例畫的。</aside>
+</section>
+
+<section id="southwest" class="case">
+<div class="casehead"><span class="tag" style="background:var(--c1)">地下水</span><h2>臺灣西南沿海</h2><span class="page">課本 p.91</span></div>
+<div class="steps">
+<div class="step rise d1"><p class="n">1</p><h3>開發</h3><p>西南沿海發展養殖漁業，需要大量用水。</p></div>
+<div class="step rise d2"><svg class="arrow" viewBox="0 0 44 44" aria-label="接著"><path d="M6 22 H34 M24 11 L35 22 L24 33" stroke="#C46A1F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="n">2</p><h3>出了問題</h3><p>超抽地下水，容易導致地層下陷。</p></div>
+<div class="step rise d3"><svg class="arrow" viewBox="0 0 44 44" aria-label="接著"><path d="M6 22 H34 M24 11 L35 22 L24 33" stroke="#C46A1F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="n">3</p><h3>怎麼改善</h3><p>鼓勵改種用水量較少的高粱，還有補助；設置自然保留區。</p></div>
+</div>
+<div class="think rise d4"><p class="k">想一想</p><p>生活中有哪些環保的方式，可以降低對環境的傷害？</p></div>
+<aside>想一想（課本 p.91）參考方向：節約用水、隨手關燈、少用一次性塑膠、選擇對環境友善的農產品。自然保留區是為了減緩溼地陸化、維持自然生態（課本圖 3）。</aside>
+</section>
+
+<section id="sewer">
+<p class="eyebrow">保護河川　p.92</p>
+<h2>家裡和工廠的廢水，流到哪裡去？</h2>
+<div class="duo rise d1"><svg width="1664" height="400" viewBox="0 0 1664 400" aria-label="左邊廢水從水管直接排進河裡，河水混濁；右邊廢水先進地下的汙水下水道送去處理，河水乾淨，河上有船"><defs><clipPath id="swa"><rect x="0" y="0" width="812" height="400" rx="24"/></clipPath><clipPath id="swb"><rect x="852" y="0" width="812" height="400" rx="24"/></clipPath></defs><g clip-path="url(#swa)"><rect x="0" y="0" width="812" height="400" rx="24" fill="#DCEBF2"/><path d="M0 150 H400 L430 236 H812 V400 H0 Z" fill="#C9A66B"/><path d="M408 172 H812 V300 H440 Z" fill="#8C8A5C"/><path d="M430 300 H812 V400 H430 Z" fill="#C9A66B"/><path d="M30 150 h96 v-96 h-96 Z" fill="#D8CDB8" stroke="#8D7B55" stroke-width="3"/><path d="M24 54 h108 v-12 h-108 Z" fill="#8D7B55"/><rect x="40" y="64" width="30" height="16" fill="#8FB4CC"/><rect x="78" y="64" width="30" height="16" fill="#8FB4CC"/><rect x="40" y="96" width="30" height="16" fill="#8FB4CC"/><rect x="78" y="96" width="30" height="16" fill="#8FB4CC"/><path d="M100 54 V10 h22 V54 Z" fill="#A9694C"/><path d="M190 150 h84 v-52 h-84 Z" fill="#FBF3E4" stroke="#8D7B55" stroke-width="3"/><path d="M178 98 h108 l-54 -40 Z" fill="#C4674A"/><rect x="222" y="116" width="20" height="34" fill="#8D7B55"/><path d="M80 150 V204 H420 M232 150 V204" stroke="#6B7680" stroke-width="16" fill="none"/><path d="M424 204 C452 206 462 230 470 262" stroke="#6E5B2E" stroke-width="18" fill="none" stroke-linecap="round"/><rect x="520" y="196" width="26" height="14" rx="3" fill="#9CC7E4"/><rect x="610" y="214" width="26" height="14" rx="3" fill="#9CC7E4"/><rect x="700" y="192" width="26" height="14" rx="3" fill="#C4674A"/><rect x="570" y="244" width="26" height="14" rx="3" fill="#9CC7E4"/><rect x="760" y="236" width="26" height="14" rx="3" fill="#C4674A"/></g><g clip-path="url(#swb)"><rect x="852" y="0" width="812" height="400" rx="24" fill="#DCEBF2"/><path d="M852 150 H1252 L1282 236 H1664 V400 H852 Z" fill="#C9A66B"/><path d="M1260 172 H1664 V300 H1292 Z" fill="#6DB4DC"/><path d="M1282 300 H1664 V400 H1282 Z" fill="#C9A66B"/><path d="M882 150 h96 v-96 h-96 Z" fill="#D8CDB8" stroke="#8D7B55" stroke-width="3"/><path d="M876 54 h108 v-12 h-108 Z" fill="#8D7B55"/><rect x="892" y="64" width="30" height="16" fill="#8FB4CC"/><rect x="930" y="64" width="30" height="16" fill="#8FB4CC"/><rect x="892" y="96" width="30" height="16" fill="#8FB4CC"/><rect x="930" y="96" width="30" height="16" fill="#8FB4CC"/><path d="M952 54 V10 h22 V54 Z" fill="#A9694C"/><path d="M1042 150 h84 v-52 h-84 Z" fill="#FBF3E4" stroke="#8D7B55" stroke-width="3"/><path d="M1030 98 h108 l-54 -40 Z" fill="#C4674A"/><rect x="1074" y="116" width="20" height="34" fill="#8D7B55"/><path d="M932 150 V350 H1330 M1084 150 V350" stroke="#6B7680" stroke-width="16" fill="none"/><rect x="1330" y="318" width="210" height="62" rx="8" fill="#E7DFC8" stroke="#6B7680" stroke-width="4"/><path d="M1180 150 V124" stroke="#6B4A2B" stroke-width="7"/><circle cx="1180" cy="108" r="24" fill="#4F8A55"/><path d="M1226 150 V127.9" stroke="#6B4A2B" stroke-width="5.95"/><circle cx="1226" cy="114.30000000000001" r="20.4" fill="#4F8A55"/><path d="M1420 214 h120 l-18 26 h-84 Z" fill="#C4674A"/><path d="M1476 214 V160 L1520 206 Z" fill="#FFF8EC" stroke="#8D7B55" stroke-width="3"/></g></svg><p class="cap bad" style="left:560px">直接排進河裡</p><p class="cap" style="left:1360px">先經過汙水下水道</p><p class="lbl" style="left:1372px;top:326px;font-size:28px">汙水處理廠</p></div>
+<div class="cards low">
+<div class="card rise d2"><h3>汙染從哪裡來？</h3><p>農地過度噴灑農藥、工廠排放沒有處理的廢水，汙染環境、水源和農作物。</p></div>
+<div class="card rise d3"><h3>要怎麼解決？</h3><p>興建汙水下水道，並重視河川保育，讓生物的棲地復育。</p></div>
+</div>
+<aside>先遮住右圖提問：你家洗碗、洗澡的水流到哪裡去？再揭示右圖。課本 p.92 只提到興建汙水下水道工程，「汙水處理廠」是為了讓學生看懂流程補上的。</aside>
+</section>
+
+<section id="love" class="case">
+<div class="casehead"><span class="tag" style="background:var(--c2)">河川</span><h2>高雄 愛河</h2><span class="page">課本 p.92</span></div>
+<div class="steps">
+<div class="step rise d1"><p class="n">1</p><h3>開發</h3><p>100 多年前拓寬愛河，裝設路燈、設置公園，可以運輸和休憩。</p></div>
+<div class="step rise d2"><svg class="arrow" viewBox="0 0 44 44" aria-label="接著"><path d="M6 22 H34 M24 11 L35 22 L24 33" stroke="#C46A1F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="n">2</p><h3>出了問題</h3><p>人口增加、工廠林立，工廠和家庭廢水排入，造成汙染。</p></div>
+<div class="step rise d3"><svg class="arrow" viewBox="0 0 44 44" aria-label="接著"><path d="M6 22 H34 M24 11 L35 22 L24 33" stroke="#C46A1F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="n">3</p><h3>怎麼改善</h3><p>興建汙水下水道，打造親水環境，再度成為熱門景點。</p></div>
+</div>
+<div class="think rise d4"><p class="k">想一想</p><p>除了愛河，臺灣還有哪些河川整治的例子？</p></div>
+<aside>課本 p.92：100 多年前是日本人拓寬愛河。想一想的參考例子（補充，課本沒寫）：臺中的綠川和柳川、新北的中港大排、臺南的運河，可以請學生課後查資料。</aside>
+</section>
+
+<section id="coast">
+<p class="eyebrow">海洋資源　p.93</p>
+<h2>臺灣部分海岸面臨的三個挑戰</h2>
+<div class="tiles">
+<div class="tile rise d1" style="background:var(--c3)"><svg width="485" height="254" viewBox="0 0 440 230" aria-label="沙灘上有瓶子、罐子和塑膠袋"><path d="M0 0 H440 V90 H0 Z" fill="#9CC7E4"/><path d="M0 84 C120 70 300 104 440 84 V230 H0 Z" fill="#EADFC0"/><path d="M70 180 h26 v-40 l-6 -10 v-12 h-14 v12 l-6 10 Z" fill="#7FB6DA" stroke="#5B655F" stroke-width="3"/><rect x="170" y="146" width="36" height="46" rx="5" fill="#C4674A" stroke="#5B655F" stroke-width="3"/><path d="M280 190 q-14 -46 6 -56 q4 -20 12 0 h20 q8 -20 12 0 q20 12 4 56 Z" fill="#FBF8F1" stroke="#5B655F" stroke-width="3"/><path d="M370 128 l40 -10 6 20 -40 10 Z" fill="#8DB07A" stroke="#5B655F" stroke-width="3"/></svg><h3>廢棄物汙染</h3><p>有些海岸隨處可見丟棄的廢棄物。</p></div>
+<div class="tile rise d2" style="background:var(--c1)"><svg width="485" height="254" viewBox="0 0 440 230" aria-label="海岸線排滿水泥堤防和消波塊"><path d="M0 0 H440 V230 H0 Z" fill="#9CC7E4"/><path d="M0 0 H440 V60 H0 Z" fill="#8DB07A"/><path d="M0 60 H440 V96 H0 Z" fill="#B9B6AD"/><g fill="#8E8C85" stroke="#5B655F" stroke-width="3"><path d="M30 160 l30 -50 30 50 Z"/><path d="M96 170 l30 -50 30 50 Z"/><path d="M164 158 l30 -50 30 50 Z"/><path d="M230 170 l30 -50 30 50 Z"/><path d="M298 158 l30 -50 30 50 Z"/><path d="M360 170 l30 -50 30 50 Z"/></g></svg><h3>海岸人工化</h3><p>自然的海岸線變成水泥堤防、消波塊。</p></div>
+<div class="tile rise d3" style="background:var(--c0)"><svg width="485" height="254" viewBox="0 0 440 230" aria-label="沙灘旁蓋滿高樓飯店"><path d="M0 0 H440 V230 H0 Z" fill="#DCEBF2"/><path d="M0 160 H440 V200 H0 Z" fill="#EADFC0"/><path d="M0 196 H440 V230 H0 Z" fill="#9CC7E4"/><path d="M20 168 h70 v-110 h-70 Z" fill="#FBF3E4" stroke="#8D7B55" stroke-width="3"/><path d="M14 58 h82 v-12 h-82 Z" fill="#C4674A"/><rect x="30" y="68" width="17" height="16" fill="#8FB4CC"/><rect x="55" y="68" width="17" height="16" fill="#8FB4CC"/><rect x="30" y="100" width="17" height="16" fill="#8FB4CC"/><rect x="55" y="100" width="17" height="16" fill="#8FB4CC"/><rect x="30" y="132" width="17" height="16" fill="#8FB4CC"/><rect x="55" y="132" width="17" height="16" fill="#8FB4CC"/><path d="M104 168 h76 v-140 h-76 Z" fill="#FBF3E4" stroke="#8D7B55" stroke-width="3"/><path d="M98 28 h88 v-12 h-88 Z" fill="#C4674A"/><rect x="114" y="38" width="20" height="16" fill="#8FB4CC"/><rect x="142" y="38" width="20" height="16" fill="#8FB4CC"/><rect x="114" y="70" width="20" height="16" fill="#8FB4CC"/><rect x="142" y="70" width="20" height="16" fill="#8FB4CC"/><rect x="114" y="102" width="20" height="16" fill="#8FB4CC"/><rect x="142" y="102" width="20" height="16" fill="#8FB4CC"/><rect x="114" y="134" width="20" height="16" fill="#8FB4CC"/><rect x="142" y="134" width="20" height="16" fill="#8FB4CC"/><path d="M196 168 h66 v-96 h-66 Z" fill="#FBF3E4" stroke="#8D7B55" stroke-width="3"/><path d="M190 72 h78 v-12 h-78 Z" fill="#C4674A"/><rect x="206" y="82" width="15" height="16" fill="#8FB4CC"/><rect x="229" y="82" width="15" height="16" fill="#8FB4CC"/><rect x="206" y="114" width="15" height="16" fill="#8FB4CC"/><rect x="229" y="114" width="15" height="16" fill="#8FB4CC"/><path d="M276 168 h72 v-130 h-72 Z" fill="#FBF3E4" stroke="#8D7B55" stroke-width="3"/><path d="M270 38 h84 v-12 h-84 Z" fill="#C4674A"/><rect x="286" y="48" width="18" height="16" fill="#8FB4CC"/><rect x="312" y="48" width="18" height="16" fill="#8FB4CC"/><rect x="286" y="80" width="18" height="16" fill="#8FB4CC"/><rect x="312" y="80" width="18" height="16" fill="#8FB4CC"/><rect x="286" y="112" width="18" height="16" fill="#8FB4CC"/><rect x="312" y="112" width="18" height="16" fill="#8FB4CC"/><path d="M362 168 h62 v-104 h-62 Z" fill="#FBF3E4" stroke="#8D7B55" stroke-width="3"/><path d="M356 64 h74 v-12 h-74 Z" fill="#C4674A"/><rect x="372" y="74" width="13" height="16" fill="#8FB4CC"/><rect x="393" y="74" width="13" height="16" fill="#8FB4CC"/><rect x="372" y="106" width="13" height="16" fill="#8FB4CC"/><rect x="393" y="106" width="13" height="16" fill="#8FB4CC"/><rect x="372" y="138" width="13" height="16" fill="#8FB4CC"/><rect x="393" y="138" width="13" height="16" fill="#8FB4CC"/></svg><h3>過度開發</h3><p>沿海的天然資源和生態環境受到傷害。</p></div>
+</div>
+<div class="think rise d4"><p class="k">重點</p><p>這些破壞可能難以復原，所以更要珍惜臺灣寶貴的海岸資源。</p></div>
+<aside>提問：你在海邊看過這三種情況嗎？在哪裡看到的？「水泥堤防、消波塊」是海岸人工化的例子，課本只寫到「海岸人工化」四個字，可以先問學生這是什麼意思。</aside>
+</section>
+
+<section id="action">
+<p class="eyebrow">一起守護海洋　p.93</p>
+<h2>政府推動，民眾也能一起動手</h2>
+<div class="cards tall">
+<div class="card rise d1"><h3>政府</h3><p>推動海岸整體管理與永續規劃。</p><p style="margin-top:20px">臺北市海洋教育資源中心設在關渡國小，用教育推廣海洋保護。</p></div>
+<div class="card rise d2"><h3>民眾</h3><p>自發性參與淨灘。</p><p style="margin-top:20px">在日常生活落實減塑行動。</p></div>
+<div class="card rise d3" style="background:#1F3A2E;border-color:#1F3A2E"><h3 style="color:#F0B271">世界海洋日<br>6 月 8 日</h3><p style="color:#F6F1E6">聯合國從西元 2009 年開始訂定，希望大家了解海洋的價值，改善汙染和魚類資源過度消耗。</p></div>
+</div>
+<div class="think rise d4"><p class="k">想一想</p><p>除了課本提到的方式，我們還可以怎麼維護海洋資源？</p></div>
+<aside>想一想（課本 p.93）參考方向：自備環保餐具和水壺、不買過度包裝的東西、去海邊把自己的垃圾帶走、選擇不過度捕撈的海鮮。</aside>
+</section>
+
+<section id="decide" class="accent">
+<p class="eyebrow rise" style="color:#FFE7C8">換你做決定</p>
+<h2 class="rise d1">做決定之前，先問三個問題</h2>
+<div class="flow rise d2" style="margin-top:44px;align-items:stretch">
+<div class="box"><h3>環境</h3><p>土地和生物會變好，還是變壞？</p></div>
+<div class="box"><h3>經濟</h3><p>收入會增加，還是減少？要花多少錢？</p></div>
+<div class="box"><h3>居民</h3><p>住在這裡的人，生活會怎麼改變？</p></div>
+</div>
+<div class="frame3 rise d3"><p>我選擇＿＿＿＿，因為＿＿＿＿，但也要注意＿＿＿＿。</p></div>
+<aside>這一頁是「家園決策局」遊戲的暖身，三個問題就是遊戲裡的三個指標，句型也和遊戲最後的寫理由一樣（這是教學設計，課本沒有）。可以先全班用廬山溫泉練習一次，再讓學生用平板玩。</aside>
+</section>
+
+<section id="summary">
+<p class="eyebrow">統整　p.90–93</p>
+<h2>開發、問題與改善的做法</h2>
+<table class="sum roomy rise d1">
+<tr><th>地方</th><th>開發</th><th>出了問題</th><th>怎麼改善</th></tr>
+<tr><td class="k" style="color:var(--c0)">廬山溫泉</td><td>溪邊蓋滿溫泉飯店</td><td>颱風溪水暴漲，飯店倒塌</td><td>輔導業者遷到埔里 福興農場</td></tr>
+<tr><td class="k" style="color:var(--c1)">西南沿海</td><td>發展養殖漁業</td><td>超抽地下水，地層下陷</td><td>改種高粱並給補助；設置自然保留區</td></tr>
+<tr><td class="k" style="color:var(--c2)">愛河</td><td>城市發展、工廠林立</td><td>工廠和家庭廢水汙染河水</td><td>興建汙水下水道，打造親水環境</td></tr>
+<tr><td class="k" style="color:var(--c3)">臺灣部分海岸</td><td>海岸開發利用</td><td>廢棄物、人工化、過度開發</td><td>海岸整體管理；淨灘、減塑</td></tr>
+</table>
+<aside>可以先遮住最後一欄，請學生分組說出改善的做法，再一起對答案。也可以搭配預習單「挑戰一下」的表格一起核對。</aside>
+</section>
+
+<section id="review">
+<p class="eyebrow">提問複習</p>
+<h2>考考你：答對了嗎？</h2>
+<div class="qa">
+<div class="qrow"><p class="qn">Q1</p><p class="qt">不當開發山坡地，遇上強降雨容易發生什麼災害？</p><p class="ans fragment">山崩、土石流</p></div>
+<div class="qrow"><p class="qn">Q2</p><p class="qt">廬山的溫泉業者，政府輔導他們搬到哪裡？</p><p class="ans fragment">埔里 福興農場</p></div>
+<div class="qrow"><p class="qn">Q3</p><p class="qt">西南沿海的地層為什麼會下陷？</p><p class="ans fragment">超抽地下水</p></div>
+<div class="qrow"><p class="qn">Q4</p><p class="qt">為了解決愛河的汙染，政府興建了什麼？</p><p class="ans fragment">汙水下水道</p></div>
+<div class="qrow"><p class="qn">Q5</p><p class="qt">世界海洋日是哪一天？</p><p class="ans fragment">6 月 8 日</p></div>
+</div>
+<aside>每按一下顯示一題答案。可以先讓學生舉手或在小白板寫答案，再揭曉。</aside>
+</section>
+
+<section id="close" class="dark ask" data-transition="fade">
+<p class="eyebrow rise">回到開場的問題　p.93</p>
+<p class="q rise d1">當海岸的生態保育<br>和經濟開發產生衝突時，<br>該如何做出適當的選擇？</p>
+<p class="hint rise d2">滿足現在的需求，也要採取積極的做法，讓土地能永續發展。</p>
+<aside>再表決一次，和開場的人數比一比。請改變想法的學生說說看是什麼讓他改變。總結的句子來自課本 p.91。這個問題沒有標準答案，能說出理由、想到代價就很好。</aside>
+</section>
+
+</div></div>
+<div id="note"></div>
+<div id="bar"><button id="prev">◀ 上一頁</button><button id="tip">講述提示</button><span id="pos"></span><button id="full">全螢幕</button><button id="next">下一步 ▶</button></div>
+<script>
+const S=[...document.querySelectorAll("#stage section")],$=i=>document.getElementById(i);let n=Math.min(S.length-1,Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const v=$("view"),k=Math.min(v.clientWidth/1920,v.clientHeight/1080);$("stage").style.transform=`scale(${k}) translate(-50%,-50%)`}
+function show(i,all){n=i;S.forEach((s,j)=>s.classList.toggle("now",j===n));S[n].querySelectorAll(".fragment").forEach(f=>f.classList.toggle("visible",!!all));const a=S[n].querySelector("aside");$("note").textContent=a?a.textContent.trim():"這一頁沒有提示。";ui();try{history.replaceState(null,"","#"+(n+1))}catch(e){}}
+const left=()=>S[n].querySelectorAll(".fragment:not(.visible)");
+function ui(){$("pos").textContent=`${n+1}／${S.length}`;$("prev").disabled=n===0;$("next").disabled=n===S.length-1&&!left().length;$("next").textContent=left().length?"揭曉答案 ▶":"下一頁 ▶"}
+function next(){const l=left();if(l.length){l[0].classList.add("visible");ui()}else if(n<S.length-1)show(n+1)}
+function prev(){if(n>0)show(n-1,true)}
+$("next").onclick=next;$("prev").onclick=prev;$("view").onclick=next;
+$("tip").onclick=()=>{const o=$("view").classList.toggle("noted");$("tip").classList.toggle("on",o);fit()};
+$("full").onclick=()=>{const d=document;d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen().catch(()=>{})};
+addEventListener("keydown",e=>{if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();next()}if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();prev()}});
+let x0=null;addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>60)d<0?next():prev()});
+addEventListener("resize",fit);fit();show(n);
+</script>
+</body>
+</html>
