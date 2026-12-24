@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>地形時光機 3D 版｜人們如何適應不同地形創造所需？</title>
+<meta name="claude:search" content="五年級社會互動教材：學生沿著河川從上游到下游闖五關（山地、丘陵、台地、盆地、平原），把卡片拖曳排成早期利用、發展轉型、永續經營；序章先推動板塊讓臺灣島浮出海面，再標示剖面圖，再回答想一想選擇題。有河川剖面旅程圖、計分與成績回傳，也可用大螢幕全班一起玩。序章是可以旋轉的 3D 立體場景。也稱排序遊戲、拖曳配對、闖關複習。">
+<style>
+/* ===== 設定：GAS 網址貼在 index.html 與 teacher.html 的 GAS_URL ===== */
+:root{
+  --ink:#1f2a37; --muted:#5b6675; --bg:#f4f1ea; --card:#fffdf8; --line:#d9d2c3;
+  --ok:#2f8f5b; --bad:#c8463d; --accent:#2b6cb0; --gold:#d89b1d;
+  --t0:#6b8f4e; --t1:#9a7b3c; --t2:#b5652f; --t3:#3f7ea6; --t4:#4f9a6a;
+  --fs:17px; --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:var(--fs);color:var(--ink);background:var(--bg);
+  -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body.big{--fs:24px}
+body.big .wrap{max-width:1600px}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:.6em 1.1em;background:var(--accent);color:#fff;font-weight:700;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+button.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.screen{display:none;min-height:100%;padding:max(14px,env(safe-area-inset-top)) 16px 20px}
+.screen.on{display:block}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:1.7em;margin:.3em 0 .2em}
+h2{font-size:1.25em;margin:.4em 0}
+.sub{color:var(--muted)}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:12px 0}
+
+/* 登入 */
+#login .panel{max-width:620px;margin:16px auto}
+.modes{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.mode{flex:1 1 200px;border:3px solid var(--line);border-radius:14px;padding:12px;background:#fff;text-align:left;color:var(--ink);font-weight:400}
+.mode b{display:block;font-size:1.1em}
+.mode.sel{border-color:var(--accent);background:#eef5fc}
+.field{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.field input{font:inherit;font-size:1.2em;width:6.5em;padding:.4em .5em;border:2px solid var(--line);border-radius:10px;text-align:center;-webkit-user-select:text;user-select:text}
+.groupbox{display:none;margin:6px 0}
+.seatgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:8px 0;max-width:520px}
+.seatbtn{background:#fff;color:var(--ink);border:2px solid var(--line);padding:.45em 0;font-weight:700;min-height:44px}
+.seatbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.picked{color:var(--muted);min-height:1.4em}
+.err{color:var(--bad);min-height:1.4em;font-weight:700}
+.rules{line-height:1.7;margin:.3em 0;padding-left:1.2em}
+
+/* 頂部 */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.chip{background:#fff;border:2px solid var(--line);border-radius:999px;padding:.25em .8em;font-weight:700;white-space:nowrap}
+.chip.time.warn{border-color:var(--gold);color:#8a5d00}
+#journey{width:100%;height:auto;display:block;margin:6px 0 2px}
+
+/* 關卡 */
+.lvhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tag{color:#fff;border-radius:8px;padding:.1em .6em;font-weight:700}
+.intro{line-height:1.65;margin:.4em 0}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.slot{min-height:150px;border:3px dashed var(--line);border-radius:var(--radius);background:#fff;padding:8px;display:flex;flex-direction:column;gap:6px;position:relative}
+.slot .lab{font-weight:800;color:var(--muted);text-align:center}
+.slot .arrow{position:absolute;right:-17px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--muted);z-index:2}
+.slot.hot{border-color:var(--accent);background:#eef5fc}
+.slot.ok{border-style:solid;border-color:var(--ok);background:#eefaf2}
+.slot.bad{border-style:solid;border-color:var(--bad);background:#fdeeed;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pool{display:flex;flex-wrap:wrap;gap:10px;min-height:96px;padding:10px;border-radius:var(--radius);background:#ebe5d8}
+.card{background:var(--card);border:2px solid #c9bfa9;border-radius:12px;padding:10px 12px;line-height:1.45;flex:1 1 220px;max-width:340px;touch-action:none;box-shadow:0 2px 0 #c9bfa9}
+.slot .card{max-width:none;flex:1 1 auto;box-shadow:none}
+.card.sel{outline:4px solid var(--accent);outline-offset:1px}
+.card.locked{border-color:var(--ok)}
+.ghostcard{position:fixed;left:0;top:0;pointer-events:none;z-index:99;opacity:.92;box-shadow:0 10px 24px rgba(0,0,0,.25);will-change:transform}
+.card.dragging{opacity:.35}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.msg{font-weight:700;min-height:1.5em;margin:.4em 0}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.opt{background:#fff;color:var(--ink);border:2px solid var(--line);text-align:left;font-weight:400;line-height:1.45}
+.opt.ok{border-color:var(--ok);background:#eefaf2;font-weight:700}
+.opt.bad{border-color:var(--bad);background:#fdeeed}
+.score-pop{font-weight:800;color:var(--gold)}
+
+/* 序章 */
+.stage{position:relative;width:100%;max-width:min(980px,calc(46vh * 2.27));margin:8px auto;touch-action:none}
+.stage svg{width:100%;height:auto;display:block;border-radius:var(--radius);border:2px solid var(--line)}
+.zone{position:absolute;transform:translate(-50%,-50%);min-width:7.2em;min-height:2.2em;border:3px dashed #fff;background:rgba(255,255,255,.45);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;padding:2px 4px;font-weight:800;text-align:center;line-height:1.2}
+.zone.hot{border-color:var(--accent);background:rgba(238,245,252,.9)}
+.zone.ok{border-style:solid;border-color:var(--ok);background:#eefaf2}
+.zone.bad{border-style:solid;border-color:var(--bad);background:#fdeeed;animation:shake .4s}
+.zone .lbl{flex:1}
+.lbl{background:var(--card);border:2px solid #c9bfa9;border-radius:10px;padding:.35em .7em;font-weight:800;touch-action:none;box-shadow:0 2px 0 #c9bfa9}
+.zone .lbl{box-shadow:none;border:none;background:transparent;padding:0}
+.lbl.sel{outline:4px solid var(--accent)}
+.lblpool{display:flex;flex-wrap:wrap;gap:10px;min-height:60px;padding:10px;border-radius:var(--radius);background:#ebe5d8}
+.push{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.push input[type=range]{flex:1 1 260px;height:44px;accent-color:var(--accent)}
+.holdrow{display:flex;gap:12px;margin:6px 0;flex-wrap:wrap}
+.hold{flex:1 1 220px;min-height:64px;background:#fff;color:var(--ink);border:3px solid var(--accent);-webkit-touch-callout:none;touch-action:none}
+.hold.on{background:#ffd27a;border-color:#c46a1f}
+.stage.quake{animation:quake .5s}
+@keyframes quake{10%,50%,90%{transform:translate(-6px,2px)}30%,70%{transform:translate(6px,-2px)}}
+#quakeFx{position:absolute;left:56%;top:62%;pointer-events:none;opacity:0}
+#quakeFx.on{animation:fxfade 1.4s ease-out}
+#quakeFx i{position:absolute;left:-20px;top:-20px;width:40px;height:40px;border:4px solid #c8463d;border-radius:50%;animation:ring 1.2s ease-out both}
+#quakeFx b{position:absolute;left:30px;top:-80px;white-space:nowrap;background:#c8463d;color:#fff;border-radius:8px;padding:2px 10px;font-size:.9em}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(4);opacity:0}}
+@keyframes fxfade{0%{opacity:1}75%{opacity:1}100%{opacity:0}}
+#miniMap{position:absolute;right:1.2%;top:3%;width:12%;aspect-ratio:120/170;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.2))}
+.grow{animation:grow .9s ease-out both}
+@keyframes grow{from{opacity:0}}
+#ui3d{position:absolute;inset:0;pointer-events:none}
+#ui3d .tl3{position:absolute;left:2%;top:4%;width:34%;font-size:.78em;font-weight:700;color:#4b564f;display:flex;flex-wrap:wrap;justify-content:space-between}
+#ui3d .tl3 .bar{width:100%;height:10px;border-radius:5px;background:#cfdbe4;overflow:hidden;margin-bottom:4px}
+#ui3d .tl3 .bar i{display:block;height:100%;width:0;background:#c46a1f}
+#ui3d .views{position:absolute;right:2%;top:4%;display:flex;gap:6px;pointer-events:auto}
+#ui3d .views button{font-size:.8em;padding:.4em .8em;min-height:40px;background:rgba(255,255,255,.92);color:var(--ink);border:2px solid var(--line)}
+#ui3d.locked .views{display:none}
+#ui3d .tag3{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:.75em;font-weight:800;background:rgba(255,255,255,.9);border-radius:8px;padding:2px 8px;color:#1f2a37}
+#ui3d .hint3{position:absolute;left:2%;bottom:3%;font-size:.75em;color:#4b564f;background:rgba(255,255,255,.75);border-radius:8px;padding:2px 8px}
+body.is3d #quakeFx b{left:-60px}
+#j3 .jnum{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid #1f2a37;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px}
+#j3 .jnum.on{background:#2b6cb0;color:#fff}
+#j3 .jnum.done{background:#2f8f5b;color:#fff}
+#j3 .jlab{position:absolute;transform:translateX(-50%);font-weight:800;font-size:15px;color:#1f2a37;background:rgba(255,255,255,.75);border-radius:6px;padding:0 6px;white-space:nowrap}
+#j3 .jlab.small{font-size:13px;color:#2a5f86}
+#j3 .jbadge{position:absolute;left:12px;top:10px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;background:rgba(255,255,255,.8);border-radius:999px;padding:2px 10px 2px 2px}
+#j3 .jbadge b{width:26px;height:26px;border-radius:50%;border:2px solid #1f2a37;background:#fff;display:flex;align-items:center;justify-content:center}
+#j3 .jbadge.on b{background:#2b6cb0;color:#fff}
+#j3 .jbadge.done b{background:#2f8f5b;color:#fff}
+#ui3d .tag3.riv{background:#2f78b0;color:#fff}
+#ui3d .tag3.rivbig{background:#fff;color:#2f78b0;border:2px solid #2f78b0;font-size:.85em}
+.stage.riverq .zone{display:none}
+.note{background:#fff7e6;border-left:5px solid var(--gold);padding:.5em .8em;border-radius:8px;line-height:1.6;margin:8px 0}
+
+/* 結果 */
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid var(--line);padding:.45em .5em;text-align:center;line-height:1.4}
+th{background:#efe9dc}
+td.l{text-align:left}
+#reviewTable td:first-child,#reviewTable th:first-child{white-space:nowrap}
+.big-score{font-size:3em;font-weight:900;color:var(--accent);line-height:1}
+.badge{display:inline-block;background:var(--gold);color:#fff;border-radius:10px;padding:.2em .7em;font-weight:800}
+.status{font-weight:700;margin:.5em 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+.modal.on{display:flex}
+.modal .panel{max-width:460px;width:100%}
+
+/* 直式：三格改成縱向 */
+@media (orientation:portrait) and (max-width:900px){
+  .board{grid-template-columns:1fr}
+  .slot{min-height:96px}
+  .slot .arrow{right:50%;top:auto;bottom:-20px;transform:translateX(50%) rotate(90deg)}
+  .opts{grid-template-columns:1fr}
+}
+@media (max-width:560px){ :root{--fs:16px} }
+
+/* ===== 3D 精緻版 ===== */
+#ui3d .views button.on{background:#1f2a37;color:#fff;border-color:#1f2a37}
+#ui3d .views button:disabled{opacity:.45}
+#ui3d .ttl3{position:absolute;left:2%;top:15%;font-size:.78em;font-weight:800;color:#fff;background:rgba(20,42,60,.78);border-radius:8px;padding:3px 10px;white-space:nowrap}
+#ui3d .dir3{white-space:nowrap;position:absolute;transform:translate(-50%,-100%);font-weight:900;font-size:.85em;color:#fff;background:rgba(20,42,60,.82);border-radius:8px;padding:2px 10px}
+#ui3d .tag3.plate{background:rgba(20,42,60,.85);color:#fff;font-size:.85em;padding:3px 10px}
+#ui3d .tag3.nm{background:rgba(255,253,245,.92);border:2px solid #c46a1f}
+#ui3d .tag3.bd{background:#c8463d;color:#fff}
+#ui3d .tag3.sec{background:#ffd27a;color:#5a3b1c}
+#ui3d .tag3.riv.sm{font-size:.68em;opacity:.92}
+#ui3d .credit3{position:absolute;right:1.5%;bottom:2.5%;font-size:.62em;color:#1f2a37;background:rgba(255,255,255,.7);border-radius:6px;padding:1px 6px}
+#ui3d .load3{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:800;background:rgba(255,255,255,.9);border-radius:10px;padding:8px 16px}
+.stage.isl .zone{display:none}
+#ui3d .lead3{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#ui3d .lead3 line{stroke:#fff;stroke-width:3;stroke-dasharray:6 5}
+#ui3d .lead3 circle{fill:#c46a1f;stroke:#fff;stroke-width:2}
+#pro3d{min-height:240px}
+#ui3d .tag3.rivbig{left:50%!important;top:auto!important;bottom:9%;transform:translateX(-50%);white-space:normal;max-width:80%;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- ===== 登入 ===== -->
+<section id="login" class="screen on">
+ <div class="wrap">
+  <div class="panel">
+   <h1>地形時光機 <span style="font-size:.55em;color:var(--accent)">3D 真實地形版</span></h1>
+   <div class="sub">翰林 5上 第四單元 4-1｜人們如何適應不同地形創造所需？</div>
+   <ul class="rules">
+    <li><b>序章</b>：推動板塊讓臺灣島誕生，再把地形名稱標到剖面圖上。</li>
+    <li>接著跟著河川從<b>上游走到下游</b>：山地 → 丘陵 → 台地 → 盆地 → 平原，共 5 關。</li>
+    <li>每關把卡片排進「早期利用 → 發展轉型 → 永續經營」，小心有<b>一張干擾卡</b>！排對後回答「想一想」。</li>
+    <li>序章 10 分＋每關 18 分，滿分 100 分，建議 20 分鐘內完成。</li>
+   </ul>
+   <div class="modes">
+    <button class="mode sel" data-mode="solo"><b>個人模式</b>平板一人一台，輸入班級和座號</button>
+    <button class="mode" data-mode="group"><b>小組模式</b>一組一台平板，輸入組別並點選組員座號</button>
+    <button class="mode" data-mode="big"><b>大螢幕模式</b>全班一起玩，老師操作，只輸入班級</button>
+   </div>
+   <div class="field"><label>班級</label><input id="cls" inputmode="numeric" maxlength="3" placeholder="501"></div>
+   <div class="field" id="seatField"><label>座號</label><input id="seat" inputmode="numeric" maxlength="2" placeholder="01"></div>
+   <div class="groupbox" id="groupBox">
+    <div class="field"><label>組別</label><input id="grp" inputmode="numeric" maxlength="2" placeholder="1"><span class="sub">第幾組</span></div>
+    <div><b>點選同組組員的座號</b>（2～8 人，再點一次可取消）</div>
+    <div class="seatgrid" id="seatGrid"></div>
+    <div class="picked" id="picked">尚未選擇組員</div>
+   </div>
+   <div class="err" id="loginErr"></div>
+   <button id="startBtn">出發！</button>
+   <p class="sub" style="margin-top:12px">平板跑不動？可以改用 <a href="../3d/">3D 簡易版</a> 或 <a href="../">2D 版</a>，成績一樣會傳給老師。</p>
+  </div>
+ </div>
+</section>
+
+<!-- ===== 遊戲 ===== -->
+<section id="game" class="screen">
+ <div class="wrap">
+  <div class="top">
+   <div class="chip" id="who"></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="chip" id="scoreChip">0 分</div>
+    <div class="chip time" id="timeChip">00:00</div>
+    <button class="ghost" id="earlyBtn">提早交卷</button>
+   </div>
+  </div>
+  <svg id="journey" viewBox="0 0 1000 190" aria-label="河川旅程"></svg>
+
+  <div class="panel">
+   <div class="lvhead"><span class="tag" id="lvTag"></span><h2 id="lvTitle"></h2></div>
+   <p class="intro" id="lvIntro"></p>
+
+   <div id="proPart" style="display:none">
+    <div class="stage" id="stage"><svg id="proSvg" viewBox="0 0 1000 440"></svg></div>
+    <div id="proStep1">
+     <div class="push"><b>👉 推動板塊，讓臺灣島誕生</b><input type="range" id="pushRange" min="0" max="100" value="0" aria-label="推動板塊"></div>
+     <div class="holdrow" id="holdRow"><button class="hold" id="holdL">⇨ 按住：推歐亞板塊</button><button class="hold" id="holdR">按住：推菲律賓海板塊 ⇦</button></div>
+     <div class="sub" id="pushTip"></div>
+     <div class="note" id="proNote">大約 600 萬年前，菲律賓海板塊和歐亞板塊開始互相擠壓……</div>
+     <div class="actions"><button id="rainBtn" style="display:none">🌧 下雨了（看侵蝕作用）</button><button id="toLabelBtn" style="display:none">開始標示 ▶</button></div>
+    </div>
+    <div id="proStep2" style="display:none">
+     <div class="sub" style="margin:4px 0 6px">把名稱拖到剖面圖的虛線框裡，或先點名稱再點框框。點框裡的名稱可以拿回來。</div>
+     <div class="lblpool" id="lblPool"></div>
+     <div class="msg" id="lblMsg"></div>
+     <div class="actions"><button id="lblCheck" disabled>檢查標示</button></div>
+    </div>
+   </div>
+
+   <div id="sortPart">
+    <div class="board" id="board"></div>
+    <div class="sub" style="margin:4px 0 6px">拖曳卡片到格子裡，或先點卡片再點格子。點格子裡的卡片可以拿回來。</div>
+    <div class="pool" id="pool"></div>
+    <div class="msg" id="sortMsg"></div>
+    <div class="actions">
+     <button id="checkBtn" disabled>檢查排序</button>
+     <button class="ghost" id="hintBtn">提示（-3 分）</button>
+    </div>
+   </div>
+
+   <div id="thinkPart" style="display:none">
+    <h2>想一想</h2>
+    <p class="intro" id="qText"></p>
+    <div class="opts" id="opts"></div>
+    <div class="msg" id="thinkMsg"></div>
+    <div class="actions"><button id="nextBtn" style="display:none">下一關 ▶</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ===== 結果 ===== -->
+<section id="result" class="screen">
+ <div class="wrap">
+  <div class="panel" style="text-align:center">
+   <div class="sub" id="rWho"></div>
+   <div class="big-score" id="rScore"></div>
+   <div style="margin:8px 0"><span class="badge" id="rBadge"></span></div>
+   <div class="sub" id="rTime"></div>
+   <div class="status" id="sendStatus"></div>
+   <button id="resendBtn" style="display:none">重新傳送成績</button>
+  </div>
+  <div class="panel">
+   <h2>各關得分</h2>
+   <table id="rTable"></table>
+  </div>
+  <div class="panel">
+   <h2>統整：五種地形的土地利用</h2>
+   <table id="reviewTable"></table>
+   <p class="sub">共同點：人們會依地形特色利用土地，隨著時代改變而轉型，現在更重視<b>永續經營</b>。</p>
+  </div>
+  <div style="text-align:center"><button class="ghost" id="againBtn">再玩一次</button></div>
+ </div>
+</section>
+
+<div class="modal" id="modal"><div class="panel">
+ <h2 id="mTitle"></h2><p id="mText" style="line-height:1.6"></p>
+ <div class="actions" style="justify-content:flex-end"><button class="ghost" id="mNo">取消</button><button id="mYes">確定</button></div>
+</div></div>
+
+<script>
+/* ===== 設定 ===== */
+const GAS_URL = "https://script.google.com/macros/s/AKfycbzkl8J_lPETpaYzuZ5nWONhBFOeKwA6sWUqluyxibK7oklptiTfD3U_paKlwDNydPDY/exec"; // ← 貼上 Google Apps Script 網頁應用程式網址（/exec 結尾）
+const TOOL_ID = "g5-4-1-landform";
+const TARGET_SEC = 20*60;
+const STAGES = ["早期利用","發展轉型","永續經營"];
+
+/* ===== 序章資料（課本 p.78–80） ===== */
+const PRO = {
+  labels:[ // x,y 是 viewBox 座標（1000×440）
+    {t:"中央山脈",x:430,y:62},
+    {t:"海岸山脈",x:690,y:118},
+    {t:"花東縱谷平原",x:575,y:238},
+    {t:"歐亞板塊",x:200,y:385},
+    {t:"菲律賓海板塊",x:810,y:385}
+  ],
+  qs:[
+    {q:"臺灣位處的板塊到現在還在持續推擠、碰撞，因此造成什麼現象？（p.79）",
+     opts:["地震頻繁發生","颱風越來越多","河川越來越長","海水越來越鹹"],ans:0},
+    {q:"臺灣的河川為什麼大多坡度大、長度短，水資源不容易蓄存？（p.80）",
+     opts:["臺灣地形狹長，河川從高山很快就流到海裡","臺灣的河川都流經沙漠","臺灣幾乎不下雨","臺灣沒有山地"],ans:0}
+  ]
+};
+
+/* ===== 地形關卡資料（課本 p.81–85） ===== */
+const LEVELS = [
+ {key:"山地",place:"宜蘭 太平山",color:"var(--t0)",page:"p.81",
+  intro:"臺灣的山地大多在本島中央與東部，是河川的發源地，也有很多珍貴的資源。",
+  cards:["曾是臺灣早期著名的林場，大量採伐林木","民國80年規定禁伐天然林木，林業一度沒落","林場轉型為國家森林遊樂區，吸引遊客造訪"],
+  decoy:"在山坡開闢大型工業園區",
+  q:"太平山從林場轉型為國家森林遊樂區，主要和什麼有關？",
+  opts:["林業沒落，加上山地保育觀念成熟","山上人口越來越多，需要蓋住宅","政府要在山上蓋捷運","山上的河川完全乾掉了"],ans:0},
+ {key:"丘陵",place:"新竹 北埔（竹東丘陵）",color:"var(--t1)",page:"p.82",
+  intro:"河川中游會經過丘陵。丘陵居住空間受限，但人們善用自然環境，創造合適的土地利用方式。",
+  cards:["利用排水良好的丘陵地，種植茶樹、開出階梯狀茶園","地形起伏，可以使用的土地一直很有限","結合茶文化與觀光體驗，發展休閒農業"],
+  decoy:"引淡水河的河水發展航運",
+  q:"北埔早期居民為什麼適合在竹東丘陵種茶？",
+  opts:["丘陵地排水良好，坡度較緩處可開墾","丘陵地非常平坦，適合蓋工廠","丘陵地靠海，方便捕魚","丘陵地有很多埤塘可以灌溉稻田"],ans:0},
+ {key:"台地",place:"桃園台地",color:"var(--t2)",page:"p.83",
+  intro:"台地頂部平坦但地勢高起，取水不易，不利農業發展，先民就想辦法興建灌溉設施。",
+  cards:["挖掘埤塘儲存雨水，作為灌溉用途","人口增加、工商業發展，有些埤塘被填平","保留埤塘成為生態公園，師生行動保護埤塘"],
+  decoy:"改種蓮霧等熱帶水果",
+  q:"桃園台地早期為什麼要挖這麼多埤塘，有「千塘之鄉」的美稱？",
+  opts:["台地地勢高起，取水不易，需要儲存雨水灌溉","為了養殖牡蠣","為了讓船隻停靠","因為台地常常淹水，要把水排掉"],ans:0},
+ {key:"盆地",place:"臺北盆地",color:"var(--t3)",page:"p.84",
+  intro:"河川往下流會經過盆地。盆地四周高、中間低平，中間的平坦地形可供人們開墾和發展。",
+  cards:["淡水河具航運功能，沿岸交易商品、形成市街","人口快速成長，汽機車大增，交通擁擠又汙染","政府興建捷運等大眾運輸，改善交通與汙染"],
+  decoy:"禁止砍伐天然林木",
+  q:"臺北盆地從農業轉變為工商業後，政府興建捷運主要是想解決什麼問題？",
+  opts:["交通壅塞與環境汙染","地層下陷","缺水不能灌溉","林業沒落"],ans:0},
+ {key:"平原",place:"屏東平原",color:"var(--t4)",page:"p.85",
+  intro:"平原地勢平坦，是農業生產的精華區；隨著社會變遷，種植的作物也出現轉變。",
+  cards:["生產稻米和甘蔗，製糖業興盛，設有糖廠","製糖業沒落，利用炎熱氣候改種蓮霧等熱帶水果","舉辦熱帶農業博覽會，展現在地農業的創新"],
+  decoy:"挖掘埤塘儲存雨水",
+  q:"屏東平原為什麼適合發展農業？",
+  opts:["地勢平坦，加上水源充足","地勢高起，取水不易","地形起伏，可用土地很少","海岸陡峭，不容易登陸"],ans:0}
+];
+const NAMES=["序章"].concat(LEVELS.map(L=>L.key));
+const MAXS=[10,18,18,18,18,18];
+
+/* ===== 狀態 ===== */
+// cur：0＝序章，1～5＝地形關（LEVELS[cur-1]）
+let mode="solo", player={cls:"",seat:""}, cur=0, t0=0, timerId=null, finished=false;
+let res=[]; // {sort,think,errors,hint,thinkTries,done}
+let selCard=null, selLbl=null, lastPayload=null;
+let proP=0, eroded=false, proQ=0, riverFocus=false;
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function total(){return res.reduce((s,r)=>s+(r?r.sort+r.think:0),0)}
+function sortPts(err,hint){return Math.max(2,10-2*err-(hint?2:0))}
+function lblPts(err){return Math.max(2,6-2*err)}
+
+/* ===== 登入 ===== */
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".mode").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");
+  mode=b.dataset.mode;$("seatField").style.display=mode==="solo"?"flex":"none";
+  $("groupBox").style.display=mode==="group"?"block":"none";
+  document.body.classList.toggle("big",mode==="big");
+});
+let members=[];
+(function(){const g=$("seatGrid");for(let i=1;i<=35;i++){const b=document.createElement("button");b.className="seatbtn";b.textContent=i;
+  b.onclick=()=>{const k=members.indexOf(i);if(k>=0)members.splice(k,1);else if(members.length<8)members.push(i);else{$("loginErr").textContent="一組最多 8 人";return}
+    members.sort((a,b)=>a-b);b.classList.toggle("on",members.includes(i));$("loginErr").textContent="";
+    $("picked").textContent=members.length?`已選 ${members.length} 人：${members.map(pad).join("、")} 號`:"尚未選擇組員"};g.appendChild(b)}})();
+$("startBtn").onclick=()=>{
+  const c=$("cls").value.trim(), s=$("seat").value.trim();
+  if(mode==="group"){
+    const g=$("grp").value.trim();
+    if(!/^[1-6]\d{2}$/.test(c)){$("loginErr").textContent="班級請輸入三碼數字，例如 501";return}
+    if(!/^\d{1,2}$/.test(g)||+g<1){$("loginErr").textContent="請輸入組別，例如 3";return}
+    if(members.length<2){$("loginErr").textContent="請點選至少 2 位組員的座號";return}
+    player={cls:c,seat:"G"+pad(+g),group:+g,members:members.map(pad)};
+    $("loginErr").textContent="";start();return;
+  }
+  if(!/^[1-6]\d{2}$/.test(c)){$("loginErr").textContent="班級請輸入三碼數字，例如 501";return}
+  if(mode==="solo"&&(!/^\d{1,2}$/.test(s)||+s<1)){$("loginErr").textContent="座號請輸入 1～99 的數字";return}
+  player={cls:c,seat:mode==="big"?"00":pad(+s),members:[]};
+  $("loginErr").textContent="";start();
+};
+function start(){
+  cur=0;res=NAMES.map(()=>null);finished=false;t0=Date.now();
+  $("who").textContent=mode==="big"?`${player.cls} 全班｜大螢幕`:mode==="group"?`${player.cls} 第 ${player.group} 組（${player.members.join("、")} 號）`:`${player.cls} 班 ${player.seat} 號`;
+  show("game");clearInterval(timerId);timerId=setInterval(tick,1000);tick();loadLevel();
+  clearInterval(hbId);ping();hbId=setInterval(()=>{if(!finished)ping()},15000);
+}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
+function elapsed(){return Math.round((Date.now()-t0)/1000)}
+function tick(){const e=elapsed();$("timeChip").textContent=`${pad(Math.floor(e/60))}:${pad(e%60)}`;$("timeChip").classList.toggle("warn",e>TARGET_SEC)}
+
+/* ===== 河川旅程圖 ===== */
+function drawJourney(){
+  const xs=[100,300,500,700,900], ly=[150,72,66,116,120], lx=[142,300,500,700,900];
+  let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f0f7"/><stop offset="1" stop-color="#f4f1ea"/></linearGradient></defs>
+  <rect width="1000" height="190" rx="14" fill="url(#sky)"/>
+  <path d="M0 150 L30 70 L70 30 L110 60 L140 40 L190 110 L230 95 L270 80 L310 92 L350 105 L395 110 L405 75 L595 75 L605 110 L620 112 L650 92 L700 125 L750 92 L780 112 L800 128 L1000 132 L1000 190 L0 190Z" fill="#cdbf9a"/>
+  <path d="M0 150 L30 70 L70 30 L110 60 L140 40 L190 110 L230 95 L270 80 L310 92 L350 105 L395 110 L405 75 L595 75 L605 110 L620 112 L650 92 L700 125 L750 92 L780 112 L800 128 L1000 132" fill="none" stroke="#8d7b55" stroke-width="3"/>
+  <path d="M960 132 L1000 132 L1000 190 L960 190Z" fill="#9cc7e4"/>
+  <path d="M78 42 C110 90 160 110 210 108 S300 98 380 116 S520 128 610 120 S700 132 760 126 S880 140 975 140" fill="none" stroke="#4a90c8" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+  <text x="975" y="122" font-size="15" fill="#4a6b85" text-anchor="middle">出海口</text>`;
+  // 序章徽章
+  const pd=res[0]&&res[0].done, pon=cur===0&&!finished;
+  s+=`<g>${pon?`<circle cx="190" cy="28" r="22" fill="#2b6cb0" opacity=".25"><animate attributeName="r" values="16;26;16" dur="1.6s" repeatCount="indefinite"/></circle>`:""}
+   <circle cx="190" cy="28" r="17" fill="${pd?"#2f8f5b":pon?"#2b6cb0":"#fff"}" stroke="#1f2a37" stroke-width="2"/>
+   <text x="190" y="34" font-size="16" font-weight="800" fill="${pd||pon?"#fff":"#1f2a37"}" text-anchor="middle">${pd?"✓":"序"}</text>
+   <text x="216" y="34" font-size="16" font-weight="800" fill="#1f2a37">臺灣島誕生</text></g>`;
+  LEVELS.forEach((L,i)=>{
+    const r=res[i+1], done=r&&r.done, on=i===cur-1&&!finished;
+    const fill=done?"#2f8f5b":on?"#2b6cb0":"#fff", tc=done||on?"#fff":"#1f2a37";
+    s+=`<g>${on?`<circle cx="${xs[i]}" cy="160" r="26" fill="#2b6cb0" opacity=".25"><animate attributeName="r" values="20;30;20" dur="1.6s" repeatCount="indefinite"/></circle>`:""}
+    <circle cx="${xs[i]}" cy="160" r="20" fill="${fill}" stroke="#1f2a37" stroke-width="2"/>
+    <text x="${xs[i]}" y="166" font-size="17" font-weight="800" fill="${tc}" text-anchor="middle">${done?"✓":i+1}</text>
+    <text x="${lx[i]}" y="${ly[i]}" font-size="18" font-weight="800" fill="#1f2a37" text-anchor="middle">${L.key}</text></g>`;
+  });
+  $("journey").innerHTML=s;
+}
+
+/* ===== 載入關卡 ===== */
+function newRes(){return {sort:0,think:0,errors:0,hint:false,thinkTries:0,done:false}}
+function loadLevel(){
+  if(!res[cur])res[cur]=newRes();
+  selCard=null;selLbl=null;
+  $("thinkPart").style.display="none";
+  if(cur===0){loadPrologue();drawJourney();updateScore();return}
+  const L=LEVELS[cur-1];
+  $("proPart").style.display="none";
+  $("lvTag").textContent=`第 ${cur} 關｜${L.key}`;$("lvTag").style.background=L.color;
+  $("lvTitle").textContent=`${L.place}（課本 ${L.page}）`;$("lvIntro").textContent=L.intro;
+  $("sortPart").style.display="";
+  $("sortMsg").textContent="";$("sortMsg").className="msg";$("hintBtn").disabled=false;
+  $("pool").style.display="";document.querySelector("#sortPart .sub").style.display="";document.querySelector("#sortPart .actions").style.display="";
+  const board=$("board");board.innerHTML="";
+  STAGES.forEach((st,i)=>{const d=document.createElement("div");d.className="slot";d.dataset.i=i;
+    d.innerHTML=`<div class="lab">${i+1}. ${st}</div>${i<2?'<div class="arrow">➜</div>':""}`;
+    d.addEventListener("click",e=>{if(e.target.closest(".card"))return;if(selCard)place(selCard,d)});board.appendChild(d)});
+  const pool=$("pool");pool.innerHTML="";
+  const items=L.cards.map((t,i)=>({t,i})).concat([{t:L.decoy,i:-1}]);
+  shuffle(items).forEach(it=>{const c=document.createElement("div");c.className="card";c.textContent=it.t;c.dataset.idx=it.i;
+    makeDrag(c,{target:".slot",pool:".pool",locked:()=>c.classList.contains("locked"),
+      drop:s=>place(c,s),back:()=>toPool(c),
+      tap:()=>{if(c.parentElement.classList.contains("slot")){toPool(c);return}
+        if(selCard===c){c.classList.remove("sel");selCard=null}else{selCard&&selCard.classList.remove("sel");selCard=c;c.classList.add("sel")}}});
+    pool.appendChild(c)});
+  updateCheck();drawJourney();updateScore();
+}
+function slotCard(slot){return slot.querySelector(".card")}
+function place(card,slot){
+  if(card.classList.contains("locked"))return;
+  const old=slotCard(slot);if(old===card)return;
+  if(old){if(old.classList.contains("locked"))return;$("pool").appendChild(old)}
+  slot.appendChild(card);slot.classList.remove("bad","ok");
+  card.classList.remove("sel");selCard=null;updateCheck();
+}
+function toPool(card){if(card.classList.contains("locked"))return;$("pool").appendChild(card);card.classList.remove("sel");selCard=null;
+  document.querySelectorAll(".slot").forEach(s=>{if(!slotCard(s))s.classList.remove("bad")});updateCheck()}
+function updateCheck(){$("checkBtn").disabled=[...document.querySelectorAll(".slot")].some(s=>!slotCard(s))}
+
+/* ===== 通用拖曳（Pointer Events，iPad 觸控順暢） ===== */
+function makeDrag(el,o){
+  let sx,sy,ghost=null,moved=false,pid=null,ox,oy,raf=0,lx,ly,hot=null;
+  el.addEventListener("pointerdown",e=>{
+    if(o.locked())return;
+    pid=e.pointerId;sx=e.clientX;sy=e.clientY;moved=false;el.setPointerCapture(pid);
+    const r=el.getBoundingClientRect();ox=sx-r.left;oy=sy-r.top;
+  });
+  el.addEventListener("pointermove",e=>{
+    if(e.pointerId!==pid)return;
+    if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){
+      moved=true;const r=el.getBoundingClientRect();
+      ghost=el.cloneNode(true);ghost.classList.add("ghostcard");ghost.classList.remove("sel");ghost.style.width=r.width+"px";
+      if(el.classList.contains("lbl")){ghost.style.cssText+=";background:#fffdf8;border:2px solid #c9bfa9;padding:.35em .7em;border-radius:10px;width:auto"}
+      document.body.appendChild(ghost);el.classList.add("dragging");
+    }
+    if(moved){lx=e.clientX;ly=e.clientY;if(!raf)raf=requestAnimationFrame(()=>{raf=0;
+      ghost.style.transform=`translate(${lx-ox}px,${ly-oy}px) rotate(2deg)`;
+      const t=document.elementFromPoint(lx,ly);const s=t&&t.closest(o.target);
+      if(hot!==s){hot&&hot.classList.remove("hot");hot=s;hot&&hot.classList.add("hot")}})}
+  });
+  const end=e=>{
+    if(e.pointerId!==pid)return;pid=null;
+    if(raf){cancelAnimationFrame(raf);raf=0}
+    if(moved){
+      ghost&&ghost.remove();ghost=null;el.classList.remove("dragging");hot&&hot.classList.remove("hot");hot=null;
+      const t=document.elementFromPoint(e.clientX,e.clientY);
+      const s=t&&t.closest(o.target), p=t&&t.closest(o.pool);
+      if(s)o.drop(s);else if(p)o.back();
+    }else o.tap();
+  };
+  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+}
+
+/* ===== 序章：臺灣島的誕生 ===== */
+function loadPrologue(){
+  proP=0;eroded=false;proQ=0;riverFocus=false;quakeLevel=0;holdL=false;holdR=false;
+  $("lvTag").textContent="序章｜臺灣島的誕生";$("lvTag").style.background="#7a5c3e";
+  $("lvTitle").textContent="板塊擠壓與多元地形（課本 p.78–80）";
+  $("lvIntro").textContent="臺灣島位在菲律賓海板塊和歐亞板塊的交界處。一起來推推看，臺灣是怎麼浮出海面的？";
+  $("proPart").style.display="";$("sortPart").style.display="none";
+  $("proStep1").style.display="";$("proStep2").style.display="none";
+  $("rainBtn").style.display="none";$("toLabelBtn").style.display="none";$("pushRange").disabled=false;$("pushRange").value=0;
+  const grp=mode==="group";
+  $("pushRange").style.display=grp?"none":"";
+  $("pushTip").textContent=grp?"兩位組員各用一根手指，同時按住左右兩個按鈕，一起推才會動！":"拖曳右邊的板塊、拉滑桿，或按住下面任一個按鈕，都可以推。";
+  $("holdRow").style.display="";$("holdL").disabled=false;$("holdR").disabled=false;
+  document.querySelector("#proStep1 .push").style.display="";
+  $("proNote").textContent="大約 600 萬年前，菲律賓海板塊和歐亞板塊開始互相擠壓……";
+  [...$("stage").querySelectorAll(".zone")].forEach(z=>z.remove());
+  $("lblPool").style.display="";document.querySelector("#proStep2 .actions").style.display="";document.querySelector("#proStep2 .sub").style.display="";$("lblMsg").textContent="";
+  drawPro();drawMini();
+}
+let quakeLevel=0,holdL=false,holdR=false;
+const BX=560, BASE=292, SEA=250;
+// 陸地輪廓：關鍵點之間用餘弦平滑，樹和雪才能精準貼在山坡上
+function landPts(H){return [[300,BASE],[360,BASE-H*.25],[430,BASE-H],[470,BASE-H*.72],[500,BASE-H*.5],[575,BASE-H*.38],[640,BASE-H*.5],[690,BASE-H*.68],[740,BASE-H*.42],[800,BASE]]}
+function landY(x,H){const k=landPts(H);if(x<=k[0][0]||x>=k[k.length-1][0])return BASE;
+  for(let i=0;i<k.length-1;i++){const[a,b]=k[i],[c,d]=k[i+1];if(x>=a&&x<=c){const t=(1-Math.cos(Math.PI*(x-a)/(c-a)))/2;return b+(d-b)*t}}return BASE}
+function valleyFill(H){ // 中央山脈與海岸山脈之間的縱谷被泥沙填平
+  const L=landY(575,H)-12;let top="",bot="";const xs=[];
+  for(let x=500;x<=660;x+=3)if(landY(x,H)>L)xs.push(x);
+  if(!xs.length)return"";
+  xs.forEach(x=>top+=`${x},${L} `);xs.slice().reverse().forEach(x=>bot+=`${x},${landY(x,H)+1} `);
+  return `<polygon points="${top}${bot}" fill="#c9a86a" stroke="#a8874f" stroke-width="2"/>`}
+function landPath(H){let s=`M300 ${BASE}`;for(let x=300;x<=800;x+=5)s+=` L${x} ${landY(x,H).toFixed(1)}`;return s+" Z"}
+function bend(x,p){return p*55*Math.exp(-(((x-BX)/120)**2))}
+function strata(x0,x1,p){ // 板塊岩層：越靠交界越被擠彎
+  const cols=["#c58f5a","#b47c49","#d3a172","#a86e3e"], cols2=["#7f9c6b","#6e8b5c","#93ae7f","#627f51"];
+  const left=x1<=BX+1, C=left?cols:cols2, th=[0,35,70,105,140];let s="";
+  for(let i=0;i<4;i++){let top="",bot="";
+    for(let x=x0;x<=x1;x+=10){top+=`${x},${(300+th[i]-bend(x,p)*(1-i*.22)).toFixed(1)} `}
+    for(let x=x1;x>=x0;x-=10){bot+=`${x},${(i==3?440:300+th[i+1]-bend(x,p)*(1-(i+1)*.22)).toFixed(1)} `}
+    s+=`<polygon points="${top}${bot}" fill="${C[i]}"/>`}
+  return s}
+function drawPro(){
+  const p=proP, gap=(1-p)*230, H=p*210-(eroded?28:0), born=p>=1;
+  const lx1=BX-gap/2, rx0=BX+gap/2, cY=BASE-H;
+  // 1. 時間軸
+  const tl=`<g><rect x="30" y="18" width="330" height="10" rx="5" fill="#cfdbe4"/><rect x="30" y="18" width="${330*p}" height="10" rx="5" fill="#c46a1f"/>
+    <circle cx="${30+330*p}" cy="23" r="11" fill="#fff" stroke="#c46a1f" stroke-width="4"/>
+    <text x="30" y="52" font-size="15" fill="#4b564f" font-weight="700">600 萬年前</text><text x="360" y="52" font-size="15" fill="#4b564f" font-weight="700" text-anchor="end">現在</text></g>`;
+  // 5. 生命：雲、樹、雪、海浪
+  let life="";
+  if(born){
+    life+=`<g class="grow" style="animation-delay:.1s"><g><ellipse cx="0" cy="0" rx="46" ry="16" fill="#fff"/><ellipse cx="26" cy="-10" rx="30" ry="14" fill="#fff"/>
+      <animateTransform attributeName="transform" type="translate" values="420 86;470 86;420 86" dur="14s" repeatCount="indefinite"/></g>
+      <g><ellipse cx="0" cy="0" rx="38" ry="13" fill="#fff"/><ellipse cx="-20" cy="-8" rx="24" ry="11" fill="#fff"/>
+      <animateTransform attributeName="transform" type="translate" values="760 120;710 120;760 120" dur="17s" repeatCount="indefinite"/></g></g>`;
+    const trees=[335,350,372,392,455,480,520,545,610,628,655,712,735,760];
+    life+=`<g class="grow" style="animation-delay:.5s">`+trees.map((x,i)=>{const y=landY(x,H);if(y>SEA-6)return"";const s=10+(i%3)*3;
+      return `<path d="M${x} ${y-s*2.2} L${x-s} ${y+2} L${x+s} ${y+2} Z" fill="${i%2?"#3e7d4f":"#4f9160"}"/>`}).join("")+`</g>`;
+    let snow=`M${400} ${landY(400,H)}`;for(let x=400;x<=462;x+=3)snow+=` L${x} ${landY(x,H)}`;
+    life+=`<path class="grow" style="animation-delay:.9s" d="${snow} Z" fill="#fbfbf8" stroke="#e7eef3" stroke-width="2"/>`;
+    life+=`<g class="grow" style="animation-delay:.2s">${[[40,290],[820,980]].map(([a,b])=>{let d=`M${a} ${SEA+4}`;for(let x=a;x<=b;x+=40)d+=` q10 -8 20 0 q10 8 20 0`;
+      return `<path d="${d}" fill="none" stroke="#fff" stroke-width="3" opacity=".8"><animateTransform attributeName="transform" type="translate" values="0 0;-40 0;0 0" dur="3s" repeatCount="indefinite"/></path>`}).join("")}</g>`;
+  }
+  // 7. 侵蝕：雨、泥沙沖刷、堆積成平原
+  let ero="",sky="";
+  if(eroded){
+    sky+=`<ellipse cx="630" cy="34" rx="220" ry="24" fill="#b8c3cc"/>`;
+    sky+=Array.from({length:30},(_,i)=>{const x=430+i*14,y0=56+((i*37)%40);return `<line x1="${x}" y1="${y0}" x2="${x-6}" y2="${y0+18}" stroke="#4a90c8" stroke-width="3" stroke-linecap="round" opacity=".75"><animateTransform attributeName="transform" type="translate" values="0 0;-10 40;0 0" dur="${1.6+(i%4)*.25}s" repeatCount="indefinite"/></line>`}).join("");
+    [[430,330],[430,545],[690,605]].forEach(([a,b],i)=>{let d=`M${a} ${landY(a,H)+4}`;const st=a<b?6:-6;for(let x=a;st>0?x<=b:x>=b;x+=st)d+=` L${x} ${landY(x,H)+4}`;
+      ero+=`<path d="${d}" fill="none" stroke="#7a5a33" stroke-width="5" stroke-dasharray="10 12" stroke-linecap="round"><animate attributeName="stroke-dashoffset" values="0;-44" dur="2.6s" repeatCount="indefinite"/></path>`});
+    ero+=`<g class="grow" style="animation-delay:1.5s;animation-duration:3.5s"><path d="M250 ${SEA+8} Q300 ${SEA-12} 372 ${landY(372,H)} L372 ${SEA+8} Z" fill="#c9a86a" stroke="#a8874f" stroke-width="2"/>${valleyFill(H)}
+      <text x="200" y="${SEA-30}" font-size="16" font-weight="800" fill="#7a5a33" stroke="#fff" stroke-width="4" paint-order="stroke">泥沙堆積成平原</text>
+      <text x="575" y="${landY(575,H)-34}" font-size="15" font-weight="800" fill="#7a5a33" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">泥沙堆進縱谷，形成花東縱谷平原</text></g>`;
+    ero+=`<text class="grow" style="animation-delay:.8s;animation-duration:2s" x="380" y="${cY+44}" font-size="16" fill="#fff" font-weight="700" text-anchor="end" stroke="#2a5f86" stroke-width="4" paint-order="stroke">被侵蝕 ↘</text>`;
+  }
+  // 河川：從山地很快流進大海（坡度大、長度短）
+  let riv="";
+  if(born){
+    const rp=(a,b)=>{let d=`M${a} ${landY(a,H)+3}`;const st=a<b?5:-5;for(let x=a+st;st>0?x<=b:x>=b;x+=st)d+=` L${x} ${landY(x,H)+3}`;return d};
+    const w=riverFocus?8:4;
+    riv=[[418,300],[702,792]].map(([a,b])=>`<path d="${rp(a,b)}" fill="none" stroke="#2f78b0" stroke-width="${w}" stroke-linecap="round"/>
+      <path d="${rp(a,b)}" fill="none" stroke="#cfe9ff" stroke-width="${w-2}" stroke-linecap="round" stroke-dasharray="8 14"><animate attributeName="stroke-dashoffset" values="0;-44" dur="1.1s" repeatCount="indefinite"/></path>`).join("");
+    if(riverFocus)riv+=`<g class="grow"><text x="30" y="86" font-size="17" font-weight="900" fill="#2f78b0" stroke="#fff" stroke-width="5" paint-order="stroke">河川：坡度大、長度短</text>
+      <text x="30" y="108" font-size="15" font-weight="700" fill="#1f2a37" stroke="#fff" stroke-width="4" paint-order="stroke">從高山很快就流進大海，水不容易留住</text></g>`;
+  }
+  // 8. 玉富自行車道：腳踏車騎過板塊交界
+  let bike="";
+  if(born){const y=landY(575,H);
+    bike=`<g class="grow" style="animation-delay:1.3s"><g><circle cx="-9" cy="-7" r="7" fill="none" stroke="#1f2a37" stroke-width="2.5"/><circle cx="9" cy="-7" r="7" fill="none" stroke="#1f2a37" stroke-width="2.5"/>
+      <path d="M-9 -7 L-2 -16 L6 -16 L9 -7 M-2 -16 L0 -7 L-9 -7 M4 -20 L8 -20" stroke="#c46a1f" stroke-width="2.5" fill="none"/><circle cx="0" cy="-26" r="4" fill="#1f2a37"/>
+      <animateTransform attributeName="transform" type="translate" values="535 ${y};615 ${y};535 ${y}" dur="7s" repeatCount="indefinite"/></g>
+      <line x1="${BX}" y1="${y-34}" x2="${BX}" y2="${y+2}" stroke="#5a3b1c" stroke-width="2" stroke-dasharray="4 4"/>
+      <text x="${BX+40}" y="${y-92}" font-size="14" font-weight="800" fill="#1f2a37" stroke="#fff" stroke-width="4" paint-order="stroke">玉富自行車道：騎過板塊交界</text></g>`}
+  const hl=holdL?"#ffd27a":"#fff", hr=holdR?"#ffd27a":"#fff";
+  $("proSvg").innerHTML=`
+   <rect width="1000" height="440" fill="#e6f0f7"/>${tl}${sky}
+   ${strata(0,Math.round(lx1/10)*10,p)}${strata(Math.round(rx0/10)*10,1000,p)}
+   ${gap>2?`<rect x="${lx1}" y="250" width="${gap}" height="190" fill="#3d6f93"/>`:""}
+   <path d="${landPath(H)}" fill="#9a8a5c" stroke="#6b5c37" stroke-width="3"/>
+   ${life}${riv}
+   <rect x="0" y="${SEA}" width="1000" height="50" fill="#4f98cc" opacity=".5"/>${ero}
+   <line x1="0" y1="${SEA}" x2="1000" y2="${SEA}" stroke="#3a7fb2" stroke-width="2" stroke-dasharray="8 6"/>
+   <text x="20" y="${SEA-8}" font-size="18" fill="#2a5f86" font-weight="700">海平面</text>
+   ${born?`<path d="M${BX} ${300-bend(BX,1)} L${BX} 440" stroke="#5a3b1c" stroke-width="4" stroke-dasharray="10 6"/>`:""}
+   ${bike}
+   <g id="phPlate" style="cursor:grab">
+    <rect x="${rx0}" y="300" width="${1000-rx0}" height="140" fill="transparent"/>
+    ${!born?`<g transform="translate(${Math.min(900,rx0+110)},380)"><circle r="30" fill="${hr}" stroke="#2b6cb0" stroke-width="4"/><text y="9" font-size="26" font-weight="900" fill="#2b6cb0" text-anchor="middle">⇦</text></g>
+      <g transform="translate(${Math.max(100,lx1-110)},380)"><circle r="30" fill="${hl}" stroke="#2b6cb0" stroke-width="4"/><text y="9" font-size="26" font-weight="900" fill="#2b6cb0" text-anchor="middle">⇨</text></g>`:""}
+   </g>`;
+  $("proSvg").querySelector("#phPlate").onpointerdown=e=>{if(mode!=="group")pushStart(e)};
+}
+// 6. 俯視小地圖：臺灣輪廓跟著變大
+function drawMini(){
+  let m=$("miniMap");if(!m){m=document.createElement("div");m.id="miniMap";$("stage").appendChild(m)}
+  const s=.15+proP*.85;
+  m.innerHTML=`<svg viewBox="0 0 120 170" width="100%" height="100%" aria-label="從上往下看的臺灣輪廓"><rect width="120" height="170" rx="10" fill="#9cc7e4"/>
+   <g transform="translate(60 85) scale(${s.toFixed(3)}) translate(-46 -80)"><path d="M62 4 C72 8 76 20 74 32 C72 48 78 62 76 80 C74 98 68 114 60 130 C54 142 48 154 42 158 C38 148 32 134 26 120 C18 102 14 84 18 68 C22 52 32 38 42 24 C48 14 54 4 62 4Z" fill="${proP>=1?"#6f9a55":"#9a8a5c"}" stroke="#4a5d38" stroke-width="2"/></g>
+   <text x="60" y="164" font-size="12" text-anchor="middle" fill="#1f3a2e" font-weight="700">從上面看</text></svg>`;
+}
+let pushX=null,pushP0=0;
+function pushStart(e){if(proP>=1)return;pushX=e.clientX;pushP0=proP;e.target.setPointerCapture&&e.target.setPointerCapture(e.pointerId);
+  const w=$("proSvg").getBoundingClientRect().width;
+  const mv=ev=>{setPush(pushP0+(pushX-ev.clientX)/(w*0.23))};
+  const up=()=>{window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",up)};
+  window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);}
+let proRaf=0;
+function setPush(v){
+  if(proP>=1)return;
+  proP=Math.max(proP,Math.min(1,v)); // 只能往前推
+  $("pushRange").value=Math.round(proP*100);
+  const lv=proP>=1?4:Math.floor(proP/.25);
+  if(lv>quakeLevel){quakeLevel=lv;quake(lv)}
+  if(!proRaf)proRaf=requestAnimationFrame(()=>{proRaf=0;drawPro();drawMini();pushNote()});
+}
+$("pushRange").addEventListener("input",e=>{if(+e.target.value<proP*100){e.target.value=Math.round(proP*100);return}setPush(e.target.value/100)});
+// 1. 地震：畫面晃動＋震波
+function quake(lv){
+  const st=$("stage");st.classList.remove("quake");void st.offsetWidth;st.classList.add("quake");
+  let fx=$("quakeFx");if(!fx){fx=document.createElement("div");fx.id="quakeFx";st.appendChild(fx)}
+  fx.innerHTML=`<i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><b>地震！${lv>=4?"":"（板塊還在推擠）"}</b>`;
+  fx.classList.remove("on");void fx.offsetWidth;fx.classList.add("on");
+}
+// 4. 按住推：小組模式要兩人同時按住，個人模式按住任一個就能推
+let holdRaf=0,holdT=0;
+function holdLoop(t){
+  const can=mode==="group"?(holdL&&holdR):(holdL||holdR);
+  if(!holdL&&!holdR){holdRaf=0;drawPro();return}
+  if(can&&holdT)setPush(proP+(t-holdT)/1000*.13);
+  else if(!can&&!proRaf)proRaf=requestAnimationFrame(()=>{proRaf=0;drawPro()});
+  holdT=t;
+  if(mode==="group"&&!can)$("pushTip").textContent=holdL?"還差右邊！請另一位組員按住「推菲律賓海板塊」":"還差左邊！請另一位組員按住「推歐亞板塊」";
+  else if(mode==="group")$("pushTip").textContent="一起推！不要放手！";
+  holdRaf=proP>=1?0:requestAnimationFrame(holdLoop);
+}
+[["holdL",v=>holdL=v],["holdR",v=>holdR=v]].forEach(([id,set])=>{
+  const b=$(id);
+  b.addEventListener("pointerdown",e=>{if(proP>=1)return;e.preventDefault();b.setPointerCapture(e.pointerId);set(true);b.classList.add("on");holdT=0;if(!holdRaf)holdRaf=requestAnimationFrame(holdLoop)});
+  const off=()=>{set(false);b.classList.remove("on")};
+  b.addEventListener("pointerup",off);b.addEventListener("pointercancel",off);b.addEventListener("lostpointercapture",off);
+  b.addEventListener("contextmenu",e=>e.preventDefault());
+});
+function pushNote(){
+  const n=$("proNote");
+  if(proP<0.35)n.textContent="兩個板塊越靠越近，海底的岩層被擠得彎起來了……";
+  else if(proP<1)n.textContent="陸地慢慢浮出海面了！每推一段就會發生地震，繼續推！";
+  else{
+    $("pushRange").disabled=true;$("holdRow").style.display="none";holdL=holdR=false;
+    document.querySelector("#proStep1 .push").style.display="none"; // 島誕生後收起推擠提示
+    $("pushTip").textContent="";
+    n.innerHTML="臺灣島誕生了！板塊<b>至今仍持續推擠</b>，所以臺灣<b>地震頻繁</b>，中央山脈、海岸山脈也不斷隆起。花蓮的<b>玉富自行車道</b>就橫跨兩個板塊。可是山為什麼沒有一直變高呢？";
+    $("rainBtn").style.display="";
+  }
+}
+$("rainBtn").onclick=()=>{
+  eroded=true;drawPro();$("rainBtn").style.display="none";
+  $("proNote").innerHTML="<b>侵蝕作用</b>：大自然的風、雨水、河水和海浪，會破壞地表。臺灣的侵蝕作用很強烈，所以山脈才沒有明顯升高；被沖下來的泥沙，還會在山腳和縱谷堆積成平原，例如花東縱谷平原。（p.79 小學堂）";
+  setTimeout(()=>{$("toLabelBtn").style.display=""},4500); // 讓學生先看完侵蝕過程
+};
+$("toLabelBtn").onclick=()=>{
+  $("proStep1").style.display="none";$("proStep2").style.display="";
+  const st=$("stage");
+  PRO.labels.forEach((L,i)=>{const z=document.createElement("div");z.className="zone";z.dataset.i=i;
+    z.style.left=(L.x/10)+"%";z.style.top=(L.y/4.4)+"%";
+    z.addEventListener("click",e=>{if(e.target.closest(".lbl"))return;if(selLbl)placeLbl(selLbl,z)});st.appendChild(z)});
+  const pool=$("lblPool");pool.innerHTML="";
+  shuffle(PRO.labels.map((L,i)=>({t:L.t,i}))).forEach(it=>{
+    const b=document.createElement("div");b.className="lbl";b.textContent=it.t;b.dataset.idx=it.i;
+    makeDrag(b,{target:".zone",pool:".lblpool",locked:()=>b.classList.contains("locked"),
+      drop:z=>placeLbl(b,z),back:()=>lblBack(b),
+      tap:()=>{if(b.parentElement.classList.contains("zone")){lblBack(b);return}
+        if(selLbl===b){b.classList.remove("sel");selLbl=null}else{selLbl&&selLbl.classList.remove("sel");selLbl=b;b.classList.add("sel")}}});
+    pool.appendChild(b)});
+  $("lblMsg").textContent="";lblUpdate();
+  $("stage").scrollIntoView({behavior:"smooth",block:"start"});
+};
+function zoneLbl(z){return z.querySelector(".lbl")}
+function placeLbl(b,z){
+  if(b.classList.contains("locked"))return;
+  const old=zoneLbl(z);if(old===b)return;
+  if(old){if(old.classList.contains("locked"))return;$("lblPool").appendChild(old)}
+  z.appendChild(b);z.classList.remove("bad","ok");b.classList.remove("sel");selLbl=null;lblUpdate();
+}
+function lblBack(b){if(b.classList.contains("locked"))return;$("lblPool").appendChild(b);b.classList.remove("sel");selLbl=null;lblUpdate()}
+function lblUpdate(){$("lblCheck").disabled=[...document.querySelectorAll(".zone")].some(z=>!zoneLbl(z))}
+$("lblCheck").onclick=()=>{
+  const r=res[0];let all=true;
+  document.querySelectorAll(".zone").forEach(z=>{const b=zoneLbl(z);const ok=+b.dataset.idx===+z.dataset.i;
+    z.classList.remove("ok","bad");void z.offsetWidth;z.classList.add(ok?"ok":"bad");if(ok)b.classList.add("locked");else all=false});
+  if(all){lblDone();return}
+  r.errors++;
+  if(r.errors>=3){$("lblMsg").className="msg bad";$("lblMsg").textContent="沒關係，看看正確的位置，記住它！";
+    setTimeout(()=>{const ls=[...document.querySelectorAll(".lbl")];document.querySelectorAll(".zone").forEach(z=>{const b=ls.find(x=>+x.dataset.idx===+z.dataset.i);z.appendChild(b);b.classList.add("locked");z.classList.remove("bad");z.classList.add("ok")});lblDone()},900);return}
+  $("lblMsg").className="msg bad";$("lblMsg").textContent=`紅色框框不對喔！看看課本 p.79 的圖（已錯 ${r.errors} 次）`;
+  setTimeout(()=>document.querySelectorAll(".zone.bad").forEach(z=>{const b=zoneLbl(z);b&&$("lblPool").appendChild(b);z.classList.remove("bad")}),900);
+  setTimeout(lblUpdate,950);
+};
+function lblDone(){
+  const r=res[0];r.sort=lblPts(r.errors);
+  $("lblMsg").className="msg ok";$("lblMsg").innerHTML=`標示完成！<span class="score-pop">+${r.sort} 分</span>`;
+  $("lblCheck").disabled=true;updateScore();
+  setTimeout(()=>{$("lblPool").style.display="none";document.querySelector("#proStep2 .actions").style.display="none";document.querySelector("#proStep2 .sub").style.display="none";showThink()},700);
+}
+
+/* ===== 想一想 ===== */
+function curQ(){return cur===0?PRO.qs[proQ]:LEVELS[cur-1]}
+function showThink(){
+  riverFocus=(cur===0&&proQ===1);if(cur===0)drawPro();
+  const Q=curQ();$("thinkPart").style.display="";
+  $("qText").textContent=(cur===0?`（${proQ+1}/2）`:"")+Q.q;
+  $("thinkMsg").textContent="";$("thinkMsg").className="msg";$("nextBtn").style.display="none";
+  const box=$("opts");box.innerHTML="";
+  shuffle(Q.opts.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o.t;
+    b.onclick=()=>answer(b,o.i);box.appendChild(b)});
+  tries=0;
+  $("thinkPart").scrollIntoView({behavior:"smooth",block:"start"});
+}
+let tries=0;
+function answer(btn,i){
+  const Q=curQ(),r=res[cur];if(r.done||btn.disabled)return;
+  tries++;r.thinkTries++;
+  const full=cur===0?2:8, half=cur===0?1:4;
+  if(i===Q.ans){btn.classList.add("ok");const pts=tries===1?full:tries===2?half:0;r.think+=pts;
+    qDone(`答對了！<span class="score-pop">+${pts} 分</span>`);return}
+  btn.classList.add("bad");btn.disabled=true;
+  if(tries>=2){[...$("opts").children].forEach(b=>{if(b.textContent===Q.opts[Q.ans])b.classList.add("ok");b.disabled=true});
+    qDone("正確答案已標出來，記下來喔！",true)}
+  else{$("thinkMsg").className="msg bad";$("thinkMsg").textContent=`再想一次，答對還有 ${half} 分！`}
+}
+function qDone(html,bad){
+  [...$("opts").children].forEach(b=>b.disabled=true);
+  $("thinkMsg").className="msg "+(bad?"bad":"ok");$("thinkMsg").innerHTML=html;
+  if(cur===0&&proQ<PRO.qs.length-1){$("nextBtn").textContent="下一題 ▶";$("nextBtn").style.display="";updateScore();return}
+  res[cur].done=true;
+  $("nextBtn").textContent=cur<LEVELS.length?"下一關 ▶":"看成績 ▶";$("nextBtn").style.display="";updateScore();drawJourney();
+}
+$("nextBtn").onclick=()=>{
+  if(cur===0&&!res[0].done){proQ++;showThink();return}
+  if(cur<LEVELS.length){cur++;loadLevel();ping();window.scrollTo(0,0)}else finish(false)};
+function updateScore(){$("scoreChip").textContent=`${total()} 分`}
+
+/* ===== 地形關：檢查排序 ===== */
+$("checkBtn").onclick=()=>{
+  const r=res[cur];let allOk=true;
+  document.querySelectorAll(".slot").forEach(s=>{const c=slotCard(s);const ok=+c.dataset.idx===+s.dataset.i;
+    s.classList.remove("ok","bad");void s.offsetWidth;s.classList.add(ok?"ok":"bad");if(ok)c.classList.add("locked");else allOk=false});
+  if(allOk){sortDone();return}
+  r.errors++;
+  if(r.errors>=3){
+    $("sortMsg").className="msg bad";$("sortMsg").textContent="沒關係，看看正確的順序，記住它！";
+    setTimeout(()=>{revealAll();sortDone()},900);return;
+  }
+  $("sortMsg").className="msg bad";$("sortMsg").textContent=`紅色格子不對喔！再想想時間的先後（已錯 ${r.errors} 次）`;
+  setTimeout(()=>document.querySelectorAll(".slot.bad").forEach(s=>{const c=slotCard(s);c&&$("pool").appendChild(c);updateCheck()}),900);
+};
+function revealAll(){
+  const cards=[...document.querySelectorAll("#sortPart .card")];
+  document.querySelectorAll(".slot").forEach(s=>{const c=cards.find(x=>+x.dataset.idx===+s.dataset.i);s.appendChild(c);c.classList.add("locked");s.classList.remove("bad");s.classList.add("ok")});
+}
+$("hintBtn").onclick=()=>{
+  const r=res[cur];if(r.hint)return;
+  ask("使用提示？","會幫你放好一張正確的卡片，這關排序分數 -2 分。",()=>{
+    r.hint=true;$("hintBtn").disabled=true;
+    const slots=[...document.querySelectorAll(".slot")];
+    const s=slots.find(x=>!slotCard(x)||!slotCard(x).classList.contains("locked")&&+slotCard(x).dataset.idx!==+x.dataset.i)||slots[0];
+    const c=[...document.querySelectorAll("#sortPart .card")].find(x=>+x.dataset.idx===+s.dataset.i);
+    const old=slotCard(s);if(old&&old!==c)$("pool").appendChild(old);
+    s.appendChild(c);c.classList.add("locked");s.classList.add("ok");updateCheck();
+  });
+};
+function sortDone(){
+  const r=res[cur];r.sort=sortPts(r.errors,r.hint);
+  $("sortMsg").className="msg ok";$("sortMsg").innerHTML=`排序完成！<span class="score-pop">+${r.sort} 分</span>`;
+  $("checkBtn").disabled=true;$("hintBtn").disabled=true;updateScore();
+  setTimeout(()=>{$("pool").style.display="none";document.querySelector("#sortPart .sub").style.display="none";document.querySelector("#sortPart .actions").style.display="none";showThink()},700);
+}
+
+/* ===== 提早交卷 ===== */
+$("earlyBtn").onclick=()=>ask("確定提早交卷？","已完成的關卡會計分，沒完成的關卡算 0 分。",()=>finish(true));
+
+
+/* ===== 即時進度：開始、換關、每 15 秒、交卷時回報給老師 ===== */
+let hbId=null;
+function ping(fin,early){
+  if(!GAS_URL||!player.cls)return;
+  const doneN=res.filter(r=>r&&r.done).length, err=res.reduce((a,r)=>a+(r?r.errors:0),0);
+  const p={type:"progress",cls:player.cls,seat:player.seat,group:player.group||"",members:player.members||[],
+    mode:mode==="big"?"大螢幕":mode==="group"?"小組":"個人",level:cur,levelName:NAMES[cur]||"",doneN,score:total(),errors:err,sec:elapsed(),finished:!!fin,early:!!early};
+  try{fetch(GAS_URL,{method:"POST",mode:"no-cors",keepalive:true,body:JSON.stringify(p)}).catch(()=>{})}catch(e){}
+}
+/* ===== 結果與回傳 ===== */
+function badge(s){return s>=90?"地形大師":s>=75?"土地規劃師":s>=60?"見習探險家":"再挑戰一次！"}
+function finish(early){
+  finished=true;clearInterval(timerId);clearInterval(hbId);ping(true,early);
+  const sec=elapsed(),sc=total(),doneN=res.filter(r=>r&&r.done).length;
+  $("rWho").textContent=$("who").textContent;$("rScore").textContent=sc+" 分";$("rBadge").textContent=badge(sc);
+  $("rTime").textContent=`用時 ${Math.floor(sec/60)} 分 ${sec%60} 秒｜完成 ${doneN}/6 關${early?"（提早交卷）":""}`;
+  let h="<tr><th>關卡</th><th>排序／標示</th><th>想一想</th><th>錯誤次數</th><th>提示</th><th>小計</th></tr>";
+  NAMES.forEach((n,i)=>{const r=res[i];h+=`<tr><td>${i===0?"序章 臺灣島誕生":i+". "+n}</td>`+(r&&r.done?`<td>${r.sort}／${i===0?6:10}</td><td>${r.think}／${i===0?4:8}</td><td>${r.errors}</td><td>${r.hint?"有":"—"}</td><td><b>${r.sort+r.think}</b>／${MAXS[i]}</td>`:`<td colspan="5">未完成</td>`)+"</tr>"});
+  $("rTable").innerHTML=h;
+  let v="<tr><th>地形</th><th>案例</th><th>早期利用</th><th>發展轉型</th><th>永續經營</th></tr>";
+  LEVELS.forEach(L=>{v+=`<tr><td><b>${L.key}</b></td><td>${L.place}</td>${L.cards.map(c=>`<td class="l">${c}</td>`).join("")}</tr>`});
+  $("reviewTable").innerHTML=v;
+  show("result");
+  lastPayload={tool:TOOL_ID,cls:player.cls,seat:player.seat,mode:(mode==="big"?"大螢幕":mode==="group"?"小組":"個人")+(document.body.classList.contains("is3d")?"・3D":""),group:player.group||"",members:player.members||[],total:sc,durationSec:sec,early:!!early,completed:doneN,
+    levels:NAMES.map((n,i)=>{const r=res[i];return {name:n,sort:r&&r.done?r.sort:0,think:r&&r.done?r.think:0,errors:r?r.errors:0,hint:!!(r&&r.hint),done:!!(r&&r.done)}}),
+    clientTime:new Date().toISOString()};
+  send(lastPayload);
+}
+function send(p){
+  const st=$("sendStatus");$("resendBtn").style.display="none";
+  if(!GAS_URL){st.style.color="var(--muted)";st.textContent="（尚未設定後台網址，請截圖給老師）";savePending(p);return}
+  st.style.color="var(--muted)";st.textContent="成績傳送中…";
+  fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})
+   .then(r=>r.json()).then(j=>{if(!j.ok)throw 0;st.style.color="var(--ok)";st.textContent="✅ 成績已傳給老師";clearPending()})
+   .catch(()=>{st.style.color="var(--bad)";st.textContent="⚠️ 傳送失敗，請按重新傳送或截圖給老師";$("resendBtn").style.display="";savePending(p)});
+}
+$("resendBtn").onclick=()=>lastPayload&&send(lastPayload);
+function savePending(p){try{localStorage.setItem(TOOL_ID+"-pending",JSON.stringify(p))}catch(e){}}
+function clearPending(){try{localStorage.removeItem(TOOL_ID+"-pending")}catch(e){}}
+$("againBtn").onclick=()=>{
+  $("lblPool").style.display="";document.querySelector("#proStep2 .actions").style.display="";document.querySelector("#proStep2 .sub").style.display="";
+  show("login")};
+// 上次沒傳成功的成績，開頁時自動補傳
+try{const p=localStorage.getItem(TOOL_ID+"-pending");if(p&&GAS_URL){const o=JSON.parse(p);fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(r=>r.json()).then(j=>j.ok&&clearPending()).catch(()=>{})}}catch(e){}
+
+/* ===== 對話框 ===== */
+function ask(title,text,yes){$("mTitle").textContent=title;$("mText").textContent=text;$("modal").classList.add("on");
+  $("mYes").onclick=()=>{$("modal").classList.remove("on");yes()};$("mNo").onclick=()=>$("modal").classList.remove("on")}
+
+drawJourney();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ===== 3D 序章（真實地形版）：剖面＝北緯 23.3° 玉里附近的真實地形；整座臺灣＝內政部 DEM ===== */
+(function(){
+  let ok=false;
+  try{const c=document.createElement("canvas");ok=!!(window.THREE&&THREE.OrbitControls&&(c.getContext("webgl")||c.getContext("experimental-webgl")))}catch(e){ok=false}
+  if(!ok){console.log("3D 不可用，序章改用 2D");window.__no3d=true;return}
+
+  const META={"boundary":[[1488.6,2120.5],[1621.7,2080.4],[1876.9,1938.7],[2154.0,1847.7],[2375.5,1807.3],[2652.6,1695.2],[2951.6,1623.8],[3206.3,1521.2],[3593.8,1418.2]],"seapts":{"歐亞板塊":[2041.0,571.7],"菲律賓海板塊":[2816.9,2239.2]},"grid":[4050,2567],"cell":100,"hmap":[506,320],"hstep":8,"tex":[2025,1283],"labels":{"中央山脈":[1877.6,1551.3],"雪山山脈":[1102.3,1672.6],"玉山":[2187.7,1425.9],"海岸山脈":[2430.6,1909.8],"花東縱谷":[2098.6,1857.8],"嘉南平原":[2374.2,753.8],"屏東平原":[3128.1,1007.2],"臺北盆地":[437.0,1994.5],"桃園台地":[548.6,1671.8],"宜蘭平原":[845.6,2249.1],"玉富自行車道":[2430.9,1797.2]},"rivers":{"淡水河":[[1105.5,1757.5],[1101.5,1765.5],[1093.5,1773.5],[1085.5,1777.5],[1077.5,1781.5],[1069.5,1781.5],[1061.5,1785.5],[1053.5,1789.5],[1045.5,1797.5],[1037.5,1801.5],[1029.5,1809.5],[1021.5,1813.5],[1021.5,1821.5],[1013.5,1825.5],[1005.5,1829.5],[997.5,1825.5],[989.5,1821.5],[981.5,1817.5],[973.5,1817.5],[969.5,1809.5],[965.5,1801.5],[957.5,1793.5],[949.5,1785.5],[941.5,1789.5],[933.5,1781.5],[925.5,1781.5],[917.5,1777.5],[909.5,1769.5],[909.5,1761.5],[901.5,1757.5],[893.5,1757.5],[885.5,1761.5],[877.5,1765.5],[869.5,1773.5],[873.5,1781.5],[877.5,1789.5],[873.5,1797.5],[865.5,1805.5],[861.5,1813.5],[861.5,1821.5],[861.5,1829.5],[853.5,1837.5],[853.5,1845.5],[845.5,1853.5],[837.5,1853.5],[829.5,1853.5],[821.5,1845.5],[817.5,1837.5],[809.5,1837.5],[801.5,1829.5],[793.5,1833.5],[785.5,1829.5],[777.5,1825.5],[773.5,1833.5],[765.5,1833.5],[757.5,1829.5],[749.5,1833.5],[741.5,1837.5],[733.5,1837.5],[725.5,1841.5],[717.5,1841.5],[709.5,1837.5],[709.5,1829.5],[705.5,1821.5],[709.5,1813.5],[713.5,1805.5],[713.5,1797.5],[709.5,1789.5],[705.5,1781.5],[705.5,1773.5],[701.5,1765.5],[697.5,1757.5],[697.5,1749.5],[697.5,1741.5],[705.5,1737.5],[709.5,1729.5],[705.5,1721.5],[697.5,1717.5],[689.5,1725.5],[681.5,1729.5],[673.5,1733.5],[665.5,1737.5],[657.5,1745.5],[649.5,1745.5],[641.5,1749.5],[633.5,1749.5],[625.5,1753.5],[617.5,1757.5],[609.5,1765.5],[601.5,1773.5],[593.5,1781.5],[589.5,1789.5],[581.5,1793.5],[573.5,1801.5],[573.5,1809.5],[565.5,1817.5],[557.5,1825.5],[549.5,1833.5],[541.5,1841.5],[541.5,1849.5],[533.5,1857.5],[529.5,1865.5],[529.5,1873.5],[529.5,1881.5],[529.5,1889.5],[525.5,1897.5],[517.5,1905.5],[509.5,1909.5],[501.5,1909.5],[493.5,1909.5],[485.5,1913.5],[477.5,1913.5],[469.5,1917.5],[461.5,1925.5],[453.5,1933.5],[449.5,1941.5],[449.5,1949.5],[445.5,1957.5],[441.5,1965.5],[433.5,1973.5],[425.5,1981.5],[417.5,1981.5],[409.5,1981.5],[401.5,1977.5],[393.5,1973.5],[385.5,1965.5],[381.5,1957.5],[377.5,1949.5],[377.5,1941.5],[369.5,1937.5],[361.5,1933.5],[353.5,1929.5],[345.5,1929.5],[337.5,1925.5],[329.5,1921.5],[321.5,1917.5],[313.5,1909.5],[305.5,1901.5],[301.5,1893.5],[293.5,1885.5],[289.5,1877.5],[289.5,1877.5]],"濁水溪":[[1473.5,1769.5],[1481.5,1773.5],[1489.5,1773.5],[1497.5,1769.5],[1493.5,1761.5],[1497.5,1753.5],[1493.5,1745.5],[1501.5,1737.5],[1501.5,1729.5],[1501.5,1721.5],[1497.5,1713.5],[1497.5,1705.5],[1501.5,1697.5],[1505.5,1689.5],[1509.5,1681.5],[1509.5,1673.5],[1517.5,1669.5],[1525.5,1669.5],[1533.5,1661.5],[1541.5,1661.5],[1549.5,1657.5],[1557.5,1649.5],[1565.5,1645.5],[1573.5,1637.5],[1577.5,1629.5],[1577.5,1621.5],[1577.5,1613.5],[1585.5,1609.5],[1593.5,1609.5],[1601.5,1609.5],[1609.5,1609.5],[1617.5,1609.5],[1625.5,1605.5],[1633.5,1601.5],[1637.5,1593.5],[1633.5,1585.5],[1629.5,1577.5],[1633.5,1569.5],[1637.5,1561.5],[1645.5,1553.5],[1653.5,1545.5],[1661.5,1545.5],[1669.5,1541.5],[1677.5,1541.5],[1685.5,1537.5],[1693.5,1533.5],[1693.5,1525.5],[1697.5,1517.5],[1705.5,1513.5],[1713.5,1517.5],[1721.5,1517.5],[1729.5,1517.5],[1737.5,1513.5],[1745.5,1505.5],[1753.5,1509.5],[1761.5,1505.5],[1769.5,1509.5],[1777.5,1501.5],[1785.5,1505.5],[1793.5,1501.5],[1801.5,1505.5],[1809.5,1501.5],[1813.5,1493.5],[1817.5,1485.5],[1821.5,1477.5],[1829.5,1477.5],[1833.5,1469.5],[1829.5,1461.5],[1825.5,1453.5],[1825.5,1445.5],[1829.5,1437.5],[1833.5,1429.5],[1833.5,1421.5],[1833.5,1413.5],[1833.5,1405.5],[1829.5,1397.5],[1825.5,1389.5],[1829.5,1381.5],[1837.5,1373.5],[1833.5,1365.5],[1837.5,1357.5],[1841.5,1349.5],[1841.5,1341.5],[1833.5,1333.5],[1833.5,1325.5],[1825.5,1317.5],[1817.5,1313.5],[1809.5,1309.5],[1801.5,1301.5],[1801.5,1293.5],[1801.5,1285.5],[1801.5,1277.5],[1805.5,1269.5],[1805.5,1261.5],[1801.5,1253.5],[1801.5,1245.5],[1801.5,1237.5],[1801.5,1229.5],[1801.5,1221.5],[1797.5,1213.5],[1793.5,1205.5],[1789.5,1197.5],[1789.5,1189.5],[1793.5,1181.5],[1801.5,1173.5],[1809.5,1165.5],[1817.5,1161.5],[1821.5,1153.5],[1829.5,1145.5],[1837.5,1137.5],[1841.5,1129.5],[1841.5,1121.5],[1841.5,1113.5],[1841.5,1105.5],[1837.5,1097.5],[1837.5,1089.5],[1837.5,1081.5],[1833.5,1073.5],[1833.5,1065.5],[1829.5,1057.5],[1825.5,1049.5],[1821.5,1041.5],[1817.5,1033.5],[1817.5,1025.5],[1817.5,1017.5],[1817.5,1009.5],[1821.5,1001.5],[1821.5,993.5],[1821.5,985.5],[1821.5,977.5],[1817.5,969.5],[1817.5,961.5],[1813.5,953.5],[1817.5,945.5],[1809.5,937.5],[1805.5,929.5],[1805.5,921.5],[1805.5,913.5],[1801.5,905.5],[1797.5,897.5],[1797.5,889.5],[1789.5,881.5],[1785.5,873.5],[1781.5,865.5],[1781.5,857.5],[1785.5,849.5],[1789.5,841.5],[1785.5,833.5],[1785.5,825.5],[1785.5,817.5],[1789.5,809.5],[1789.5,801.5],[1789.5,793.5],[1793.5,785.5],[1789.5,777.5],[1789.5,769.5],[1793.5,761.5],[1793.5,753.5],[1785.5,745.5],[1785.5,737.5],[1781.5,729.5],[1777.5,721.5],[1773.5,713.5],[1765.5,705.5],[1757.5,697.5],[1749.5,689.5],[1741.5,681.5],[1741.5,681.5]],"高屏溪":[[2173.5,1489.5],[2177.5,1481.5],[2181.5,1473.5],[2189.5,1469.5],[2193.5,1477.5],[2197.5,1485.5],[2201.5,1477.5],[2205.5,1469.5],[2213.5,1469.5],[2221.5,1465.5],[2229.5,1461.5],[2237.5,1457.5],[2245.5,1461.5],[2253.5,1453.5],[2261.5,1445.5],[2269.5,1441.5],[2277.5,1437.5],[2281.5,1429.5],[2281.5,1421.5],[2281.5,1413.5],[2285.5,1405.5],[2289.5,1397.5],[2297.5,1389.5],[2305.5,1385.5],[2313.5,1385.5],[2321.5,1381.5],[2329.5,1381.5],[2337.5,1389.5],[2345.5,1389.5],[2353.5,1385.5],[2361.5,1381.5],[2369.5,1381.5],[2369.5,1373.5],[2377.5,1365.5],[2373.5,1357.5],[2377.5,1349.5],[2381.5,1341.5],[2381.5,1333.5],[2381.5,1325.5],[2377.5,1317.5],[2381.5,1309.5],[2385.5,1301.5],[2393.5,1293.5],[2401.5,1293.5],[2409.5,1289.5],[2417.5,1285.5],[2425.5,1281.5],[2433.5,1281.5],[2441.5,1277.5],[2449.5,1273.5],[2457.5,1269.5],[2465.5,1265.5],[2473.5,1269.5],[2481.5,1265.5],[2485.5,1257.5],[2493.5,1253.5],[2501.5,1245.5],[2509.5,1241.5],[2517.5,1237.5],[2525.5,1241.5],[2533.5,1233.5],[2541.5,1225.5],[2549.5,1217.5],[2549.5,1209.5],[2557.5,1201.5],[2561.5,1193.5],[2565.5,1185.5],[2573.5,1177.5],[2581.5,1177.5],[2589.5,1173.5],[2585.5,1165.5],[2593.5,1157.5],[2601.5,1149.5],[2609.5,1153.5],[2617.5,1153.5],[2625.5,1145.5],[2633.5,1141.5],[2641.5,1133.5],[2649.5,1133.5],[2657.5,1129.5],[2661.5,1121.5],[2669.5,1117.5],[2677.5,1121.5],[2685.5,1121.5],[2693.5,1125.5],[2701.5,1117.5],[2697.5,1109.5],[2701.5,1101.5],[2709.5,1097.5],[2717.5,1101.5],[2725.5,1101.5],[2733.5,1105.5],[2741.5,1109.5],[2749.5,1109.5],[2757.5,1105.5],[2765.5,1105.5],[2773.5,1109.5],[2781.5,1109.5],[2789.5,1109.5],[2797.5,1105.5],[2805.5,1101.5],[2813.5,1101.5],[2821.5,1101.5],[2829.5,1097.5],[2837.5,1097.5],[2845.5,1089.5],[2849.5,1081.5],[2857.5,1073.5],[2861.5,1065.5],[2865.5,1057.5],[2869.5,1049.5],[2873.5,1041.5],[2877.5,1033.5],[2885.5,1025.5],[2893.5,1017.5],[2901.5,1013.5],[2909.5,1005.5],[2917.5,997.5],[2921.5,989.5],[2929.5,981.5],[2933.5,973.5],[2933.5,965.5],[2933.5,957.5],[2937.5,949.5],[2941.5,941.5],[2945.5,933.5],[2945.5,925.5],[2949.5,917.5],[2957.5,909.5],[2965.5,905.5],[2973.5,909.5],[2981.5,909.5],[2989.5,909.5],[2997.5,913.5],[3005.5,909.5],[3013.5,909.5],[3021.5,909.5],[3029.5,909.5],[3037.5,909.5],[3045.5,901.5],[3053.5,893.5],[3061.5,889.5],[3069.5,885.5],[3077.5,885.5],[3085.5,889.5],[3093.5,889.5],[3101.5,893.5],[3109.5,893.5],[3117.5,893.5],[3125.5,893.5],[3133.5,889.5],[3141.5,889.5],[3149.5,893.5],[3157.5,893.5],[3165.5,893.5],[3173.5,897.5],[3181.5,897.5],[3189.5,897.5],[3197.5,897.5],[3205.5,893.5],[3213.5,893.5],[3221.5,889.5],[3229.5,881.5],[3237.5,877.5],[3245.5,873.5],[3253.5,869.5],[3261.5,873.5],[3269.5,873.5],[3277.5,873.5],[3285.5,873.5],[3285.5,873.5]],"秀姑巒溪":[[2353.5,1533.5],[2345.5,1541.5],[2337.5,1545.5],[2329.5,1541.5],[2321.5,1549.5],[2321.5,1557.5],[2313.5,1561.5],[2305.5,1565.5],[2297.5,1569.5],[2289.5,1573.5],[2281.5,1577.5],[2273.5,1581.5],[2269.5,1589.5],[2273.5,1597.5],[2277.5,1605.5],[2285.5,1605.5],[2293.5,1613.5],[2293.5,1621.5],[2289.5,1629.5],[2285.5,1637.5],[2289.5,1645.5],[2297.5,1653.5],[2305.5,1661.5],[2309.5,1669.5],[2313.5,1677.5],[2317.5,1685.5],[2317.5,1693.5],[2325.5,1693.5],[2333.5,1701.5],[2341.5,1705.5],[2341.5,1713.5],[2345.5,1721.5],[2349.5,1729.5],[2357.5,1729.5],[2365.5,1733.5],[2373.5,1737.5],[2381.5,1741.5],[2385.5,1749.5],[2381.5,1757.5],[2377.5,1765.5],[2373.5,1773.5],[2365.5,1781.5],[2357.5,1789.5],[2349.5,1797.5],[2341.5,1805.5],[2333.5,1809.5],[2325.5,1813.5],[2317.5,1813.5],[2309.5,1817.5],[2301.5,1817.5],[2293.5,1817.5],[2285.5,1817.5],[2277.5,1821.5],[2269.5,1829.5],[2261.5,1829.5],[2253.5,1829.5],[2245.5,1825.5],[2237.5,1825.5],[2229.5,1833.5],[2221.5,1837.5],[2213.5,1841.5],[2205.5,1845.5],[2197.5,1853.5],[2189.5,1861.5],[2181.5,1869.5],[2173.5,1877.5],[2165.5,1885.5],[2165.5,1893.5],[2173.5,1901.5],[2173.5,1909.5],[2165.5,1909.5],[2157.5,1909.5],[2153.5,1917.5],[2161.5,1925.5],[2161.5,1933.5],[2165.5,1941.5],[2169.5,1949.5],[2177.5,1945.5],[2185.5,1949.5],[2185.5,1957.5],[2185.5,1965.5],[2189.5,1973.5],[2197.5,1981.5],[2197.5,1981.5]],"卑南溪":[[2637.5,1365.5],[2637.5,1373.5],[2637.5,1381.5],[2633.5,1389.5],[2625.5,1389.5],[2617.5,1397.5],[2609.5,1397.5],[2605.5,1405.5],[2597.5,1413.5],[2589.5,1421.5],[2589.5,1429.5],[2597.5,1437.5],[2597.5,1445.5],[2597.5,1453.5],[2597.5,1461.5],[2597.5,1469.5],[2593.5,1477.5],[2585.5,1481.5],[2577.5,1485.5],[2569.5,1493.5],[2565.5,1501.5],[2561.5,1509.5],[2569.5,1517.5],[2569.5,1525.5],[2569.5,1533.5],[2573.5,1541.5],[2573.5,1549.5],[2577.5,1557.5],[2581.5,1565.5],[2581.5,1573.5],[2585.5,1581.5],[2585.5,1589.5],[2577.5,1593.5],[2569.5,1585.5],[2561.5,1593.5],[2557.5,1601.5],[2557.5,1609.5],[2557.5,1617.5],[2561.5,1625.5],[2565.5,1633.5],[2569.5,1641.5],[2573.5,1649.5],[2581.5,1657.5],[2589.5,1665.5],[2597.5,1669.5],[2605.5,1669.5],[2613.5,1669.5],[2621.5,1669.5],[2629.5,1673.5],[2637.5,1673.5],[2645.5,1669.5],[2653.5,1665.5],[2661.5,1657.5],[2669.5,1649.5],[2677.5,1641.5],[2685.5,1641.5],[2693.5,1641.5],[2701.5,1641.5],[2709.5,1641.5],[2717.5,1641.5],[2725.5,1641.5],[2733.5,1641.5],[2741.5,1641.5],[2749.5,1641.5],[2757.5,1645.5],[2765.5,1649.5],[2773.5,1649.5],[2777.5,1641.5],[2781.5,1633.5],[2789.5,1625.5],[2797.5,1621.5],[2805.5,1621.5],[2813.5,1617.5],[2821.5,1617.5],[2829.5,1617.5],[2837.5,1621.5],[2845.5,1625.5],[2853.5,1621.5],[2861.5,1617.5],[2869.5,1613.5],[2877.5,1609.5],[2885.5,1605.5],[2893.5,1601.5],[2901.5,1601.5],[2909.5,1601.5],[2917.5,1605.5],[2925.5,1613.5],[2933.5,1613.5],[2941.5,1617.5],[2949.5,1621.5],[2957.5,1629.5],[2961.5,1637.5],[2965.5,1645.5],[2969.5,1649.5]]},"band":{"r0":1977,"c0":488,"rows":399,"cols":1861,"hmap":[133,620],"step":3,"bcol":[1408.7,1335.3],"labels":{"中央山脈":[-99.4,1063.3],"雪山山脈":[-874.7,1184.6],"玉山":[210.7,937.9],"海岸山脈":[453.6,1421.8],"花東縱谷":[121.6,1369.8],"嘉南平原":[397.2,265.8],"屏東平原":[1151.1,519.2],"臺北盆地":[-1540.0,1506.5],"桃園台地":[-1428.4,1183.8],"宜蘭平原":[-1131.4,1761.1],"玉富自行車道":[453.9,1309.2]}},"source":"內政部 20m DTM（政府資料開放授權條款），樂山管制區以 Copernicus GLO-30 補值"};
+  const draw2D=drawPro,mini2D=drawMini,quake2D=quake;
+  const stage=$("stage");
+  // ---------- 資料載入 ----------
+  function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(src);im.src=src})}
+  function decodeH(im){const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const g=c.getContext("2d");g.drawImage(im,0,0);
+    const d=g.getImageData(0,0,c.width,c.height).data,n=c.width*c.height,z=new Float32Array(n),b=new Float32Array(n);
+    for(let i=0;i<n;i++){z[i]=((d[i*4]<<8)+d[i*4+1])/5-5000;b[i]=d[i*4+2]/255}return {w:c.width,h:c.height,z,b}}
+  const DATA={};let dataOK=false,dataErr=false;
+  const ready=Promise.all([loadImg("band_h.png"),loadImg("tw_h.png")]).then(([a,b])=>{DATA.band=decodeH(a);DATA.tw=decodeH(b);dataOK=true}).catch(e=>{dataErr=true;console.log("地形資料載入失敗",e)});
+
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+  const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+
+  let R,scene,cam,ctrl,canvas,inited=false,dirty=true,locked=false,view="side",viewTo=null;
+  let BG,TG; // 剖面組、整島組
+  const B={},T={};
+  let lastRiver=false,bornAt=0,eroAt=0,ero=0,lastEroded=false,shakeT=0,rise=0,riseAt=0,autoIsland=false;
+  let rings=[],trees,treeData=[],clouds,rain,silt,bike,flowB;
+
+  // ---------- 岩層材質（畫布產生，木紋般的層理） ----------
+  function strataTex(cols,seed){
+    const c=document.createElement("canvas");c.width=256;c.height=512;const g=c.getContext("2d");
+    let s=seed;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
+    let y=0,k=0;
+    while(y<512){const th=Math.min(512-y,16+rnd()*30);g.fillStyle=cols[k%cols.length];g.fillRect(0,y,256,th+1);
+      for(let j=0;j<5;j++){g.strokeStyle=`rgba(40,25,10,${0.05+rnd()*0.09})`;g.lineWidth=rnd()<.3?2:1;g.beginPath();const yy=y+rnd()*th,ph=rnd()*6.28,amp=rnd()*2;
+        for(let x=0;x<=256;x+=8)g.lineTo(x,yy+Math.sin(x/256*Math.PI*2*2+ph)*amp);g.stroke()}
+      g.fillStyle="rgba(255,255,255,.10)";g.fillRect(0,y,256,1.5);g.fillStyle="rgba(0,0,0,.12)";g.fillRect(0,y+th-1.5,256,1.5);
+      y+=th;k++}
+    const id=g.getImageData(0,0,256,512),d=id.data;for(let i=0;i<d.length;i+=4){const n=(rnd()-.5)*16;d[i]+=n;d[i+1]+=n;d[i+2]+=n}g.putImageData(id,0,0);
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t}
+
+  // 海底顏色：頂點顏色 r＝「泡在海裡多深」，越深越像沙泥海床
+  function seabedMat(map){const m=new THREE.MeshLambertMaterial({map,vertexColors:true});
+    m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("#include <color_fragment>","diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.47,0.37,0.22),vColor.r*0.85);")};return m}
+  function texLoad(src){const t=new THREE.TextureLoader().load(src,()=>{dirty=true});t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+
+  // ---------- 通用：格網幾何 ----------
+  function gridGeo(W,H){const g=new THREE.BufferGeometry();
+    g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(W*H*3),3));
+    g.setAttribute("uv",new THREE.BufferAttribute(new Float32Array(W*H*2),2));
+    g.setAttribute("color",new THREE.BufferAttribute(new Float32Array(W*H*3).fill(1),3));
+    const idx=new (W*H>65000?Uint32Array:Uint16Array)((W-1)*(H-1)*6);let k=0;
+    for(let r=0;r<H-1;r++)for(let c=0;c<W-1;c++){const a=r*W+c,b=a+1,d=a+W,e=d+1;idx[k++]=a;idx[k++]=d;idx[k++]=b;idx[k++]=b;idx[k++]=d;idx[k++]=e}
+    g.setIndex(new THREE.BufferAttribute(idx,1));return g}
+  // 牆面：沿著一串頂點往下長到 bottom（頂點順序決定朝向，兩面都畫）
+  function wallGeo(n,nv){const g=gridGeo(n,nv+1);return g}
+  function setWall(g,pts,nv,bottom,uvf){ // pts:[{x,y,z}]
+    const n=pts.length,P=g.attributes.position.array,U=g.attributes.uv.array;
+    for(let j=0;j<=nv;j++){const t=j/nv;for(let i=0;i<n;i++){const p=pts[i],y=lerp(p.y,bottom,t),k=j*n+i;
+      P[k*3]=p.x;P[k*3+1]=y;P[k*3+2]=p.z;const uv=uvf(p,y);U[k*2]=uv[0];U[k*2+1]=uv[1]}}
+    g.attributes.position.needsUpdate=true;g.attributes.uv.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()}
+
+  // =================================================================
+  // 剖面（北緯 23.3°～23.66°，東經 120.0°～121.78°）
+  // =================================================================
+  const VB=0.0004, BOT=-2.9; // 1 公尺 → 0.0004（垂直誇大 4 倍）
+  function bandInit(){
+    const D=DATA.band,W=D.w,H=D.h,S=0.03;
+    Object.assign(B,{W,H,S,x0:-(W-1)*S/2,z0:-(H-1)*S/2});B.zF=-B.z0;B.xE=B.x0+(W-1)*S;
+    const b0=META.band.bcol[0]/META.band.step,b1=META.band.bcol[1]/META.band.step;
+    B.bc=r=>b0+(b1-b0)*r/(H-1);B.bcF=B.bc(H-1);B.xbF=B.x0+B.bcF*S;
+    const n=W*H,dem=D.z,dep=D.b,land=new Float32Array(n);
+    for(let i=0;i<n;i++)land[i]=dem[i]>0?1:0;
+    // 陸地遮罩模糊（兩次方框模糊）
+    let L=land.slice();const tmp=new Float32Array(n),rad=7;
+    for(let pass=0;pass<2;pass++){
+      for(let r=0;r<H;r++){let s=0;for(let c=-rad;c<=rad;c++)s+=L[r*W+clamp(c,0,W-1)];for(let c=0;c<W;c++){tmp[r*W+c]=s/(2*rad+1);s+=L[r*W+clamp(c+rad+1,0,W-1)]-L[r*W+clamp(c-rad,0,W-1)]}}
+      for(let c=0;c<W;c++){let s=0;for(let r=-rad;r<=rad;r++)s+=tmp[clamp(r,0,H-1)*W+c];for(let r=0;r<H;r++){L[r*W+c]=s/(2*rad+1);s+=tmp[clamp(r+rad+1,0,H-1)*W+c]-tmp[clamp(r-rad,0,H-1)*W+c]}}}
+    B.dem=dem;B.h0=new Float32Array(n);B.base=new Float32Array(n);B.cur=new Float32Array(n);B.land=land;
+    for(let i=0;i<n;i++){const h=dem[i];
+      B.h0[i]=h>0?h*(1+0.2*sstep(1200,3900,h))-dep[i]*(h+200):h;          // 侵蝕前：山更高、平原和縱谷還在海面下
+      B.base[i]=lerp(h>0?-30:h,-1100,clamp(L[i]*1.4,0,1))}                // 隆起前：海底
+    // 剖面上的重要位置
+    let best=-1e9,bi=0,bestE=-1e9,be=0;const rF=H-1;
+    for(let c=0;c<W;c++){const h=dem[rF*W+c];if(c<B.bcF-8&&h>best){best=h;bi=c}if(c>B.bcF+3&&h>bestE){bestE=h;be=c}}
+    B.cMain=bi;B.cCoast=be;B.xMain=B.x0+bi*S;B.xCoast=B.x0+be*S;
+    let wc=0;for(let c=0;c<W;c++)if(dem[rF*W+c]>0){wc=c;break}B.xWestCoast=B.x0+wc*S;
+
+    const tex=texLoad("band_tex.jpg");
+    const matT=seabedMat(tex);
+    const strE=strataTex(["#c9935c","#b47c49","#ddb07f","#a86e3e","#c58a55","#94633a","#d3a070"],7);
+    const strP=strataTex(["#7f909b","#6a7d8a","#97a7b1","#5d717e","#8898a2","#738693"],11);
+    const matE=new THREE.MeshLambertMaterial({map:strE,side:THREE.DoubleSide}),matP=new THREE.MeshLambertMaterial({map:strP,side:THREE.DoubleSide});
+    BG=new THREE.Group();scene.add(BG);
+    B.west=new THREE.Group();B.east=new THREE.Group();BG.add(B.west);BG.add(B.east);
+    B.gW=gridGeo(W,H);B.gE=gridGeo(W,H);B.gW.attributes.color.array.fill(0);B.gE.attributes.color.array.fill(0);
+    B.west.add(new THREE.Mesh(B.gW,matT));B.east.add(new THREE.Mesh(B.gE,matT));
+    B.NV=18;
+    // 牆：前、後、外側、交界面
+    const mk=(n,mat,grp)=>{const g=gridGeo(n,B.NV+1);grp.add(new THREE.Mesh(g,mat));return g};
+    B.wW={front:mk(W,matE,B.west),back:mk(W,matE,B.west),end:mk(H,matE,B.west),bd:mk(H,matE,B.west)};
+    B.wE={front:mk(W,matP,B.east),back:mk(W,matP,B.east),end:mk(H,matP,B.east),bd:mk(H,matP,B.east)};
+    // 海：水面＋前後側的水牆
+    const wmat=new THREE.MeshPhongMaterial({color:0x3d8fc6,transparent:true,opacity:0.5,shininess:90,depthWrite:false,side:THREE.DoubleSide});
+    const wall=new THREE.MeshLambertMaterial({color:0x2f7fb8,transparent:true,opacity:0.42,depthWrite:false,side:THREE.DoubleSide});
+    B.sea=new THREE.Mesh(new THREE.PlaneGeometry(1,1),wmat);B.sea.rotation.x=-Math.PI/2;B.sea.renderOrder=2;BG.add(B.sea);
+    B.wF=new THREE.BufferGeometry();B.wB=new THREE.BufferGeometry();B.wS=new THREE.BufferGeometry();B.wS2=new THREE.BufferGeometry();
+    [B.wF,B.wB,B.wS,B.wS2].forEach(g=>{const m=new THREE.Mesh(g,wall);m.renderOrder=1;BG.add(m)});
+    // 交界的海溝底（推擠前看得到）
+    B.gapG=new THREE.BufferGeometry();B.gap=new THREE.Mesh(B.gapG,new THREE.MeshLambertMaterial({color:0x1d4a6e,side:THREE.DoubleSide}));BG.add(B.gap);
+    // 板塊推擠箭頭（貼在前方岩層上）
+    const arrow=(d)=>{const s=new THREE.Shape(),P=[[0,-0.12],[1.0,-0.12],[1.0,-0.27],[1.45,0],[1.0,0.27],[1.0,0.12],[0,0.12]];s.moveTo(P[0][0]*d,P[0][1]);P.slice(1).forEach(p=>s.lineTo(p[0]*d,p[1]));s.closePath();
+      return new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshBasicMaterial({color:0x9df2cf,transparent:true,opacity:.95,side:THREE.DoubleSide}))};
+    B.arW=arrow(1);B.arW.position.set(B.xbF-4.3,-1.95,B.zF+0.03);B.west.add(B.arW);
+    B.arE=arrow(-1);B.arE.position.set(Math.min(B.xbF+3.6,B.xE-0.4),-1.95,B.zF+0.03);B.east.add(B.arE);
+    // 樹（圓圓的樹冠，顏色有深有淺）
+    const tg=new THREE.IcosahedronGeometry(0.036,1);tg.scale(1,1.3,1);
+    trees=new THREE.InstancedMesh(tg,new THREE.MeshLambertMaterial({color:0xffffff}),900);
+    const tcol=new THREE.Color();let tries=0;
+    while(treeData.length<650&&tries<40000){tries++;const c=Math.floor(Math.random()*W),r=Math.floor(Math.random()*H),h=dem[r*W+c];
+      if(h<60||h>2900)continue;const p=h<400?0.25:h<2200?0.8:0.3;if(Math.random()>p)continue;
+      treeData.push({c,r,s:0.7+Math.random()*0.7,col:new THREE.Color().setHSL(0.27+Math.random()*0.08,0.42+Math.random()*0.2,0.24+Math.random()*0.12)})}
+    trees.setColorAt(0,tcol);
+    trees.count=0;BG.add(trees);
+    // 雲
+    clouds=new THREE.Group();
+    [[-5,2.6,-0.8],[1.5,2.9,0.4],[4.5,2.5,-1.2]].forEach(([x,y,z])=>{const g=new THREE.Group();
+      [[0,0,0,0.5],[0.5,0.08,0,0.4],[-0.45,0,0.08,0.36],[0.15,0.25,0,0.36]].forEach(([a,b,c,r])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),new THREE.MeshLambertMaterial({color:0xffffff}));m.position.set(a,b,c);g.add(m)});
+      g.position.set(x,y,z);g.userData.x0=x;clouds.add(g)});
+    clouds.visible=false;BG.add(clouds);
+    // 雨、泥沙
+    const rg=new THREE.BufferGeometry(),rp=new Float32Array(1100*3);
+    for(let i=0;i<1100;i++){rp[i*3]=B.xWestCoast-0.5+Math.random()*(B.xCoast-B.xWestCoast+1.5);rp[i*3+1]=Math.random()*3.4;rp[i*3+2]=B.z0+Math.random()*(B.zF-B.z0)}
+    rg.setAttribute("position",new THREE.BufferAttribute(rp,3));
+    rain=new THREE.Points(rg,new THREE.PointsMaterial({color:0x2f78b0,size:0.05}));rain.visible=false;BG.add(rain);
+    const sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.BufferAttribute(new Float32Array(320*3),3));
+    silt=new THREE.Points(sg,new THREE.PointsMaterial({color:0x7a5a33,size:0.075}));silt.visible=false;BG.add(silt);
+    silt.userData.p=Array.from({length:320},()=>newSilt());
+    // 腳踏車
+    bike=makeBike();bike.scale.setScalar(0.55);bike.visible=false;BG.add(bike);
+  }
+  function newSilt(){const r=Math.random(),z=B.z0+0.2+Math.random()*(B.zF-B.z0-0.4),v=0.35+Math.random()*0.35;
+    if(r<0.55)return {x:B.xMain-0.3+Math.random()*0.6,z,dir:-1,lim:B.xWestCoast+0.6+Math.random()*1.5,v};
+    if(r<0.8)return {x:B.xMain+0.2+Math.random()*0.6,z,dir:1,lim:B.xbF,v:v*0.7};
+    return {x:B.xCoast+Math.random()*0.2,z,dir:-1,lim:B.xbF+0.05,v:v*0.5}}
+  // 剖面高度（目前狀態）
+  function bandH(c,r){c=clamp(c,0,B.W-1);r=clamp(r,0,B.H-1);const c0=Math.floor(c),r0=Math.floor(r),c1=Math.min(c0+1,B.W-1),r1=Math.min(r0+1,B.H-1),fc=c-c0,fr=r-r0,W=B.W,h=B.cur;
+    return lerp(lerp(h[r0*W+c0],h[r0*W+c1],fc),lerp(h[r1*W+c0],h[r1*W+c1],fc),fr)}
+  function bandY(x,z){return bandH((x-B.x0)/B.S,(z-B.z0)/B.S)*VB}
+  function bandRebuild(){
+    const W=B.W,H=B.H,S=B.S,ep=ease(proP),n=W*H;
+    for(let i=0;i<n;i++)B.cur[i]=lerp(B.base[i],lerp(B.h0[i],B.dem[i],ero),ep);
+    const gap=(1-ep)*2.4;B.gapW=gap;B.east.position.x=gap;
+    [[B.gW,-1],[B.gE,1]].forEach(([g,side])=>{const P=g.attributes.position.array,U=g.attributes.uv.array,C=g.attributes.color.array;
+      for(let r=0;r<H;r++){const bc=B.bc(r);for(let c=0;c<W;c++){const k=r*W+c;const cc=side<0?Math.min(c,bc):Math.max(c,bc);
+        const h=bandH(cc,r);P[k*3]=B.x0+cc*S;P[k*3+1]=h*VB;P[k*3+2]=B.z0+r*S;U[k*2]=cc/(W-1);U[k*2+1]=1-r/(H-1);
+        const t=B.land[k]?clamp(-h/200,0,1):0;C[k*3]=C[k*3+1]=C[k*3+2]=t}}
+      g.attributes.position.needsUpdate=g.attributes.uv.needsUpdate=g.attributes.color.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()});
+    // 岩層牆：越靠近交界，岩層被擠得越彎
+    const bend=x=>ep*0.55*Math.exp(-(((x-B.xbF)/2.6)**2));
+    const uvf=(p,y)=>[p.u*3,(y-bend(p.bx))/3.0];
+    const row=(r,side)=>{const pts=[],bc=B.bc(r);for(let c=0;c<W;c++){const cc=side<0?Math.min(c,bc):Math.max(c,bc);const x=B.x0+cc*S;pts.push({x,y:bandH(cc,r)*VB,z:B.z0+r*S,u:x/6,bx:x})}return pts};
+    const col=(c,side)=>{const pts=[];for(let r=0;r<H;r++){const cc=c===null?B.bc(r):c;const x=B.x0+cc*S;pts.push({x,y:bandH(cc,r)*VB,z:B.z0+r*S,u:(B.z0+r*S)/6,bx:x})}return pts};
+    setWall(B.wW.front,row(H-1,-1),B.NV,BOT,uvf);setWall(B.wW.back,row(0,-1),B.NV,BOT,uvf);setWall(B.wW.end,col(0),B.NV,BOT,uvf);setWall(B.wW.bd,col(null),B.NV,BOT,uvf);
+    setWall(B.wE.front,row(H-1,1),B.NV,BOT,uvf);setWall(B.wE.back,row(0,1),B.NV,BOT,uvf);setWall(B.wE.end,col(W-1),B.NV,BOT,uvf);setWall(B.wE.bd,col(null),B.NV,BOT,uvf);
+    // 海面與水牆
+    const xL=B.x0,xR=B.xE+gap;
+    B.sea.scale.set(xR-xL,B.zF-B.z0,1);B.sea.position.set((xL+xR)/2,0,0);
+    const strip=(r)=>{const z=B.z0+r*S,pos=[];const bc=B.bc(r);const push=(x,h)=>{const y=Math.min(h,0);pos.push(x,y,z,x,0,z)};
+      for(let c=0;c<=bc;c+=1)push(B.x0+c*S,bandH(c,r)*VB);push(B.x0+bc*S,bandH(bc,r)*VB);push(B.x0+bc*S+0.001,BOT);push(B.x0+bc*S+gap-0.001,BOT);
+      for(let c=Math.ceil(bc);c<W;c++)push(B.x0+c*S+gap,bandH(c,r)*VB);return pos};
+    const toGeo=(g,pos)=>{const n=pos.length/6,idx=[];for(let i=0;i<n-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
+      g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere()};
+    toGeo(B.wF,strip(H-1));toGeo(B.wB,strip(0));
+    const side=[];for(let r=0;r<H;r++){const z=B.z0+r*S;side.push(B.xE+gap,Math.min(bandH(W-1,r)*VB,0),z,B.xE+gap,0,z)}
+    const wside=[];for(let r=0;r<H;r++){const z=B.z0+r*S;wside.push(B.x0,Math.min(bandH(0,r)*VB,0),z,B.x0,0,z)}
+    toGeo(B.wS,side);toGeo(B.wS2,wside);
+    B.gap.visible=gap>0.02;if(B.gap.visible){const gp=[];for(let r=0;r<H;r++){const x=B.x0+B.bc(r)*S,z=B.z0+r*S;gp.push(x,BOT+0.01,z,x+gap,BOT+0.01,z)}toGeo(B.gapG,gp)}
+    // 箭頭：推的時候比較亮
+    B.arW.material.opacity=B.arE.material.opacity=proP<1?0.95:0.75;
+    // 樹
+    const born=proP>=1;
+    if(born){const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Sv=new THREE.Vector3(),Pv=new THREE.Vector3();let k=0;
+      const g=Math.min(1,(performance.now()-bornAt)/1500);
+      treeData.forEach((t,i)=>{const h=bandH(t.c,t.r);if(h<40)return;const side=t.c>B.bc(t.r)?gap:0;Sv.setScalar(t.s*g);Pv.set(B.x0+t.c*S+side,h*VB+0.03*t.s*g,B.z0+t.r*S);M.compose(Pv,Q,Sv);trees.setMatrixAt(k,M);
+        trees.setColorAt(k,t.col);k++});
+      trees.count=k;trees.instanceMatrix.needsUpdate=true;if(trees.instanceColor)trees.instanceColor.needsUpdate=true}else trees.count=0;
+    clouds.visible=born&&!locked;bike.visible=born;
+  }
+
+  // =================================================================
+  // 整座臺灣（800 m 網格，垂直誇大 3 倍）
+  // =================================================================
+  const VT=0.0003;
+  function twInit(){
+    const D=DATA.tw,W=D.w,H=D.h,S=0.08;
+    Object.assign(T,{W,H,S,x0:-(W-1)*S/2,z0:-(H-1)*S/2});
+    TG=new THREE.Group();TG.visible=false;scene.add(TG);
+    T.g=gridGeo(W,H);const U=T.g.attributes.uv.array;
+    for(let r=0;r<H;r++)for(let c=0;c<W;c++){const k=r*W+c;U[k*2]=c/(W-1);U[k*2+1]=1-r/(H-1)}
+    T.g.attributes.color.array.fill(0);T.mesh=new THREE.Mesh(T.g,seabedMat(texLoad("tw_tex.jpg")));TG.add(T.mesh);
+    // 外框：岩層牆
+    const str=strataTex(["#b88a5e","#a77a50","#c89c70","#98694a","#b5835a"],5);
+    const mat=new THREE.MeshLambertMaterial({map:str,side:THREE.DoubleSide});
+    T.walls=[];for(let i=0;i<4;i++){const n=i<2?W:H;const g=gridGeo(n,9);TG.add(new THREE.Mesh(g,mat));T.walls.push(g)}
+    const wm=new THREE.MeshLambertMaterial({color:0x2f7fb8,transparent:true,opacity:0.42,depthWrite:false,side:THREE.DoubleSide});
+    T.ww=[];for(let i=0;i<4;i++){const n=i<2?W:H;const g=gridGeo(n,2);const m=new THREE.Mesh(g,wm);m.renderOrder=1;TG.add(m);T.ww.push(g)}
+    T.sea=new THREE.Mesh(new THREE.PlaneGeometry((W-1)*S,(H-1)*S),new THREE.MeshPhongMaterial({color:0x3d8fc6,transparent:true,opacity:0.38,shininess:90,depthWrite:false}));
+    T.sea.rotation.x=-Math.PI/2;T.sea.position.y=0.002;T.sea.renderOrder=2;TG.add(T.sea);
+    // 剖面位置框
+    const bx0=g2w(META.band.r0,META.band.c0),bx1=g2w(META.band.r0+META.band.rows,META.band.c0+META.band.cols);
+    T.sec=new THREE.Mesh(new THREE.BoxGeometry(bx1.x-bx0.x,1.3,bx1.z-bx0.z),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:0.16,depthWrite:false}));
+    T.sec.position.set((bx0.x+bx1.x)/2,0.35,(bx0.z+bx1.z)/2);T.secX=bx1.x;TG.add(T.sec);
+    T.secE=new THREE.LineSegments(new THREE.EdgesGeometry(T.sec.geometry),new THREE.LineBasicMaterial({color:0xc46a1f}));T.secE.position.copy(T.sec.position);TG.add(T.secE);
+    // 板塊交界線（花東縱谷）
+    T.bd=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineDashedMaterial({color:0xc8463d,dashSize:0.25,gapSize:0.15,linewidth:2}));TG.add(T.bd);
+    // 板塊箭頭（海面上）
+    const arr=()=>{const s=new THREE.Shape();s.moveTo(0,-0.25);s.lineTo(2,-0.25);s.lineTo(2,-0.55);s.lineTo(3,0);s.lineTo(2,0.55);s.lineTo(2,0.25);s.lineTo(0,0.25);s.lineTo(0,-0.25);
+      const m=new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshBasicMaterial({color:0x9df2cf,transparent:true,opacity:.9,depthWrite:false}));m.rotation.x=-Math.PI/2;return m};
+    const pE=g2w(...META.seapts["歐亞板塊"]),pP=g2w(...META.seapts["菲律賓海板塊"]);
+    T.aW=arr();T.aW.position.set(pE.x-0.6,0.05,pE.z+1.2);TG.add(T.aW);
+    T.aP=arr();T.aP.position.set(pP.x+1.4,0.05,pP.z+1.0);T.aP.rotation.z=Math.PI*0.88;TG.add(T.aP);
+    // 河川
+    T.rivers=[];T.curves=[];
+    Object.entries(META.rivers).forEach(([nm,pts])=>{const v=pts.map(([r,c])=>{const p=g2w(r,c);return new THREE.Vector3(p.x,Math.max(twH(r/8,c/8),0)*VT+0.025,p.z)});
+      const cv=new THREE.CatmullRomCurve3(v);T.curves.push({nm,cv});
+      const m=new THREE.Mesh(new THREE.TubeGeometry(cv,Math.min(200,v.length*2),0.05,6,false),new THREE.MeshLambertMaterial({color:0x2f78b0,emissive:0x0d3355}));m.visible=false;TG.add(m);T.rivers.push(m)});
+    const fg=new THREE.BufferGeometry();fg.setAttribute("position",new THREE.BufferAttribute(new Float32Array(220*3),3));
+    T.flow=new THREE.Points(fg,new THREE.PointsMaterial({color:0xe2f3ff,size:0.13}));T.flow.userData.t=Array.from({length:220},()=>Math.random());T.flow.visible=false;TG.add(T.flow);
+    twRebuild(1);
+  }
+  function g2w(r,c){return {x:T.x0+(c/8)*T.S,z:T.z0+(r/8)*T.S}}
+  function twH(r,c){const D=DATA.tw,W=D.w,H=D.h;r=clamp(r,0,H-1);c=clamp(c,0,W-1);const r0=Math.floor(r),c0=Math.floor(c),r1=Math.min(r0+1,H-1),c1=Math.min(c0+1,W-1),fr=r-r0,fc=c-c0,z=D.z;
+    return lerp(lerp(z[r0*W+c0],z[r0*W+c1],fc),lerp(z[r1*W+c0],z[r1*W+c1],fc),fr)}
+  function twRebuild(k){
+    const D=DATA.tw,W=T.W,H=T.H,S=T.S,P=T.g.attributes.position.array,C=T.g.attributes.color.array,z=D.z,b=D.b;
+    for(let r=0;r<H;r++)for(let c=0;c<W;c++){const i=r*W+c,h=z[i];const y=h>0||b[i]>0.3?lerp(-0.35*b[i]+Math.min(h,0)*VT,h*VT,k):h*VT;
+      P[i*3]=T.x0+c*S;P[i*3+1]=y;P[i*3+2]=T.z0+r*S;const t=h>0?clamp(-y/0.06,0,1):0;C[i*3]=C[i*3+1]=C[i*3+2]=t}
+    T.g.attributes.position.needsUpdate=true;T.g.attributes.color.needsUpdate=true;T.g.computeVertexNormals();T.g.computeBoundingSphere();
+    const bot=-1.5,mk=(pts)=>pts;
+    const rowP=r=>{const a=[];for(let c=0;c<W;c++)a.push({x:T.x0+c*S,y:P[(r*W+c)*3+1],z:T.z0+r*S,u:c*S/5});return a};
+    const colP=c=>{const a=[];for(let r=0;r<H;r++)a.push({x:T.x0+c*S,y:P[(r*W+c)*3+1],z:T.z0+r*S,u:r*S/5});return a};
+    const uvf=(p,y)=>[p.u,y/2.4];
+    [rowP(0),rowP(H-1),colP(0),colP(W-1)].forEach((p,i)=>{setWall(T.walls[i],p,8,bot,uvf);setWall(T.ww[i],p.map(q=>({x:q.x,y:0,z:q.z,u:0})),1,0,()=>[0,0]);
+      const P2=T.ww[i].attributes.position.array;p.forEach((q,j)=>{P2[(p.length+j)*3+1]=Math.min(q.y,0)});T.ww[i].attributes.position.needsUpdate=true;T.ww[i].computeBoundingSphere()});
+    const pts=META.boundary.map(([r,c])=>{const p=g2w(r,c);return new THREE.Vector3(p.x,Math.max(0,twH(r/8,c/8))*VT*k+0.06,p.z)});
+    T.bd.geometry.dispose();T.bd.geometry=new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(pts).getPoints(80));T.bd.computeLineDistances();
+  }
+
+  // ---------- 腳踏車 ----------
+  function makeBike(){
+    const bk=new THREE.Group(),body=new THREE.Group();bk.add(body);
+    const dark=new THREE.MeshLambertMaterial({color:0x1f2a37}),orange=new THREE.MeshLambertMaterial({color:0xc46a1f}),shirt=new THREE.MeshLambertMaterial({color:0x2f78b0}),skin=new THREE.MeshLambertMaterial({color:0xf1c9a0});
+    const wheels=[];[-0.16,0.16].forEach(x=>{const w=new THREE.Group();w.add(new THREE.Mesh(new THREE.TorusGeometry(0.09,0.016,8,24),dark));
+      for(let k=0;k<3;k++){const sp=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.008,0.008),dark);sp.rotation.z=k*Math.PI/3;w.add(sp)}w.position.set(x,0.09,0);body.add(w);wheels.push(w)});
+    const bar=(x1,y1,x2,y2,mat)=>{const l=Math.hypot(x2-x1,y2-y1),m=new THREE.Mesh(new THREE.BoxGeometry(l,0.022,0.022),mat);m.position.set((x1+x2)/2,(y1+y2)/2,0);m.rotation.z=Math.atan2(y2-y1,x2-x1);body.add(m)};
+    bar(-0.16,0.09,0,0.1,orange);bar(0,0.1,0.13,0.21,orange);bar(-0.16,0.09,-0.05,0.21,orange);bar(-0.05,0.21,0.13,0.21,orange);bar(0.16,0.09,0.13,0.25,orange);bar(0.11,0.27,0.16,0.27,dark);bar(-0.08,0.22,-0.02,0.22,dark);
+    const torso=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.17,0.07),shirt);torso.position.set(0,0.31,0);torso.rotation.z=-0.45;body.add(torso);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(0.045,12,10),skin);head.position.set(0.06,0.42,0);body.add(head);
+    const helmet=new THREE.Mesh(new THREE.SphereGeometry(0.05,12,8,0,Math.PI*2,0,Math.PI/2),orange);helmet.position.copy(head.position);helmet.position.y+=0.01;body.add(helmet);
+    const legs=[0,Math.PI].map(ph=>{const g=new THREE.Group();const leg=new THREE.Mesh(new THREE.BoxGeometry(0.025,0.14,0.025),dark);leg.position.y=-0.07;g.add(leg);g.position.set(-0.04,0.24,ph?-0.03:0.03);g.userData.ph=ph;body.add(g);return g});
+    bk.userData={wheels,legs,body};return bk}
+
+  // =================================================================
+  // 場景、視角、介面
+  // =================================================================
+  function init(){
+    inited=true;
+    canvas=document.createElement("canvas");canvas.id="pro3d";
+    canvas.style.cssText="width:100%;display:block;border-radius:var(--radius);border:2px solid var(--line);touch-action:none;background:linear-gradient(#cfe3ef,#eef4f6)";
+    stage.insertBefore(canvas,stage.firstChild);
+    const ui=document.createElement("div");ui.id="ui3d";
+    ui.innerHTML=`<div class="tl3"><div class="bar"><i id="tlFill"></i></div><span>600 萬年前</span><span>現在</span></div>
+      <div class="views"><button data-v="side" class="on">剖面</button><button data-v="island" id="vIsland" disabled>整座臺灣</button></div>
+      <div class="ttl3" id="ttl3"></div><div class="dir3 w" id="dirW">西 ←</div><div class="dir3 e" id="dirE">→ 東</div>
+      <div class="tag3" id="bikeTag">玉富自行車道：騎過板塊交界</div><div class="tag3" id="siltTag">泥沙堆積成平原</div><div class="tag3" id="valleyTag">泥沙填進花東縱谷平原</div>
+      <div class="tag3 plate" id="plW">歐亞板塊</div><div class="tag3 plate" id="plE">菲律賓海板塊</div>
+      <div class="tag3" id="tYu">玉山 3952 m</div><div class="tag3 bd" id="tBd">板塊交界</div><div class="tag3 sec" id="tSec">剛剛看的剖面在這裡</div>
+      <div class="tag3 nm" id="tCen">中央山脈</div><div class="tag3 nm" id="tCoast">海岸山脈</div><div class="tag3 nm" id="tVal">花東縱谷</div><div class="tag3 nm" id="tXue">雪山山脈</div>
+      <div class="tag3 riv" id="rv0">淡水河</div><div class="tag3 riv" id="rv1">濁水溪</div><div class="tag3 riv" id="rv2">高屏溪</div><div class="tag3 riv sm" id="rv3">秀姑巒溪</div><div class="tag3 riv sm" id="rv4">卑南溪</div>
+      <div class="tag3 rivbig" id="rvNote">西部河川比較長，東部河川更短更陡；但都很快就流進大海</div>
+      <div class="hint3" id="hint3">用手指轉動畫面，兩指縮放</div><div class="credit3">地形：內政部數值地形模型（垂直誇大）</div>
+      <div class="load3" id="load3">真實地形載入中…</div><svg class="lead3" id="lead3"></svg>`;
+    stage.appendChild(ui);
+    ui.querySelectorAll(".views button").forEach(b=>b.onclick=()=>{if(!locked&&!b.disabled)setView(b.dataset.v)});
+    // 地形資料載不到：改回 2D 序章，遊戲照樣可以玩
+    const fallback=()=>{canvas.remove();ui.remove();inited=true;drawPro=draw2D;drawMini=mini2D;quake=quake2D;document.body.classList.remove("is3d");
+      const svg=$("proSvg");if(svg)svg.style.display="";draw2D();mini2D()};
+    ready.then(()=>{if(!dataOK){fallback();return}try{build()}catch(e){console.log("3D 建立失敗",e);fallback()}});
+  }
+  function build(){
+    R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;
+    scene=new THREE.Scene();scene.fog=new THREE.Fog(0xe3edf2,40,110);
+    cam=new THREE.PerspectiveCamera(36,2,0.1,400);
+    ctrl=new THREE.OrbitControls(cam,canvas);ctrl.enableDamping=true;ctrl.enablePan=false;ctrl.minDistance=5;ctrl.maxDistance=70;ctrl.maxPolarAngle=Math.PI*0.6;
+    window.__l3d={cam,ctrl,get view(){return view},B,T};
+    scene.add(new THREE.HemisphereLight(0xffffff,0x8d8064,0.72));
+    const sun=new THREE.DirectionalLight(0xfff4e0,0.42);sun.position.set(-8,12,9);scene.add(sun);
+    bandInit();twInit();
+    $("load3").style.display="none";
+    setView("side",true);
+    window.addEventListener("resize",resize);resize();
+    requestAnimationFrame(loop);
+  }
+  // 依畫面寬高比，自動把整個剖面或整座島放進畫面
+  function fit(halfW,dir,target,extra,halfV){const a=cam.aspect||2,vf=cam.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*a);
+    const d=Math.max(halfW/Math.tan(hf),(halfV||halfW*0.55)/Math.tan(vf))*(extra||1);const n=new THREE.Vector3(...dir).normalize().multiplyScalar(d);return [target[0]+n.x,target[1]+n.y,target[2]+n.z]}
+  const VIEWS={
+    side:()=>{const g=proP<1?2.4:0,T=[(B.x0+B.xE+g)/2,-0.55,0];return {P:fit((B.xE-B.x0+g)/2,[0.06,0.33,1],T,1.07).map((v,i)=>i===2?v+B.zF:v),T,g:"B"}},
+    label:()=>{const T=[(B.x0+B.xE)/2,-0.75,B.zF];return {P:fit((B.xE-B.x0)/2+0.6,[0,0.14,1],T,1.02),T,g:"B"}},
+    island:()=>{const T=[0.6,-0.4,0.8];return {P:fit(T_W()/2*0.8,[0.32,1.05,1],T,1,T_H()/2*0.9),T,g:"T"}},
+    river:()=>{const T=[0.2,-0.4,0.4];return {P:fit(T_W()/2*0.8,[-0.05,1.6,1],T,1,T_H()/2*0.92),T,g:"T"}}
+  };
+  const T_H=()=>(T.H-1)*T.S,T_W=()=>(T.W-1)*T.S;
+  function setView(v,now){
+    const V=VIEWS[v]();view=v;
+    const g=V.g;BG.visible=g==="B";TG.visible=g==="T";
+    document.querySelectorAll("#ui3d .views button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="side"&&g==="B")||(b.dataset.v==="island"&&g==="T")));
+    $("ttl3").textContent=g==="B"?"臺灣東西向剖面．北緯 23.3°（玉里附近）的真實地形":"整座臺灣的真實地形";
+    $("dirW").style.display=$("dirE").style.display=g==="B"?"":"none";
+    ctrl.minDistance=g==="B"?5:12;ctrl.maxDistance=g==="B"?30:80;scene.fog.near=g==="B"?40:80;scene.fog.far=g==="B"?110:190;
+    const P=new THREE.Vector3(...V.P),Tt=new THREE.Vector3(...V.T);
+    if(now||cam.userData.g!==g){if(!now){cam.position.copy(P.clone().multiplyScalar(1.35));ctrl.target.copy(Tt)}else{cam.position.copy(P);ctrl.target.copy(Tt)}ctrl.update();}
+    cam.userData.g=g;
+    if(now){viewTo=null}else viewTo={P,T:Tt};
+    if(g==="T"&&!riseAt)riseAt=performance.now();
+    dirty=true;
+  }
+  function resize(){if(!R)return;const w=stage.clientWidth||900,h=Math.round(w*(innerWidth<innerHeight?0.62:0.5));
+    R.setSize(w,h,false);canvas.style.height=h+"px";const a0=cam.aspect;cam.aspect=w/h;cam.updateProjectionMatrix();if(Math.abs(a0-cam.aspect)>0.05&&BG)setView(view,true);if(locked)placeZones()}
+
+  // ---------- 動畫迴圈 ----------
+  let last=performance.now();
+  function loop(t){
+    requestAnimationFrame(loop);
+    const dt=Math.min(0.05,(t-last)/1000);last=t;
+    if($("proPart").style.display==="none"||!canvas.offsetParent)return;
+    if(viewTo){cam.position.lerp(viewTo.P,0.07);ctrl.target.lerp(viewTo.T,0.07);if(cam.position.distanceTo(viewTo.P)<0.03)viewTo=null}
+    if(proP>=1&&t-bornAt<1600)dirty=true;
+    if(eroded){if(!lastEroded){eroAt=t}const e=Math.min(1,(t-eroAt)/5500);if(e!==ero){ero=e;dirty=true}}
+    else if(ero){ero=0;dirty=true}
+    lastEroded=eroded;
+    // 島誕生 2 秒後，自動飛去看整座臺灣慢慢浮出海面
+    if(proP>=1&&bornAt&&!autoIsland&&t-bornAt>2200&&!eroded&&!locked){autoIsland=true;setView("island")}
+    if(proP>=1&&!B.refit&&view==="side"){B.refit=true;setView("side")}
+    if(dirty){dirty=false;bandRebuild()}
+    if(TG.visible){const k=riseAt?ease(Math.min(1,(t-riseAt)/3000)):1;if(k!==rise){rise=k;twRebuild(Math.max(0.001,k))}}
+    // 雲、雨、泥沙
+    clouds.children.forEach((g,i)=>{g.position.x=g.userData.x0+Math.sin(t/4000+i)*1.0});
+    rain.visible=silt.visible=eroded&&ero<1;
+    if(rain.visible){const a=rain.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*2.4;if(y<0)y=3.4;a.setY(i,y)}a.needsUpdate=true;
+      const s=silt.geometry.attributes.position;silt.userData.p.forEach((q,i)=>{q.x+=q.dir*q.v*dt;if(q.dir<0?q.x<q.lim:q.x>q.lim)Object.assign(q,newSilt());
+        s.setXYZ(i,q.x,Math.max(0.01,bandY(q.x,q.z))+0.05,q.z)});s.needsUpdate=true}
+    if(riverFocus!==lastRiver){lastRiver=riverFocus;stage.classList.toggle("riverq",riverFocus);if(riverFocus)setView("river")}
+    const rv=riverFocus||!!(res[0]&&res[0].done);T.rivers.forEach(m=>m.visible=rv);
+    T.flow.visible=TG.visible&&rv;
+    if(T.flow.visible){const a=T.flow.geometry.attributes.position;T.flow.userData.t.forEach((u,i)=>{let k=u+dt*0.12;if(k>1)k-=1;T.flow.userData.t[i]=k;
+      const c=T.curves[i%T.curves.length].cv.getPointAt(k);a.setXYZ(i,c.x,c.y+0.05,c.z)});a.needsUpdate=true}
+    // 腳踏車沿著縱谷，來回騎過板塊交界
+    if(bike.visible){const a=t/5200,cx=B.xbF,cz=B.zF-0.45,rx=0.55,rz=0.22;
+      const x=cx+rx*Math.cos(a),z=cz+rz*Math.sin(a),dx=-rx*Math.sin(a),dz=rz*Math.cos(a);
+      bike.position.set(x,Math.max(0,bandY(x,z))+0.01,z);bike.rotation.y=Math.atan2(-dz,dx);
+      const u=bike.userData;u.wheels.forEach(w=>w.rotation.z=-t/140);u.legs.forEach(g=>g.rotation.z=Math.sin(t/140+g.userData.ph)*0.6)}
+    // 箭頭微微脈動
+    const pulse=proP<1?1+Math.sin(t/220)*0.05:1;B.arW.scale.set(pulse,pulse,1);B.arE.scale.set(pulse,pulse,1);
+    rings=rings.filter(r=>{r.userData.t+=dt;const k=r.userData.t/1.2;r.scale.setScalar(0.3+k*4);r.material.opacity=Math.max(0,1-k);if(k>=1){BG.remove(r);return false}return true});
+    ctrl.update();
+    if(shakeT>0){shakeT-=dt;cam.position.x+=Math.sin(t/18)*0.06;cam.position.y+=Math.cos(t/23)*0.035}
+    R.render(scene,cam);
+    $("tlFill").style.width=(proP*100)+"%";
+    const inB=BG.visible,inT=TG.visible,lab=res[0]&&res[0].sort>0;
+    const hasZ=!!stage.querySelector(".zone");stage.classList.toggle("isl",inT);if(inB&&!locked&&hasZ)placeZones();
+    const L3=$("lead3");if(L3)L3.style.display=inB&&hasZ?"":"none";
+    tag("dirW",inB?new THREE.Vector3(B.x0+0.4,1.1,B.zF):null,true);tag("dirE",inB?new THREE.Vector3(B.xE+B.gapW-0.4,1.1,B.zF):null,true);
+    tag("bikeTag",inB&&bike.visible&&!eroded?new THREE.Vector3(B.xbF,1.25,B.zF-0.4):null);
+    tag("siltTag",inB&&ero>0.55&&!hasZ?new THREE.Vector3(B.xWestCoast+1.6,0.55,B.zF-0.6):null);
+    tag("valleyTag",inB&&ero>0.55&&!hasZ?new THREE.Vector3(B.xbF,0.75,B.z0+0.6):null);
+    tag("plW",inB&&lab&&!hasZ?new THREE.Vector3(B.xbF-5.2,-1.55,B.zF):null);tag("plE",inB&&lab&&!hasZ?new THREE.Vector3((B.xbF+B.xE)/2+0.3+B.gapW,-1.55,B.zF):null);
+    const tv=(nm,up)=>{const p=META.labels[nm];const w=g2w(p[0],p[1]);return new THREE.Vector3(w.x,Math.max(0,twH(p[0]/8,p[1]/8))*VT*rise+(up||0.25),w.z)};
+    tag("tYu",inT&&!riverFocus?tv("玉山",0.3):null);
+    tag("tSec",inT&&!riverFocus&&rise>0.9?new THREE.Vector3(T.secX-0.3,1.1,T.sec.position.z):null);
+    tag("tBd",inT&&!riverFocus&&rise>0.9?tv("玉富自行車道",0.35).add(new THREE.Vector3(0.5,0,1.6)):null);
+    ["tCen","tCoast","tVal","tXue"].forEach((id,i)=>tag(id,inT&&lab&&!riverFocus?tv(["中央山脈","海岸山脈","花東縱谷","雪山山脈"][i],0.3):null));
+    const sp=nm=>{const p=META.seapts[nm],w=g2w(p[0],p[1]);return new THREE.Vector3(w.x,0.3,w.z)};
+    if(inT&&lab&&!riverFocus){tag("plW",sp("歐亞板塊"));tag("plE",sp("菲律賓海板塊"))}else if(inT){tag("plW",null);tag("plE",null)}
+    ["rv0","rv1","rv2","rv3","rv4"].forEach((id,i)=>tag(id,inT&&riverFocus&&T.curves[i]?T.curves[i].cv.getPointAt(i<3?0.62:0.5).clone().add(new THREE.Vector3(0,0.35,0)):null,true));
+    $("rvNote").style.display=inT&&riverFocus?"":"none";
+  }
+  function screen(v){const p=v.clone().project(cam);return {x:(p.x+1)/2*canvas.clientWidth,y:(1-p.y)/2*canvas.clientHeight,ok:p.z<1&&p.x>-1.05&&p.x<1.05&&p.y>-1.05&&p.y<1.05}}
+  function tag(id,v,always){const el=$(id);if(!el)return;if(!v||(locked&&!always)){el.style.display="none";return}const s=screen(v);el.style.display=s.ok?"":"none";el.style.left=s.x+"px";el.style.top=s.y+"px"}
+
+  // ---------- 標示：鏡頭固定在剖面正面，名稱框對準 3D 位置 ----------
+  // [x, y, 名稱框往左右/上下移多少（畫面寬高的比例）]
+  function anchors(){return [[B.xMain,bandY(B.xMain,B.zF)+0.05,-0.05,-0.09],[B.xCoast,bandY(B.xCoast,B.zF)+0.02,0.085,-0.08],[B.xbF,Math.max(0,bandY(B.xbF,B.zF))+0.02,-0.075,-0.19],[B.xbF-5.2,-1.6,0,0],[(B.xbF+B.xE)/2+0.3,-1.6,0,0]]}
+  function placeZones(){
+    const W=stage.clientWidth,H=canvas.clientHeight;let svg="";
+    anchors().forEach(([x,y,dx,dy],i)=>{const z0=stage.querySelector(`.zone[data-i="${i}"]`);if(!z0)return;
+      const s=screen(new THREE.Vector3(x,y,B.zF)),zx=s.x+dx*W,zy=s.y+dy*H;
+      z0.style.left=(zx/W*100)+"%";z0.style.top=(zy/stage.clientHeight*100)+"%";
+      if(dx||dy)svg+=`<line x1="${s.x}" y1="${s.y}" x2="${zx}" y2="${zy}"/><circle cx="${s.x}" cy="${s.y}" r="5"/>`});
+    const L=$("lead3");if(L){L.innerHTML=svg;L.style.display=BG&&BG.visible?"":"none"}
+  }
+
+  // ---------- 接上原本的序章流程 ----------
+  drawPro=function(){
+    if(!inited)init();
+    const svg=$("proSvg");if(svg)svg.style.display="none";
+    if(proP<1){bornAt=0}else if(!bornAt){bornAt=performance.now();const b=$("vIsland");if(b)b.disabled=false}
+    if(proP===0&&!eroded){locked=false;if(ctrl)ctrl.enabled=true;$("ui3d")&&$("ui3d").classList.remove("locked");$("hint3")&&($("hint3").style.display="")}
+    dirty=true;
+  };
+  drawMini=function(){const m=$("miniMap");if(m)m.remove()};
+  quake=function(lv){
+    const st=$("stage");st.classList.remove("quake");void st.offsetWidth;st.classList.add("quake");shakeT=0.6;
+    if(!BG)return;
+    const ring=new THREE.Mesh(new THREE.RingGeometry(0.3,0.42,48),new THREE.MeshBasicMaterial({color:0xc8463d,transparent:true,side:THREE.DoubleSide,depthTest:false}));
+    ring.rotation.x=-Math.PI/2;ring.position.set(B.xbF+B.gapW*0.5,0.3,B.zF-0.8);ring.userData.t=0;BG.add(ring);rings.push(ring);
+    let fx=$("quakeFx");if(!fx){fx=document.createElement("div");fx.id="quakeFx";st.appendChild(fx)}
+    const s=screen(ring.position);fx.style.left=s.x+"px";fx.style.top=s.y+"px";
+    fx.innerHTML=`<b>地震！${lv>=4?"":"（板塊還在推擠）"}</b>`;fx.classList.remove("on");void fx.offsetWidth;fx.classList.add("on");
+  };
+  const lp=loadPrologue;
+  loadPrologue=function(){lp();
+    autoIsland=false;riseAt=0;rise=0;B.refit=false;
+    if(mode!=="group")$("pushTip").textContent="拉滑桿，或按住下面任一個按鈕推動板塊。用手指可以轉動畫面、兩指縮放。";
+    if(BG){setView("side",true);const b=$("vIsland");if(b)b.disabled=true}
+  };
+  const rb=$("rainBtn").onclick;
+  $("rainBtn").onclick=function(){rb();if(BG)setView("side")};
+  const lab=$("toLabelBtn").onclick;
+  $("toLabelBtn").onclick=function(){lab();locked=true;if(ctrl){ctrl.enabled=false;setView("label",true);ctrl.update()}$("ui3d").classList.add("locked");placeZones();setTimeout(placeZones,50);
+    $("hint3").style.display="none";};
+  // 標示完成後，鏡頭可以再轉動
+  const ld=lblDone;
+  lblDone=function(){ld();locked=false;if(ctrl)ctrl.enabled=true;$("ui3d").classList.remove("locked");if(BG)setView("side")};
+  document.body.classList.add("is3d");
+})();
+
+</script>
+<script>
+(function(){
+  let ok=false;try{const c=document.createElement("canvas");ok=!!(window.THREE&&(c.getContext("webgl")||c.getContext("experimental-webgl")))}catch(e){}
+  if(!ok)return;
+  // ================= 上方的「河川旅程」：精緻立體模型 =================
+  const J={inited:false};
+  const ST=[1.6,5.2,9.2,13.0,16.6], NAMES5=["山地","丘陵","台地","盆地","平原"];
+  const X0=-0.8,X1=20.2,Z0=-3,Z1=3;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+  // 可重現的亂數與雜訊
+  function hash(x,y){const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)}
+  function noise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+    return lerp(lerp(hash(xi,yi),hash(xi+1,yi),u),lerp(hash(xi,yi+1),hash(xi+1,yi+1),u),v)}
+  function fbm(x,y){return noise(x,y)*0.55+noise(x*2.1,y*2.1)*0.3+noise(x*4.3,y*4.3)*0.15}
+  function jBed(x){return Math.max(-0.05,2.5*Math.exp(-x/3.2)-0.12)}
+  function jRiverZ(x){return 0.55*Math.sin(x*0.55)+0.2}
+  function rw(x){return 0.16+0.022*x} // 河寬：越下游越寬
+  function jBase(x,z){
+    let h=0;
+    h+=3.1*Math.exp(-(((x-1.4)/1.2)**2))*(0.8+0.25*Math.sin(z*1.7+1))+1.6*Math.exp(-(((x-0.2)/0.9)**2));
+    h+=(fbm(x*2.2,z*2.2)-0.5)*0.9*Math.exp(-(((x-1.2)/1.6)**2));                                              // 山地：崎嶇
+    h+=1.0*Math.exp(-(((x-5.2)/1.6)**2))*(0.75+0.25*Math.cos(x*2.3+z*1.3))+(fbm(x*1.6+9,z*1.6)-0.5)*0.35*Math.exp(-(((x-5.2)/1.8)**2)); // 丘陵
+    const pl=1/(1+Math.exp((Math.abs(x-9.2)-1.6)*5));h=Math.max(h,1.25*pl);                                    // 台地：平頂
+    const rim=Math.exp(-(((Math.abs(x-13.0)-1.25)/0.45)**2))*1.05*(0.85+0.3*fbm(z*1.5,x));h=Math.max(h,rim+0.12); // 盆地：四周高
+    if(x>14.6)h=Math.max(0,h*Math.exp(-(x-14.6)))+0.08*Math.max(0,1-(x-14.6)/3.4);                              // 平原
+    if(x>18.2)h=-0.25-(x-18.2)*0.2;                                                                             // 海
+    return h}
+  function jH(x,z){const b=jBase(x,z),bed=jBed(x),w=rw(x)+0.26,k=Math.exp(-(((z-jRiverZ(x))/w)**2));return b-(b-Math.min(b,bed))*k}
+  // 埤塘（桃園台地）、盆地城市的位置
+  const PONDS=[[8.1,-1.6,0.22],[8.6,-0.6,0.17],[9.4,-1.9,0.2],[10.1,-1.0,0.24],[8.5,1.6,0.2],[9.3,1.2,0.16],[10.0,2.0,0.21],[9.8,-2.4,0.14],[8.0,2.4,0.15]];
+  function inPond(x,z){for(const[px,pz,r]of PONDS){const d=Math.hypot(x-px,(z-pz)*1.15);if(d<r)return d/r}return -1}
+
+  // ---------- 地表貼圖：一個像素一個像素畫出茶園、埤塘、城市、田地 ----------
+  function paintTop(){
+    const W=1200,H=340,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d"),id=g.createImageData(W,H),d=id.data;
+    const hg=new Float32Array(W*H),dx=(X1-X0)/W,dz=(Z1-Z0)/H;
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++)hg[j*W+i]=jH(X0+(i+0.5)*dx,Z0+(j+0.5)*dz);
+    const HG=(i,j)=>hg[clamp(j,0,H-1)*W+clamp(i,0,W-1)];
+    const L=[-0.5,0.8,0.35],ln=Math.hypot(...L);
+    const fieldCols=[[196,206,96],[168,196,84],[214,196,104],[124,170,74],[188,214,120],[150,180,70]];
+    for(let j=0;j<H;j++){const z=Z0+(j+0.5)/H*(Z1-Z0);
+      for(let i=0;i<W;i++){const x=X0+(i+0.5)/W*(X1-X0);
+        const h=hg[j*W+i],hx=(HG(i+1,j)-HG(i-1,j))/(2*dx),hz=(HG(i,j+1)-HG(i,j-1))/(2*dz),sl=Math.hypot(hx,hz);
+        const n=fbm(x*6,z*6);let c;
+        const dr=Math.abs(z-jRiverZ(x))/rw(x);
+        if(x>18.2){const t=clamp((x-18.2)/1.8,0,1);c=[lerp(120,40,t),lerp(196,110,t),lerp(210,170,t)]}
+        else if(x>17.85){c=[226,212,168]}                                                         // 沙灘
+        else if(dr<1.25){c=dr<1?[86,156,206]:[198,186,150]}                                       // 河面、河岸
+        else if(x<3.5){                                                                          // 山地：森林、岩壁、山頂積雪
+          if(h>2.7)c=[246,246,240];else if(sl>2.3||h>2.35)c=[132+n*30,122+n*26,106+n*20];
+          else c=[52+n*40,104+n*40,60+n*24];
+          if(h>2.5&&h<=2.7)c=[200,200,196]}
+        else if(x<7.4){                                                                          // 丘陵：一層層的茶園
+          const band=(h*11+fbm(x*3,z*3)*0.6)%1;
+          if(fbm(x*1.3+4,z*1.3)>0.62||sl>1.6)c=[60+n*30,112+n*36,62+n*20];
+          else c=band<0.55?[112+n*20,170+n*24,78]:[78+n*16,134+n*20,62]}
+        else if(x<11.0){                                                                         // 台地：平坦農地＋埤塘
+          const p=inPond(x,z);
+          if(h>1.12&&p>=0)c=p>0.82?[210,226,200]:[78,150,196];
+          else if(h>1.12){const fx=Math.floor(x*4.5),fz=Math.floor(z*3.2+0.5*fx),k=Math.floor(hash(fx,fz)*fieldCols.length);c=fieldCols[k].slice();
+            if((x*4.5)%1<0.06||(z*3.2+0.5*fx)%1<0.06)c=[150,140,110]}
+          else c=[64+n*30,118+n*30,64]}
+        else if(x<14.5){                                                                         // 盆地：四周森林、中間城市
+          if(h>0.42||Math.abs(x-13)>1.05||sl>0.9)c=h>0.42||sl>0.9?[58+n*34,110+n*34,62+n*20]:[150+n*20,190+n*20,96];
+          else{const bx=(x*6)%1,bz=((z+3)*6)%1;if(bx<0.16||bz<0.16)c=[118,118,118];else{const k=hash(Math.floor(x*6),Math.floor((z+3)*6));c=k<0.25?[124,178,98]:[206-k*40,200-k*40,190-k*30]}}}
+        else{                                                                                    // 平原：田地棋盤
+          const fx=Math.floor((x-14.5)*3.6),fz=Math.floor((z+3)*2.6),k=hash(fx+3,fz+7);
+          c=fieldCols[Math.floor(k*fieldCols.length)].slice();if(k>0.9)c=[64,122,58];             // 果園
+          const ux=((x-14.5)*3.6)%1,uz=((z+3)*2.6)%1;if(ux<0.05||uz<0.05)c=[176,160,118];
+          c[0]+=n*14-7;c[1]+=n*14-7}
+        // 地形明暗
+        const nx=-hx,ny=1,nz=-hz,nl=Math.hypot(nx,ny,nz);const sh=clamp((nx*L[0]+ny*L[1]+nz*L[2])/(nl*ln),0.25,1);
+        const f=x>18.2?1:0.62+0.48*sh;
+        const o=(j*W+i)*4;d[o]=clamp(c[0]*f,0,255);d[o+1]=clamp(c[1]*f,0,255);d[o+2]=clamp(c[2]*f,0,255);d[o+3]=255}}
+    g.putImageData(id,0,0);
+    const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+  function strata(){const c=document.createElement("canvas");c.width=256;c.height=256;const g=c.getContext("2d");
+    const cols=["#c9935c","#b47c49","#ddb07f","#a86e3e","#c58a55","#94633a"];let y=0,k=0;
+    while(y<256){const th=12+hash(k,3)*22;g.fillStyle=cols[k%cols.length];g.fillRect(0,y,256,th+1);g.fillStyle="rgba(0,0,0,.12)";g.fillRect(0,y+th-1,256,1.5);y+=th;k++}
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t}
+
+  function jInit(){
+    J.inited=true;
+    const svg=$("journey");const box=document.createElement("div");box.id="j3";box.style.cssText="position:relative;margin:6px 0 2px";
+    svg.parentNode.insertBefore(box,svg);svg.style.display="none";
+    const cv=document.createElement("canvas");cv.style.cssText="width:100%;display:block;border-radius:14px;background:linear-gradient(#cfe3ef,#f1f5f2)";box.appendChild(cv);
+    const ov=document.createElement("div");ov.style.cssText="position:absolute;inset:0;pointer-events:none";box.appendChild(ov);J.ov=ov;
+    J.R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});J.R.setPixelRatio(Math.min(2,devicePixelRatio||1));J.R.outputEncoding=THREE.sRGBEncoding;
+    J.S=new THREE.Scene();J.S.fog=new THREE.Fog(0xe6eef2,18,34);
+    J.C=new THREE.PerspectiveCamera(30,5,0.1,100);
+    J.S.add(new THREE.HemisphereLight(0xffffff,0x8a7a5a,0.7));const d=new THREE.DirectionalLight(0xfff2dc,0.45);d.position.set(-4,10,8);J.S.add(d);
+    // 地表
+    const NX=420,NZ=120,g=new THREE.PlaneGeometry(X1-X0,Z1-Z0,NX,NZ);g.rotateX(-Math.PI/2);g.translate((X0+X1)/2,0,0);
+    const pos=g.attributes.position,uv=g.attributes.uv;
+    for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,jH(x,z));uv.setXY(i,(x-X0)/(X1-X0),1-(z-Z0)/(Z1-Z0))}
+    g.computeVertexNormals();
+    J.S.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:paintTop()})));
+    // 立體地塊的側面：岩層
+    const sm=new THREE.MeshLambertMaterial({map:strata(),side:THREE.DoubleSide});
+    const wall=(pts,bottom)=>{const n=pts.length,P=new Float32Array(n*2*3),U=new Float32Array(n*2*2),idx=[];
+      pts.forEach((p,i)=>{P.set([p[0],p[1],p[2]],i*3);P.set([p[0],bottom,p[2]],(n+i)*3);U.set([p[3]/3,p[1]/1.6],i*2);U.set([p[3]/3,bottom/1.6],(n+i)*2)});
+      for(let i=0;i<n-1;i++)idx.push(i,n+i,i+1,i+1,n+i,n+i+1);
+      const bg=new THREE.BufferGeometry();bg.setAttribute("position",new THREE.BufferAttribute(P,3));bg.setAttribute("uv",new THREE.BufferAttribute(U,2));bg.setIndex(idx);bg.computeVertexNormals();J.S.add(new THREE.Mesh(bg,sm))};
+    const front=[],back=[],left=[];
+    for(let x=X0;x<=18.2+1e-6;x+=0.05){front.push([x,jH(x,Z1),Z1,x]);back.push([x,jH(x,Z0),Z0,x])}
+    for(let z=Z0;z<=Z1+1e-6;z+=0.05)left.push([X0,jH(X0,z),z,z]);
+    wall(front,-1.3);wall(back,-1.3);wall(left,-1.3);
+    // 海：會起伏的海面＋前方水牆
+    const sg=new THREE.PlaneGeometry(X1-18.2,Z1-Z0,40,60);sg.rotateX(-Math.PI/2);sg.translate((18.2+X1)/2,0,0);
+    J.sea=new THREE.Mesh(sg,new THREE.MeshPhongMaterial({color:0x3d8fc6,transparent:true,opacity:0.78,shininess:90}));J.S.add(J.sea);
+    const sw=new THREE.Mesh(new THREE.PlaneGeometry(X1-18.2,1.3),new THREE.MeshLambertMaterial({color:0x2f7fb8,transparent:true,opacity:0.6}));sw.position.set((18.2+X1)/2,-0.65,Z1);J.S.add(sw);
+    // 樹：山地是森林，丘陵、台地邊坡零星
+    const tg=new THREE.IcosahedronGeometry(0.075,1);tg.scale(1,1.25,1);
+    const N=900,trees=new THREE.InstancedMesh(tg,new THREE.MeshLambertMaterial({color:0xffffff}),N);
+    const cg=new THREE.ConeGeometry(0.06,0.22,6);const pines=new THREE.InstancedMesh(cg,new THREE.MeshLambertMaterial({color:0xffffff}),300);
+    const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Sv=new THREE.Vector3(),Pv=new THREE.Vector3(),col=new THREE.Color();let k=0,kp=0,tries=0;
+    while((k<N||kp<300)&&tries<30000){tries++;const x=X0+0.1+Math.random()*(17.6-X0),z=Z0+0.1+Math.random()*(Z1-Z0-0.2),h=jH(x,z);
+      if(Math.abs(z-jRiverZ(x))<rw(x)*1.6)continue;
+      let p=0;if(x<3.5)p=h<2.4?1:0;else if(x<7.4)p=fbm(x*1.3+4,z*1.3)>0.62?0.9:0.04;else if(x<11)p=h<1.1&&h>0.2?0.5:0;else if(x<14.5)p=h>0.42?0.7:0;else p=hash(Math.floor((x-14.5)*3.6)+3,Math.floor((z+3)*2.6)+7)>0.9?0.6:0;
+      if(Math.random()>p)continue;
+      const s=0.7+Math.random()*0.7;
+      if(x<3.5&&h>1.5&&kp<300){Sv.setScalar(s);Pv.set(x,h+0.1*s,z);M.compose(Pv,Q,Sv);pines.setMatrixAt(kp,M);col.setHSL(0.33+Math.random()*0.05,0.4,0.18+Math.random()*0.08);pines.setColorAt(kp,col);kp++;continue}
+      if(k>=N)continue;
+      Sv.setScalar(s);Pv.set(x,h+0.07*s,z);M.compose(Pv,Q,Sv);trees.setMatrixAt(k,M);col.setHSL(0.26+Math.random()*0.08,0.42+Math.random()*0.2,0.26+Math.random()*0.12);trees.setColorAt(k,col);k++}
+    trees.count=k;pines.count=kp;J.S.add(trees);J.S.add(pines);
+    // 盆地城市（臺北盆地）：高低不同的大樓
+    const bm=new THREE.MeshLambertMaterial({color:0xffffff});const bg=new THREE.BoxGeometry(1,1,1);bg.translate(0,0.5,0);
+    const city=new THREE.InstancedMesh(bg,bm,80);let kb=0;
+    for(let i=0;i<400&&kb<80;i++){const x=12+Math.random()*2,z=-2.4+Math.random()*4.8,h=jH(x,z);
+      if(h>0.4||Math.abs(x-13)>1.0||Math.abs(z-jRiverZ(x))<rw(x)*1.8)continue;const bx=(x*6)%1,bz=((z+3)*6)%1;if(bx<0.2||bz<0.2)continue;
+      const hh=0.08+Math.random()*Math.random()*0.55;Sv.set(0.09,hh,0.09);Pv.set(x,h,z);M.compose(Pv,Q,Sv);city.setMatrixAt(kb,M);
+      col.setHSL(0.58,0.08+Math.random()*0.1,0.72+Math.random()*0.18);city.setColorAt(kb,col);kb++}
+    city.count=kb;J.S.add(city);
+    // 台北 101 小地標
+    const t101=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.06,0.95,6),new THREE.MeshLambertMaterial({color:0x6fa0b8}));t101.position.set(13.2,jH(13.2,-1.1)+0.47,-1.1);J.S.add(t101);
+    // 平原上的農舍、糖廠煙囪
+    const hg=new THREE.Group();
+    for(let i=0;i<9;i++){const x=15+Math.random()*2.6,z=-2.5+Math.random()*5,h=jH(x,z);if(Math.abs(z-jRiverZ(x))<rw(x)*2)continue;
+      const w=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.07,0.09),new THREE.MeshLambertMaterial({color:0xf2ece0}));w.position.set(x,h+0.035,z);hg.add(w);
+      const r=new THREE.Mesh(new THREE.ConeGeometry(0.095,0.06,4),new THREE.MeshLambertMaterial({color:0xb5523b}));r.rotation.y=Math.PI/4;r.position.set(x,h+0.1,z);hg.add(r)}
+    const ch=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.035,0.4,10),new THREE.MeshLambertMaterial({color:0x9c5a3c}));ch.position.set(16.0,jH(16,-2.1)+0.2,-2.1);hg.add(ch);
+    J.S.add(hg);
+    // 太平山林場的小火車軌道感：山上的木屋
+    const cab=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.1,0.12),new THREE.MeshLambertMaterial({color:0x8a5a34}));cab.position.set(2.6,jH(2.6,-1.5)+0.05,-1.5);J.S.add(cab);
+    // 河川：越往下游越寬
+    const pts=[];for(let x=0.6;x<=19.2;x+=0.1){const z=jRiverZ(x);pts.push(new THREE.Vector3(x,Math.max(jH(x,z),-0.02)+0.035,z))}
+    J.curve=new THREE.CatmullRomCurve3(pts);
+    const tube=new THREE.TubeGeometry(J.curve,400,1,8,false);const tp=tube.attributes.position;
+    // 依位置把管子壓扁成河面，寬度隨下游變寬
+    for(let i=0;i<tp.count;i++){const v=new THREE.Vector3().fromBufferAttribute(tp,i);const u=clamp((v.x-0.6)/18.6,0,1);const c=J.curve.getPointAt(u);
+      const dz=v.z-c.z,dy=v.y-c.y;tp.setXYZ(i,v.x,c.y+dy*0.025,c.z+dz*rw(c.x)*0.9)}
+    tube.computeVertexNormals();
+    J.S.add(new THREE.Mesh(tube,new THREE.MeshPhongMaterial({color:0x4f9ad4,shininess:80,transparent:true,opacity:0.92})));
+    const fg=new THREE.BufferGeometry();fg.setAttribute("position",new THREE.BufferAttribute(new Float32Array(140*3),3));
+    J.flow=new THREE.Points(fg,new THREE.PointsMaterial({color:0xf0f8ff,size:0.09}));J.flow.userData.t=Array.from({length:140},(_,i)=>i/140);J.flow.userData.o=Array.from({length:140},()=>Math.random()*2-1);J.S.add(J.flow);
+    // 關卡旗子
+    J.pins=ST.map((x,i)=>{const z=jRiverZ(x)-1.15,y=jH(x,z);const gp=new THREE.Group();
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.9,8),new THREE.MeshLambertMaterial({color:0x1f2a37}));pole.position.y=0.45;gp.add(pole);
+      const flag=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.26,0.03),new THREE.MeshLambertMaterial({color:0xffffff}));flag.position.set(0.22,0.76,0);gp.add(flag);
+      gp.position.set(x,y,z);J.S.add(gp);gp.userData={flag,x,y,z};
+      const n=document.createElement("div");n.className="jnum";n.textContent=i+1;ov.appendChild(n);
+      const l=document.createElement("div");l.className="jlab";l.textContent=NAMES5[i];ov.appendChild(l);gp.userData.n=n;gp.userData.l=l;return gp});
+    J.sea2=document.createElement("div");J.sea2.className="jlab small";J.sea2.textContent="出海口";ov.appendChild(J.sea2);
+    J.badge=document.createElement("div");J.badge.className="jbadge";ov.appendChild(J.badge);
+    // 小船
+    J.boat=new THREE.Group();const hull=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.1,0.18),new THREE.MeshLambertMaterial({color:0xc46a1f}));J.boat.add(hull);
+    const sail=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.32,3),new THREE.MeshLambertMaterial({color:0xffffff}));sail.position.y=0.2;J.boat.add(sail);J.S.add(J.boat);J.boatT=0;
+    // 雲
+    J.clouds=new THREE.Group();[[2,3.2,-2.2],[8,3.4,-2.6],[14,3.1,-2.3]].forEach(([x,y,z],i)=>{const g=new THREE.Group();
+      [[0,0,0,0.45],[0.45,0.06,0,0.35],[-0.4,0,0.06,0.32],[0.12,0.22,0,0.32]].forEach(([a,b,c,r])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,9),new THREE.MeshLambertMaterial({color:0xffffff}));m.position.set(a,b,c);g.add(m)});
+      g.position.set(x,y,z);g.userData.x0=x;J.clouds.add(g)});J.S.add(J.clouds);
+    addEventListener("resize",jResize);jResize();requestAnimationFrame(jLoop);
+  }
+  function jResize(){if(!J.R)return;const w=J.R.domElement.parentNode.clientWidth||900,h=Math.round(w*(innerWidth<innerHeight?0.26:0.21));J.R.setSize(w,h,false);J.R.domElement.style.height=h+"px";J.C.aspect=w/h;J.C.updateProjectionMatrix()}
+  function jProj(v){const p=v.clone().project(J.C),cv=J.R.domElement;return [(p.x+1)/2*cv.clientWidth,(1-p.y)/2*cv.clientHeight]}
+  let jLast=0;
+  function jLoop(t){requestAnimationFrame(jLoop);
+    if(!$("game").classList.contains("on"))return;
+    const dt=Math.min(.05,(t-jLast)/1000);jLast=t;
+    const focus=cur===0||finished?9.6:ST[cur-1];J.fx=(J.fx??focus)+(focus-(J.fx??focus))*0.05;
+    const wide=cur===0||finished;const cx=wide?9.6:J.fx*0.45+9.6*0.55;
+    const a=J.C.aspect,dist=wide?Math.max(12,12*5/a*0.92):Math.max(10.6,10.6*5/a*0.92);
+    J.C.position.set(cx,dist*0.46,dist);J.C.lookAt(cx,wide?0.55:0.75,-0.4);
+    // 河水往下游流
+    const pa=J.flow.geometry.attributes.position;J.flow.userData.t.forEach((u,i)=>{let k=u+dt*0.05;if(k>1)k-=1;J.flow.userData.t[i]=k;const p=J.curve.getPointAt(k);pa.setXYZ(i,p.x,p.y+0.02,p.z+J.flow.userData.o[i]*rw(p.x)*0.6)});pa.needsUpdate=true;
+    // 海浪
+    const sp=J.sea.geometry.attributes.position;for(let i=0;i<sp.count;i++){const x=sp.getX(i),z=sp.getZ(i);sp.setY(i,Math.sin(x*4+t/500)*0.025+Math.cos(z*3+t/700)*0.02)}sp.needsUpdate=true;J.sea.geometry.computeVertexNormals();
+    J.clouds.children.forEach((g,i)=>g.position.x=g.userData.x0+Math.sin(t/5000+i)*0.8);
+    const target=cur===0?0.02:finished?0.98:Math.min(0.97,(ST[cur-1]-0.6)/18.6);J.boatT+=(target-J.boatT)*0.04;
+    const bp=J.curve.getPointAt(Math.max(0,Math.min(1,J.boatT)));J.boat.position.set(bp.x,bp.y+0.06+Math.sin(t/300)*0.02,bp.z);
+    J.R.render(J.S,J.C);
+    J.pins.forEach((gp,i)=>{const r=res[i+1],done=r&&r.done,on=i===cur-1&&!finished;const u=gp.userData;
+      u.flag.material.color.set(done?0x2f8f5b:on?0x2b6cb0:0xffffff);gp.scale.setScalar(on?1.25+Math.sin(t/250)*0.08:1);
+      const [x,y]=jProj(new THREE.Vector3(u.x,u.y+0.76,u.z));u.n.style.left=x+"px";u.n.style.top=y+"px";u.n.textContent=done?"✓":i+1;u.n.className="jnum"+(done?" done":on?" on":"");
+      const [lx,ly]=jProj(new THREE.Vector3(u.x,u.y,u.z+0.2));u.l.style.left=lx+"px";u.l.style.top=(ly+6)+"px"});
+    const [sx,sy]=jProj(new THREE.Vector3(19.4,0.1,0.2));J.sea2.style.left=sx+"px";J.sea2.style.top=sy+"px";
+    const pd=res[0]&&res[0].done,pon=cur===0&&!finished;J.badge.className="jbadge"+(pd?" done":pon?" on":"");J.badge.innerHTML=`<b>${pd?"✓":"序"}</b>臺灣島誕生`;
+  }
+  const dj=drawJourney;
+  drawJourney=function(){try{if(!J.inited)jInit()}catch(e){console.log("3D 旅程圖失敗，改用 2D",e);$("journey").style.display="";dj();return}};
+  window.__j3=J;
+})();
+
+</script>
+</body>
+</html>
