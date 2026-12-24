@@ -165,21 +165,20 @@ table.sum th,table.sum td{font-size:32px;padding:22px 24px}
 .inq .st p{font-size:30px;color:var(--ink);line-height:1.45}
 table.sum.big th,table.sum.big td{font-size:36px;padding:30px 28px}
 
+/* 3D 配圖 */
+.pic{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block}
+.chip{position:absolute;margin:0;font-size:28px;font-weight:900;line-height:1.35;color:#1F3A2E;background:#FFF8EC;border-radius:10px;padding:3px 14px;white-space:nowrap}
+section .chip{color:#1F3A2E;font-size:28px;line-height:1.35}
+
 </style>
 </head>
 <body>
 <div id="view"><div id="stage">
 <section id="cover" class="dark cover" data-transition="fade">
-<svg style="position:absolute;left:0;top:0;width:1920px;height:640px" width="1920" height="640" viewBox="0 0 1920 640" data-alt="decorative">
-<path d="M0 0 L1920 0 L1920 640 L0 640 Z" fill="#1F3A2E"/>
-<path d="M0 470 C260 430 420 500 640 470 S1040 420 1280 460 S1700 500 1920 450 L1920 640 L0 640 Z" fill="#2A5A6E"/>
-<path d="M0 540 C300 505 520 570 800 540 S1240 500 1520 540 S1800 560 1920 530 L1920 640 L0 640 Z" fill="#2F6FA6" opacity=".85"/>
-<path d="M1180 470 L1280 300 L1350 360 L1430 220 L1520 380 L1580 470 Z" fill="#2C5241"/>
-<path d="M120 470 C220 452 330 450 430 462" stroke="#E5D3A8" stroke-width="14" fill="none" stroke-linecap="round" opacity=".9"/>
-</svg>
-<p class="unit rise">第四單元　土地的利用與變遷</p>
-<h1 class="rise d1">4-2 沿海的利用為什麼<br>呈現多元發展？</h1>
-<p class="sub rise d2">翰林 五上　課本 p.86–89</p>
+<img class="pic" src="img/c42.jpg" alt="沙灘、岬角和燈塔，海上有幾艘帆船" width="1920" height="1080">
+<p style="position:relative" class="unit rise">第四單元　土地的利用與變遷</p>
+<h1 style="position:relative" class="rise d1">4-2 沿海的利用為什麼<br>呈現多元發展？</h1>
+<p style="position:relative" class="sub rise d2">翰林 五上　課本 p.86–89</p>
 <aside>上一課從高山走到平原，這一課走到海邊。臺灣四面環海，西、北、東、南的海岸長得不一樣，人們利用的方式也不一樣。</aside>
 </section>
 
@@ -195,21 +194,12 @@ table.sum.big th,table.sum.big td{font-size:36px;padding:30px 28px}
 <h2>四個方向，四種不同的海岸</h2>
 <div class="split">
 <div class="figbox mapbox rise d1">
-<svg width="520" height="656" viewBox="0 0 520 656" aria-label="臺灣地圖：西部海岸平直多沙洲，北部海岸線曲折，東部海岸陡峭，南部有珊瑚礁海岸">
-<g transform="translate(60 20) scale(1.1)">
-<path d="M 259.4 35.0 L 288.4 57.5 L 322.9 77.0 L 302.2 102.5 L 303.6 140.0 L 288.4 177.5 L 270.5 230.0 L 253.9 290.0 L 237.3 350.0 L 205.6 417.5 L 178.0 470.0 L 164.2 545.0 L 149.0 540.5 L 143.5 507.5 L 128.3 474.5 L 104.9 447.5 L 84.2 437.0 L 67.6 402.5 L 57.9 372.5 L 63.5 335.0 L 67.6 297.5 L 88.3 245.0 L 109.0 207.5 L 132.5 162.5 L 173.9 105.5 L 205.6 68.0 L 240.1 50.0 Z" fill="#E5D3A8" stroke="#C9B98E" stroke-width="2" stroke-linejoin="round"/>
-<path d="M 210 120 L 245 200 L 230 300 L 195 390 L 165 450" stroke="#7E9A6C" stroke-width="18" fill="none" stroke-linecap="round" opacity=".55"/>
-<path d="M 84.2 437.0 L 67.6 402.5 L 57.9 372.5 L 63.5 335.0 L 67.6 297.5 L 88.3 245.0 L 109.0 207.5" stroke="#8E631A" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M 173.9 105.5 L 205.6 68.0 L 240.1 50.0 L 259.4 35.0 L 288.4 57.5 L 322.9 77.0" stroke="#2F6FA6" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M 303.6 140.0 L 288.4 177.5 L 270.5 230.0 L 253.9 290.0 L 237.3 350.0 L 205.6 417.5" stroke="#4F7340" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M 178.0 470.0 L 164.2 545.0 L 149.0 540.5 L 143.5 507.5 L 128.3 474.5" stroke="#B0405F" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-</svg>
-<p class="lbl" style="left:22px;top:356px;color:#8E631A">西部</p>
-<p class="lbl" style="left:176px;top:40px;color:#2F6FA6">北部</p>
-<p class="lbl" style="left:402px;top:300px;color:#4F7340">東部</p>
-<p class="lbl" style="left:270px;top:592px;color:#B0405F">南部</p>
-<p class="lbl small" style="left:206px;top:300px;color:#4B564F">中央山脈</p>
+<img class="pic" src="img/coastmap.jpg" alt="臺灣立體地形圖：中央是高聳的山脈，海岸線用四種顏色標出西部、北部、東部、南部" width="520" height="656">
+<p class="chip" style="left:20px;top:330px;color:#8E631A">西部</p>
+<p class="chip" style="left:180px;top:24px;color:#2F6FA6">北部</p>
+<p class="chip" style="left:378px;top:318px;color:#4F7340">東部</p>
+<p class="chip" style="left:290px;top:590px;color:#B0405F">南部</p>
+<p class="chip" style="left:196px;top:300px;font-size:26px">中央山脈</p>
 </div>
 <div class="zones">
 <div class="zone rise d1" style="background:var(--c0)"><h3>西部</h3><p>地形平緩，有沙灘、沙洲、潟湖。</p></div>
@@ -218,62 +208,39 @@ table.sum.big th,table.sum.big td{font-size:36px;padding:30px 28px}
 <div class="zone rise d4" style="background:var(--c3)"><h3>南部</h3><p>海水溫暖，形成珊瑚礁海岸。</p></div>
 </div>
 </div>
-<aside>先看全臺灣：四個方向的海岸各有特色，接下來一個一個看。可以請學生在課本或地圖上找出七股、野柳、清水斷崖、墾丁大約在哪裡。</aside>
+<aside>先看全臺灣：四個方向的海岸各有特色，接下來一個一個看。可以請學生在課本或地圖上找出七股、野柳、清水斷崖、墾丁大約在哪裡。地形資料來源：內政部 20 公尺網格數值地形模型（政府資料開放授權）。</aside>
 </section>
 
 <section id="eastwest">
 <p class="eyebrow">海岸的開發與利用　p.86</p>
 <h2>山地把臺灣分成東、西兩邊</h2>
 <div class="fig rise d1" style="flex:none;height:380px;background:var(--sea);border-radius:24px;overflow:hidden">
-<svg style="position:absolute;left:0;top:0" width="1664" height="380" viewBox="0 0 1664 380" aria-label="臺灣東西剖面示意：西部地勢平緩、慢慢升高到中央山脈，東部山地很快就落入大海，海岸陡峭">
-<path d="M0 300 L1664 300 L1664 380 L0 380 Z" fill="#9CC7E4"/>
-<path d="M180 300 C380 290 560 270 720 230 C860 190 940 120 1020 70 C1080 40 1120 60 1170 110 C1230 160 1260 190 1300 210 L1320 300 Z" fill="#E5D3A8"/>
-<path d="M880 175 C950 120 1010 70 1050 55 C1090 45 1130 75 1170 110 C1210 145 1240 170 1270 190 Z" fill="#7E9A6C" opacity=".8"/>
-<path d="M180 300 C380 290 560 270 720 230 C860 190 940 120 1020 70 C1080 40 1120 60 1170 110 C1230 160 1260 190 1300 210 L1320 300" fill="none" stroke="#8D7B55" stroke-width="4"/>
-<path d="M1300 210 L1320 300" stroke="#4F7340" stroke-width="10" stroke-linecap="round"/>
-<path d="M180 300 L520 284" stroke="#8E631A" stroke-width="10" stroke-linecap="round"/>
-</svg>
-<p class="lbl" style="left:60px;top:250px;color:#2F6FA6">臺灣海峽</p>
-<p class="lbl" style="left:1440px;top:250px;color:#2F6FA6">太平洋</p>
-<p class="lbl" style="left:960px;top:16px;color:#4F7340">中央山脈</p>
-<p class="lbl" style="left:300px;top:200px;color:#8E631A">西部：慢慢升高</p>
-<p class="lbl" style="left:1290px;top:140px;color:#4F7340">東部：很快落入大海</p>
+<img class="pic" src="img/eastwest.jpg" alt="臺灣東西剖面：西部地勢平緩，慢慢升高到中央山脈，東部山地很快落入大海" width="1664" height="380">
+<p class="chip" style="left:26px;top:196px">臺灣海峽</p>
+<p class="chip" style="left:1490px;top:186px">太平洋</p>
+<p class="chip" style="left:1010px;top:16px">中央山脈</p>
+<p class="chip" style="left:210px;top:120px">西部：慢慢升高</p>
+<p class="chip" style="left:1376px;top:74px">東部：很快落入大海</p>
+<p class="chip" style="left:30px;top:326px;font-size:24px;font-weight:500">依內政部地形資料繪製，高度有放大</p>
 </div>
 <div class="cards" style="margin-top:36px;flex:1">
 <div class="card rise d2"><h3>西部地形較平緩</h3><p>河川在出海口堆積，形成沙灘、沙洲等地形。</p></div>
 <div class="card rise d3"><h3>東部海岸陡峭</h3><p>高山緊靠海邊，船隻不容易靠岸登陸。</p></div>
 </div>
-<aside>連結 4-1：板塊運動讓臺灣中間隆起高聳的山地。提問：如果你是古時候坐船來臺灣的移民，會想從西邊還是東邊上岸？為什麼？</aside>
+<aside>連結 4-1：板塊運動讓臺灣中間隆起高聳的山地。提問：如果你是古時候坐船來臺灣的移民，會想從西邊還是東邊上岸？為什麼？地形剖面取自清水斷崖一帶，海底部分為示意。資料來源：內政部 20 公尺網格數值地形模型（政府資料開放授權）。</aside>
 </section>
 
 <section id="west" class="case">
 <div class="casehead"><span class="tag" style="background:var(--c0)">西部</span><h2>平緩的沙岸</h2><span class="page">課本 p.86</span></div>
 <div class="split">
 <div class="figbox rise d1">
-<svg width="866" height="724" viewBox="0 0 866 724" aria-label="西部海岸示意圖（由上往下看）：河川流進潟湖，潟湖外有一道長長的沙洲，岸上有魚塭，潟湖裡有蚵架">
-<path d="M0 0 L866 0 L866 262 C700 250 560 275 420 268 C280 262 140 282 0 276 Z" fill="#E5D3A8"/>
-<path d="M0 276 C140 282 280 262 420 268 C560 275 700 250 866 262 L866 440 L0 440 Z" fill="#BFE0DA"/>
-<path d="M0 456 L866 456 L866 724 L0 724 Z" fill="#9CC7E4"/>
-<path d="M40 438 C140 426 260 424 372 432 L372 458 C260 452 140 454 40 462 Z" fill="#EADFC0" stroke="#C9B98E" stroke-width="2"/>
-<path d="M468 432 C600 424 720 426 866 434 L866 460 C720 452 600 452 468 458 Z" fill="#EADFC0" stroke="#C9B98E" stroke-width="2"/>
-<path d="M230 0 C250 80 220 150 270 210 C300 245 300 262 310 280" fill="none" stroke="#2F78B0" stroke-width="16" stroke-linecap="round"/>
-<g fill="#9CC7E4" stroke="#6E9FBE" stroke-width="3">
-<rect x="520" y="140" width="82" height="40" rx="4"/><rect x="616" y="140" width="82" height="40" rx="4"/><rect x="712" y="140" width="82" height="40" rx="4"/>
-<rect x="520" y="192" width="82" height="40" rx="4"/><rect x="616" y="192" width="82" height="40" rx="4"/><rect x="712" y="192" width="82" height="40" rx="4"/>
-</g>
-<g stroke="#8D7B55" stroke-width="4" stroke-linecap="round">
-<path d="M560 320 V350 M590 320 V350 M620 320 V350 M650 320 V350 M680 320 V350"/>
-<path d="M560 370 V400 M590 370 V400 M620 370 V400 M650 370 V400 M680 370 V400"/>
-<path d="M552 335 H688 M552 385 H688"/>
-</g>
-<path d="M400 500 L460 500 L448 516 L412 516 Z" fill="#8D7B55"/><path d="M430 500 V470 L452 496 Z" fill="#FBF8F1"/>
-</svg>
-<p class="lbl" style="left:290px;top:96px;color:#2F78B0">河川</p>
-<p class="lbl" style="left:614px;top:86px">魚塭</p>
-<p class="lbl" style="left:130px;top:330px;color:#1F5C55">潟湖</p>
-<p class="lbl" style="left:706px;top:336px">蚵架</p>
-<p class="lbl" style="left:150px;top:478px">沙洲</p>
-<p class="lbl" style="left:560px;top:560px;color:#1F4E79">臺灣海峽</p>
+<img class="pic" src="img/west.jpg" alt="從海上往岸邊看：海峽、長長的沙洲、潟湖和蚵架，岸上有河川、魚塭和房子" width="866" height="724">
+<p class="chip" style="left:330px;top:56px">河川</p>
+<p class="chip" style="left:560px;top:66px">魚塭</p>
+<p class="chip" style="left:90px;top:330px">潟湖</p>
+<p class="chip" style="left:640px;top:410px">蚵架</p>
+<p class="chip" style="left:60px;top:470px">沙洲</p>
+<p class="chip" style="left:560px;top:560px">臺灣海峽</p>
 </div>
 <div class="side">
 <div class="card rise d2"><p class="k" style="color:var(--c0)">地形特色</p><h3>沙灘、沙洲、潟湖</h3><p>河川在出海口堆積，形成沙灘、沙洲；沙洲圍出潟湖。</p></div>
@@ -287,19 +254,11 @@ table.sum.big th,table.sum.big td{font-size:36px;padding:30px 28px}
 <div class="casehead"><span class="tag" style="background:var(--c1)">北部</span><h2>曲折的海岸線</h2><span class="page">課本 p.87</span></div>
 <div class="split">
 <div class="figbox rise d1">
-<svg width="866" height="724" viewBox="0 0 866 724" aria-label="北部海岸示意圖（由上往下看）：海岸線有凸出去的岬角和凹進來的海灣，海灣裡有港口和漁船，岬角上有野柳的奇岩">
-<path d="M0 0 L866 0 L866 724 L0 724 Z" fill="#9CC7E4"/>
-<path d="M0 724 L0 330 C60 320 110 200 150 180 C190 170 220 300 260 360 C300 420 360 430 400 380 C450 310 480 190 520 175 C560 165 600 300 640 370 C680 430 760 440 800 380 C830 340 850 330 866 330 L866 724 Z" fill="#C9D9B0"/>
-<path d="M0 330 C60 320 110 200 150 180 C190 170 220 300 260 360 C300 420 360 430 400 380 C450 310 480 190 520 175 C560 165 600 300 640 370 C680 430 760 440 800 380 C830 340 850 330 866 330" fill="none" stroke="#8D7B55" stroke-width="5"/>
-<rect x="322" y="336" width="18" height="86" fill="#6B5B3E"/>
-<path d="M356 352 L404 352 L394 366 L364 366 Z" fill="#B0582A"/><path d="M378 352 V326 L396 348 Z" fill="#FBF8F1"/>
-<g fill="#B79E6E"><circle cx="512" cy="214" r="13"/><rect x="508" y="222" width="8" height="18"/><circle cx="540" cy="232" r="11"/><rect x="536" y="239" width="7" height="15"/><circle cx="494" cy="250" r="10"/><rect x="491" y="256" width="6" height="14"/></g>
-</svg>
-<p class="lbl" style="left:110px;top:124px;color:#1F4E79">岬角</p>
-<p class="lbl" style="left:438px;top:110px;color:#1F4E79">岬角（野柳）</p>
-<p class="lbl" style="left:690px;top:330px;color:#1F4E79">海灣</p>
-<p class="lbl" style="left:406px;top:300px;color:#1F4E79">港口</p>
-<p class="lbl" style="left:360px;top:560px">陸地</p>
+<img class="pic" src="img/north.jpg" alt="從海上往岸邊看：兩個凸出去的岬角夾著海灣，海灣裡有港口和漁船，右邊岬角上有奇岩" width="866" height="724">
+<p class="chip" style="left:70px;top:530px">岬角</p>
+<p class="chip" style="left:520px;top:540px">岬角（野柳）</p>
+<p class="chip" style="left:262px;top:424px">海灣</p>
+<p class="chip" style="left:360px;top:140px">港口</p>
 </div>
 <div class="side">
 <div class="card rise d2"><p class="k" style="color:var(--c1)">地形特色</p><h3>岬角和海灣</h3><p>海岸凸出去的尖端是岬角，凹進來的地方是海灣。</p></div>
@@ -313,20 +272,12 @@ table.sum.big th,table.sum.big td{font-size:36px;padding:30px 28px}
 <div class="casehead"><span class="tag" style="background:var(--c2)">東部</span><h2>陡峭的海岸</h2><span class="page">課本 p.88</span></div>
 <div class="split">
 <div class="figbox rise d1">
-<svg width="866" height="724" viewBox="0 0 866 724" aria-label="東部海岸剖面示意圖：高山很快落入大海形成斷崖，山腳有被抬升的階地，人們在階地上開墾梯田，並沿著海岸建造公路與鐵路">
-<path d="M0 470 L866 470 L866 724 L0 724 Z" fill="#9CC7E4"/>
-<path d="M0 724 L0 110 C100 70 200 60 280 100 C350 140 390 200 410 260 L430 330 L560 330 L574 470 L590 724 Z" fill="#B8A27A"/>
-<path d="M0 110 C100 70 200 60 280 100 C350 140 390 200 410 260 L430 330 L560 330 L574 470" fill="none" stroke="#8D7B55" stroke-width="4"/>
-<path d="M60 96 C140 70 210 68 270 98 C320 124 350 160 372 200 L60 200 Z" fill="#7E9A6C" opacity=".7"/>
-<g fill="#8DBB6A" stroke="#5F8A45" stroke-width="2"><rect x="440" y="314" width="34" height="16"/><rect x="478" y="314" width="34" height="16"/></g>
-<rect x="520" y="320" width="34" height="10" fill="#4B564F"/>
-<path d="M520 316 H554" stroke="#4B564F" stroke-width="3" stroke-dasharray="6 4"/>
-</svg>
-<p class="lbl" style="left:120px;top:140px;color:#2E4A24">高山</p>
-<p class="lbl" style="left:440px;top:262px">階地・梯田</p>
-<p class="lbl" style="left:600px;top:340px">公路、鐵路</p>
-<p class="lbl" style="left:600px;top:420px">斷崖</p>
-<p class="lbl" style="left:660px;top:560px;color:#123B5C">太平洋</p>
+<img class="pic" src="img/east.jpg" alt="東部海岸剖面：高山旁是狹窄的階地，上面有梯田、鐵路和公路，外側是斷崖和太平洋" width="866" height="724">
+<p class="chip" style="left:330px;top:60px">高山</p>
+<p class="chip" style="left:250px;top:440px">階地、梯田</p>
+<p class="chip" style="left:600px;top:250px">公路、鐵路</p>
+<p class="chip" style="left:400px;top:520px">斷崖</p>
+<p class="chip" style="left:690px;top:506px">太平洋</p>
 </div>
 <div class="side">
 <div class="card rise d2"><p class="k" style="color:var(--c2)">地形特色</p><h3>海岸陡峭，較晚開發</h3><p>移民難以登陸，山脈又像屏障，和西部交流不易，所以保留了許多自然生態。</p></div>
@@ -340,22 +291,10 @@ table.sum.big th,table.sum.big td{font-size:36px;padding:30px 28px}
 <div class="casehead"><span class="tag" style="background:var(--c3)">南部</span><h2>美麗的珊瑚礁海岸</h2><span class="page">課本 p.88</span></div>
 <div class="split">
 <div class="figbox rise d1">
-<svg width="866" height="724" viewBox="0 0 866 724" aria-label="南部珊瑚礁海岸示意圖：太陽照著溫暖清澈的海水，海底長滿珊瑚，魚群在珊瑚間游動">
-<circle cx="760" cy="80" r="44" fill="#F2B65A"/>
-<path d="M0 190 L866 190 L866 724 L0 724 Z" fill="#6FB3D9"/>
-<path d="M0 190 C80 200 150 230 210 290 L0 290 Z" fill="#EADFC0"/>
-<path d="M0 560 C200 540 420 570 640 548 C740 540 820 552 866 548 L866 724 L0 724 Z" fill="#E5D3A8"/>
-<path d="M120 560 C120 500 220 500 220 560 Z" fill="#E7889B"/>
-<path d="M300 556 C300 470 440 470 440 556 Z" fill="#F2A65A"/>
-<path d="M560 552 C560 500 650 500 650 552 Z" fill="#C95B7A"/>
-<path d="M720 552 C720 510 800 510 800 552 Z" fill="#E7889B"/>
-<g stroke="#D96A7E" stroke-width="10" stroke-linecap="round" fill="none"><path d="M500 556 V470 M500 510 L470 480 M500 495 L530 462"/><path d="M260 560 V500 M260 525 L238 502"/></g>
-<g fill="#F7D56B"><ellipse cx="380" cy="380" rx="30" ry="16"/><path d="M408 380 L432 364 L432 396 Z"/><ellipse cx="610" cy="320" rx="26" ry="14"/><path d="M634 320 L656 306 L656 334 Z"/></g>
-<g fill="#FBF8F1"><ellipse cx="660" cy="420" rx="22" ry="12"/><path d="M682 420 L702 408 L702 432 Z"/></g>
-</svg>
-<p class="lbl" style="left:560px;top:30px;color:#8E4F12">熱帶氣候</p>
-<p class="lbl" style="left:240px;top:230px;color:#123B5C">溫暖乾淨的海水</p>
-<p class="lbl" style="left:330px;top:596px;color:#7A2E45">珊瑚礁</p>
+<img class="pic" src="img/south.jpg" alt="海面下長滿各種顏色的珊瑚，魚群在珊瑚間游動，岸邊是有椰子樹的沙灘" width="866" height="724">
+<p class="chip" style="left:180px;top:90px">熱帶氣候</p>
+<p class="chip" style="left:110px;top:306px">溫暖乾淨的海水</p>
+<p class="chip" style="left:520px;top:560px">珊瑚礁</p>
 </div>
 <div class="side">
 <div class="card rise d2"><p class="k" style="color:var(--c3)">地形特色</p><h3>珊瑚礁海岸</h3><p>臺灣南部屬熱帶氣候區，溫暖乾淨的海水適合珊瑚生長。</p></div>

@@ -137,19 +137,21 @@ table.sum th,table.sum td{font-size:32px;padding:22px 24px}
 .qrow .qt{flex:1;font-size:36px;color:var(--ink)}
 .qrow .ans{font-size:36px}
 
+/* 3D 配圖 */
+.pic{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block}
+.chip{position:absolute;margin:0;font-size:28px;font-weight:900;line-height:1.35;color:#1F3A2E;background:#FFF8EC;border-radius:10px;padding:3px 14px;white-space:nowrap}
+section .chip{color:#1F3A2E;font-size:28px;line-height:1.35}
+.tile img{display:block;width:100%;height:220px;object-fit:cover;border-radius:14px}
+
 </style>
 </head>
 <body>
 <div id="view"><div id="stage">
 <section id="cover" class="dark cover" data-transition="fade">
-<svg style="position:absolute;left:0;top:0;width:1920px;height:640px" width="1920" height="640" viewBox="0 0 1920 640" data-alt="decorative">
-<path d="M0 520 L180 250 L300 330 L430 120 L560 300 L700 360 L860 330 L940 260 L1240 260 L1300 380 L1420 330 L1520 400 L1640 340 L1760 430 L1920 450 L1920 640 L0 640 Z" fill="#2C5241"/>
-<path d="M0 590 L220 400 L360 470 L520 380 L700 470 L900 440 L1100 470 L1300 430 L1500 480 L1700 470 L1920 500 L1920 640 L0 640 Z" fill="#355F4B"/>
-<path d="M420 140 C520 330 620 400 760 420 S1000 430 1160 455 S1460 500 1640 500 S1840 520 1920 520" fill="none" stroke="#5FA6D6" stroke-width="12" stroke-linecap="round" opacity=".85"/>
-</svg>
-<p class="unit rise">第四單元　土地的利用與變遷</p>
-<h1 class="rise d1">4-1 人們如何適應<br>不同地形創造所需？</h1>
-<p class="sub rise d2">翰林 五上　課本 p.78–85</p>
+<img class="pic" src="img/c41.jpg" alt="河流從高山流出，經過森林、農田和村莊" width="1920" height="1080">
+<p style="position:relative" class="unit rise">第四單元　土地的利用與變遷</p>
+<h1 style="position:relative" class="rise d1">4-1 人們如何適應<br>不同地形創造所需？</h1>
+<p style="position:relative" class="sub rise d2">翰林 五上　課本 p.78–85</p>
 <aside>今天跟著河川從高山走到大海，看看人們在山地、丘陵、台地、盆地、平原，各自怎麼利用土地。</aside>
 </section>
 
@@ -163,26 +165,15 @@ table.sum th,table.sum td{font-size:32px;padding:22px 24px}
 <section id="plates">
 <p class="eyebrow">臺灣島的誕生　p.78</p>
 <h2>兩個板塊互相擠壓，臺灣浮出海面</h2>
-<div class="fig rise d1">
-<svg style="position:absolute;left:0;top:0" width="1664" height="560" viewBox="0 0 1664 560" aria-label="臺灣島形成剖面圖：左邊歐亞板塊、右邊菲律賓海板塊互相擠壓，交界處的陸地隆起浮出海面">
-<rect x="0" y="210" width="1664" height="50" fill="#9CC7E4"/>
-<line x1="0" y1="210" x2="1664" y2="210" stroke="#2F78B0" stroke-width="3" stroke-dasharray="12 8"/>
-<path d="M540 262 C600 200 640 90 720 40 C760 60 790 120 850 165 C890 180 930 180 960 160 C990 135 1015 100 1050 95 C1090 110 1130 200 1210 262 Z" fill="#9A8A5C" stroke="#6B5C37" stroke-width="4"/>
-<rect x="0" y="260" width="880" height="300" fill="#C58F5A"/>
-<rect x="880" y="260" width="784" height="300" fill="#7F9C6B"/>
-<line x1="880" y1="260" x2="880" y2="560" stroke="#4A2E14" stroke-width="5" stroke-dasharray="14 10"/>
-<path d="M260 430 H560" stroke="#FBF8F1" stroke-width="14" stroke-linecap="round"/>
-<path d="M540 400 L600 430 L540 460 Z" fill="#FBF8F1"/>
-<path d="M1500 430 H1200" stroke="#FBF8F1" stroke-width="14" stroke-linecap="round"/>
-<path d="M1220 400 L1160 430 L1220 460 Z" fill="#FBF8F1"/>
-</svg>
-<p class="lbl" style="left:150px;top:470px;font-size:36px">歐亞板塊</p>
-<p class="lbl" style="left:1230px;top:470px;font-size:36px">菲律賓海板塊</p>
-<p class="lbl" style="left:660px;top:-14px;font-size:36px;font-weight:900;color:#1F3A2E">臺灣島</p>
-<p class="lbl small" style="left:24px;top:168px;color:#2F78B0">海平面</p>
-<p class="lbl small" style="left:900px;top:290px;color:#1F2A24">板塊交界</p>
-<p class="lbl small" style="left:1230px;top:0px;width:434px;white-space:normal;line-height:1.4;color:#4B564F">大約 600 萬年前，兩個板塊長期擠壓，臺灣漸漸浮出海面，形成陸地與山脈。</p>
+<div class="fig rise d1" style="flex:none;height:560px;border-radius:24px;overflow:hidden">
+<img class="pic" src="img/plates.jpg" alt="臺灣島形成剖面：左邊歐亞板塊、右邊菲律賓海板塊互相擠壓，陸地隆起浮出海面，形成高山和縱谷" width="1664" height="560">
+<p class="chip" style="left:500px;top:60px;font-size:34px">臺灣島</p>
+<p class="chip" style="left:330px;top:384px;font-size:34px">歐亞板塊</p>
+<p class="chip" style="left:1190px;top:384px;font-size:34px">菲律賓海板塊</p>
+<p class="chip" style="left:770px;top:300px">板塊交界</p>
+<p class="chip" style="left:40px;top:190px">海平面</p>
 </div>
+<p class="rise d2" style="margin-top:24px;font-size:32px">大約 600 萬年前，兩個板塊長期擠壓，臺灣漸漸浮出海面，形成陸地與山脈。</p>
 <aside>對照課本 p.78 圖 1、圖 3。可以請兩位學生用手掌互推示範：手掌交界處會被擠高，就像臺灣島。補充：花蓮玉富自行車道橫跨兩個板塊。</aside>
 </section>
 
@@ -202,19 +193,19 @@ table.sum th,table.sum td{font-size:32px;padding:22px 24px}
 <h2>五種地形，交織出美麗的地貌</h2>
 <div class="tiles">
 <div class="tile rise d1" style="background:var(--t0)">
-<svg width="265" height="110" viewBox="0 0 265 110" aria-label="山地示意：高聳的山峰"><path d="M0 110 L70 20 L110 60 L160 5 L265 110 Z" fill="#F6F1E6" opacity=".9"/></svg>
+<img src="img/t_mountain.jpg" alt="山地：高聳的山峰，山坡長滿森林" width="530" height="440">
 <h3>山地</h3><p>高聳的山，是河川的發源地。</p></div>
 <div class="tile rise d2" style="background:var(--t1)">
-<svg width="265" height="110" viewBox="0 0 265 110" aria-label="丘陵示意：低緩起伏的小山"><path d="M0 110 C40 60 80 55 120 80 C160 50 210 55 265 110 Z" fill="#F6F1E6" opacity=".9"/></svg>
+<img src="img/t_hill.jpg" alt="丘陵：低緩起伏的小山，有一圈圈的茶園" width="530" height="440">
 <h3>丘陵</h3><p>地勢低緩、高低起伏。</p></div>
 <div class="tile rise d3" style="background:var(--t2)">
-<svg width="265" height="110" viewBox="0 0 265 110" aria-label="台地示意：頂部平坦、四周較陡"><path d="M0 110 L50 40 L215 40 L265 110 Z" fill="#F6F1E6" opacity=".9"/></svg>
+<img src="img/t_plateau.jpg" alt="台地：頂部平坦、四周較陡，上面有埤塘" width="530" height="440">
 <h3>台地</h3><p>頂部平坦，地勢比周圍高。</p></div>
 <div class="tile rise d4" style="background:var(--t3)">
-<svg width="265" height="110" viewBox="0 0 265 110" aria-label="盆地示意：四周高、中間低平"><path d="M0 110 L0 25 L60 30 L95 85 L170 85 L205 30 L265 25 L265 110 Z" fill="#F6F1E6" opacity=".9"/></svg>
+<img src="img/t_basin.jpg" alt="盆地：四周是山，中間低平，有河流和城市" width="530" height="440">
 <h3>盆地</h3><p>四周高，中間低平。</p></div>
 <div class="tile rise d5" style="background:var(--t4)">
-<svg width="265" height="110" viewBox="0 0 265 110" aria-label="平原示意：寬廣平坦的土地"><path d="M0 110 L0 80 L265 80 L265 110 Z" fill="#F6F1E6" opacity=".9"/><path d="M20 70 C80 60 160 75 250 66" stroke="#F6F1E6" stroke-width="6" fill="none" opacity=".7"/></svg>
+<img src="img/t_plain.jpg" alt="平原：寬廣平坦的農田，河流彎彎流過" width="530" height="440">
 <h3>平原</h3><p>河川沖積而成，地勢平坦。</p></div>
 </div>
 <p style="margin-top:32px;font-size:28px">再加上各種不同的海岸地形景觀（4-2 會學到）。</p>
@@ -224,21 +215,17 @@ table.sum th,table.sum td{font-size:32px;padding:22px 24px}
 <section id="river">
 <p class="eyebrow">臺灣的河川　p.80</p>
 <h2>河川從山地流向大海，一路經過不同地形</h2>
-<div class="fig rise d1" style="flex:none;height:340px">
-<svg style="position:absolute;left:0;top:0" width="1664" height="340" viewBox="0 0 1664 340" aria-label="河川剖面圖：上游山地、中游丘陵與台地、下游盆地與平原，最後流入大海">
-<path d="M0 300 L60 150 L130 70 L200 120 L260 90 L340 220 L420 200 L500 180 L580 210 L660 225 L680 160 L980 160 L1000 225 L1030 230 L1080 190 L1170 260 L1260 195 L1310 235 L1340 262 L1600 270 L1664 270 L1664 340 L0 340 Z" fill="#D8C9A6"/>
-<path d="M0 300 L60 150 L130 70 L200 120 L260 90 L340 220 L420 200 L500 180 L580 210 L660 225 L680 160 L980 160 L1000 225 L1030 230 L1080 190 L1170 260 L1260 195 L1310 235 L1340 262 L1600 270" fill="none" stroke="#8D7B55" stroke-width="4"/>
-<path d="M1580 270 L1664 270 L1664 340 L1580 340 Z" fill="#9CC7E4"/>
-<path d="M140 80 C190 170 260 215 360 215 S560 205 700 235 S920 250 1040 245 S1220 265 1340 265 S1520 280 1640 282" fill="none" stroke="#2F78B0" stroke-width="12" stroke-linecap="round"/>
-</svg>
-<p class="lbl" style="left:120px;top:18px;color:#5E7F45">山地</p>
-<p class="lbl" style="left:440px;top:136px;color:#8C6A2E">丘陵</p>
-<p class="lbl" style="left:800px;top:104px;color:#B0582A">台地</p>
-<p class="lbl" style="left:1140px;top:150px;color:#2F78B0">盆地</p>
-<p class="lbl" style="left:1420px;top:210px;color:#3E8A5C">平原</p>
-<p class="lbl small" style="left:250px;top:290px;color:#4B564F">上游</p>
-<p class="lbl small" style="left:760px;top:290px;color:#4B564F">中游</p>
-<p class="lbl small" style="left:1280px;top:290px;color:#4B564F">下游</p>
+<div class="fig rise d1" style="flex:none;height:340px;border-radius:24px;overflow:hidden">
+<img class="pic" src="img/river.jpg" alt="河川從左邊的山地流出，經過丘陵、台地、盆地、平原，最後流進右邊的大海" width="1664" height="340">
+<p class="chip" style="left:280px;top:20px">山地</p>
+<p class="chip" style="left:546px;top:36px">丘陵</p>
+<p class="chip" style="left:824px;top:46px">台地</p>
+<p class="chip" style="left:1136px;top:22px">盆地</p>
+<p class="chip" style="left:1370px;top:100px">平原</p>
+<p class="chip" style="left:1540px;top:96px">大海</p>
+<p class="chip" style="left:250px;top:284px">上游</p>
+<p class="chip" style="left:780px;top:284px">中游</p>
+<p class="chip" style="left:1290px;top:284px">下游</p>
 </div>
 <div class="cards" style="margin-top:36px">
 <div class="card rise d2"><h3>坡度大、長度短</h3><p>臺灣地形狹長，河川很快就流進大海，水資源不容易蓄存。</p></div>
