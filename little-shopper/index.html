@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小小採買員</title>
+<meta name="claude:search" content="國小三年級社會科 3D 互動遊戲，主題是消費，全部有注音。學生在小超市分辨需要和想要、看標示挑商品，再完成校外教學或班級同樂會的採買任務，最後看收據回答問題。滿分 100，另有自由逛超市。Interactive 3D shopping game with zhuyin for grade 3 social studies.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1f3329;--sky:#bfe3ec;--panel:#fffdf4;--line:#cfd9c6;--red:#c8402a;--leaf:#2e6b45;--pale:#e4ecd9}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{font-size:clamp(17px,1.4vw,28px)}
+body{margin:0;background:var(--sky);color:var(--ink);font:1rem/1.6 "Noto Sans TC",sans-serif;overflow-x:clip}
+h1,h2,.k{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;font-weight:700;margin:0;line-height:1.2}
+button{font:inherit;color:inherit;font-weight:700;min-height:46px;border:0;border-radius:.6rem;background:var(--pale);cursor:pointer;touch-action:manipulation;padding:.35rem .7rem}
+.go{background:var(--leaf);color:#fff;width:100%;font-size:1.1rem;padding:.6rem}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,34vw,680px);height:100vh;height:100dvh}
+#stage{position:relative}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#msg{position:absolute;inset:auto 16px 45%;text-align:center;font-weight:700}
+#bar{position:absolute;z-index:1;inset:.8rem 1rem auto;display:flex;justify-content:space-between;align-items:center;gap:.6rem;pointer-events:none}
+#bar h1{font-size:1.7rem}#bar button{pointer-events:auto;background:#ffffffc0;font-size:.9rem}
+#tip{position:absolute;inset:auto 0 .6rem;text-align:center;font-size:.875rem;pointer-events:none}
+aside{background:var(--panel);padding:1.1rem 1.2rem 1.4rem;overflow-y:auto}
+#cutbox svg{display:block;width:100%;height:7.4rem;background:#e6f2f3;border-radius:.5rem}
+label{display:flex;justify-content:space-between;font-weight:700;margin-top:.5rem}label span{font-weight:400}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red);touch-action:pan-y}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.4rem}.top b{white-space:nowrap}
+.pips{display:flex;gap:.3rem}.pips i{width:.85rem;height:.85rem;border-radius:50%;background:#dfe5d4}.pips .y{background:var(--leaf)}.pips .n{background:#e2a23b}.pips .now{outline:2px solid var(--ink);outline-offset:1px}
+h2{font-size:1.6rem}p{margin:.4rem 0}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.35rem;margin:.6rem 0}.five button{padding:.3rem 0;font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;font-size:1.15rem}
+[aria-pressed=true]{background:var(--ink);color:#fff}
+.list{display:grid;gap:.45rem;margin:.6rem 0}.list button{text-align:start;padding:.45rem .8rem}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin:.6rem 0}
+.pics button{padding:.3rem}.pics svg{display:block;width:100%;background:#e6f2f3;border-radius:.4rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin:.6rem 0}
+.hint{background:none;text-decoration:underline;padding:.2rem 0;font-weight:400}
+.note{background:#fdf0c4;border-radius:.6rem;padding:.55rem .8rem;margin:.5rem 0}
+.ok{background:#dcefd8}.no{background:#fbe3d6}
+.say{background:#fff;border:2px solid var(--ink);border-radius:1rem 1rem 1rem .2rem;padding:.6rem .9rem;font-size:1.08rem}
+.k{font-size:1.35rem;display:block}
+.num{font-size:4.2rem;line-height:1;font-weight:700;color:var(--red)}
+.steps{padding-inline-start:1.3rem;margin:.5rem 0 1rem}
+#key{display:flex;gap:.5rem;align-items:center;font-size:.875rem;margin-top:.5rem}#key i{flex:1;height:.85rem;border-radius:.25rem;background:linear-gradient(90deg,#5fa35a 0 16%,#a5c96a 16% 32%,#ecdf8c 32% 50%,#dfa85a 50% 68%,#b5713c 68% 84%,#7d4a2c 84%)}
+footer{font-size:.8125rem;margin-top:1rem;border-top:1px solid var(--line);padding-top:.5rem}a{color:inherit}
+@media(max-width:900px){html{font-size:clamp(16px,2.3vw,20px)}main{display:block;height:auto}#stage{height:40vh;height:40svh;min-height:260px;position:sticky;top:0;z-index:2;background:var(--sky)}aside{overflow:visible;min-height:60svh}#bar{inset:.4rem .7rem auto}#bar h1{font-size:1.35rem}#cutbox svg{height:6.2rem}}
+@font-face{font-family:SZ;src:url(zhuyin.woff2) format("woff2");font-display:swap}
+.zy h1,.zy #top,.zy #q,.zy #bar button,.zy #tip,.zy #say,.zy #q button,.zy h2,.zy .k{font-family:SZ,"Noto Sans TC",sans-serif}
+.zy #q,.zy #top{font-size:1.18rem;line-height:1.75}.zy h2{font-size:1.5rem;line-height:1.6}.zy .k{line-height:1.6}.zy .say{font-size:1.25rem}.zy h1{line-height:1.5}
+.pips{gap:.25rem}.pips i{width:.75rem;height:.75rem}
+#bar div{display:flex;gap:.4rem}
+#say{position:absolute;inset:4.2rem 1rem auto;text-align:center;pointer-events:none}#say span{display:inline-block;background:#fffdf4f0;border:2px solid var(--ink);border-radius:1rem;padding:.4rem 1.1rem;font-size:1.25rem;max-width:36rem}
+.two button,.three button{font-size:1em}.big button{min-height:64px;font-size:1.3rem}
+.town{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.8rem 0}.town button{padding:.7rem;text-align:start;font-weight:400;line-height:1.7}.town b{display:block;font-size:1.2em}
+.lab{background:#fff;border:2px solid var(--ink);border-radius:.5rem;padding:.4rem .8rem;margin:.5rem 0}.lab div{display:grid;grid-template-columns:auto 1fr;gap:.2rem .9rem;border-bottom:1px solid var(--line);padding:.15rem 0}.lab div:last-child{border:0}.lab span{color:#4a5c50}
+.goods{display:grid;gap:.3rem;margin:.4rem 0}.goods div{display:grid;grid-template-columns:minmax(0,1fr) auto auto 1.6em auto;gap:.35rem;align-items:center;background:var(--pale);border-radius:.6rem;padding:.2rem .35rem .2rem .7rem;line-height:1.5}.goods div.on{background:#fdf0c4}.goods button{width:44px;padding:0;background:#fff;font-size:1.3rem;font-family:sans-serif!important}.goods output{text-align:center;font-weight:700}.goods small{font-size:.85em}
+.sum{position:sticky;top:-1.1rem;background:var(--panel);padding:.3rem 0;z-index:1;border-bottom:2px solid var(--ink)}.sum b{font-size:1.25em}.sum .bad{color:#a5301d}
+.st{display:grid;gap:.3rem;margin:.5rem 0}.st div{border-radius:.6rem;padding:.35rem .8rem}
+.rc{background:#fff;border:1px dashed #7b877f;padding:.5rem .8rem;margin:.5rem 0;line-height:1.6}.rc table{font-size:1em}
+#pop,.flow,.bars{display:none}#zy,#zy[aria-pressed=true]{background:#1f3329;color:#fff}#zy[aria-pressed=false]{background:#ffffffc0;color:var(--ink)}.top{flex-wrap:wrap}.zy .top .pips{order:3;width:100%}.rc td{white-space:nowrap;padding:.12rem .1rem .12rem .6rem}.rc td:first-child{padding-inline-start:.1rem}.zy .top b{font-size:1.02rem}#bar button{white-space:nowrap}.rc td:first-child{white-space:normal}#tip:not(:empty){width:max-content;max-width:94%;margin:auto;background:#ffffffc8;border-radius:1rem;padding:.1rem .9rem;inset:auto 0 .5rem}
+@media(max-width:560px){.zy #bar h1{font-size:1rem}#bar button{padding:.2rem .5rem;font-size:.8rem}}@media(max-width:900px){.zy #q,.zy #top{font-size:1.1rem}#say{inset:3rem .5rem auto}#say span{font-size:1.05rem;padding:.25rem .8rem}.sum{top:40svh}.town{grid-template-columns:1fr}}
+</style></head><body class="zy">
+<main>
+<div id="stage"><div id="bar"><h1>小小採買員</h1><div><button id="zy" aria-pressed="true"></button><button id="home" hidden>回首頁</button></div></div>
+<div id="say" aria-live="polite"></div><div id="msg" role="status">超市準備中…</div><div id="tip"></div></div>
+<aside><div id="top"></div><div id="q" aria-live="polite"></div>
+<footer>由 Zeiyen 老師製作・<a href="../island/">⛵ 時光社會島</a>｜三年級社會「消費」，各版本通用<br>商品、價錢和人物都是虛構的。3D 模型由 <a href="https://kenney.nl">Kenney</a> 製作（CC0），注音字型為注音粉圓（<a href="https://github.com/ButTaiwan/bpmfvs">ButTaiwan/bpmfvs</a>、justfont），使用 three.js。</footer></aside></main>
+<script>setTimeout(()=>{if(!window.ready)msg.textContent='還沒載入完成，請檢查網路後重新整理。'},15000)</script>
+<script src="kit.js"></script>
+<script type="module">
+import * as THREE from './lib/three.module.js';
+import {OrbitControls} from './lib/OrbitControls.js';
+const $=i=>document.getElementById(i),rint=n=>Math.random()*n|0;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rint(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ===== 注音修正：字型只會顯示預設讀音，這裡把多音字換成正確讀音 =====
+   數字是第幾個讀音（1 是預設，2 是第二個…）。新增文字後，記得檢查讀音。 */
+const FIX={'便宜':[2, 1],'成分':[1, 2],'為什麼':[2, 1, 1],'一行':[1, 2],'媽媽':[1, 2],'東西':[1, 2],'準備得':[1, 1, 2],'分得到':[1, 2, 1],'喝得到':[1, 2, 1],'吃得很':[1, 2, 1],'肚子':[1, 2],'帽子':[1, 2],'杯子':[1, 2],'橘子':[1, 2],'櫃子':[1, 2],'架子':[1, 2],'鞋子':[1, 2],'盒子':[1, 2],'日子':[1, 2]};
+let zy=true;try{zy=localStorage.getItem('shop-zy')!=='0'}catch(e){}
+const VS=n=>String.fromCodePoint(0xE01DF+n);
+const RULE=Object.entries(FIX).map(([w,m])=>[w,[...w].map((c,i)=>m[i]>1?c+VS(m[i]):c).join('')]).sort((a,b)=>b[0].length-a[0].length);
+const Z=s=>{if(zy)for(const[a,b]of RULE)s=s.split(a).join(b);return s};
+/* ===== 題庫：老師可以直接改這一段文字 ===== */
+const MI=[{n:'校外教學',pay:200,go:'用自己的 200 元，買好要帶的東西。',tell:'要自己帶午餐和水。<br>下午可能會下雨。<br>學校會發帽子。'},
+ {n:'班級同樂會',pay:1000,go:'用全班的 1,000 元，買大家的點心。',tell:'全班有 30 人。<br>一人一份點心、一杯飲料。<br>教室裡沒有杯子。<br>有一位同學對花生過敏。'}];
+// 第一關：[商品, 模型, 需要的情況, 想要的情況]
+const NW=[[
+ ['雨傘','umbrella','明天會下雨。小安家裡沒有雨傘。','小安已經有三把雨傘。他看到新圖案，還想買。'],
+ ['飲料','water','天氣很熱，要走很多路。小宇忘了帶水。','小宇帶了一大瓶水。他看到汽水，也想喝。','soda_can'],
+ ['三明治','sandwich','中午要自己吃午餐。小美還沒有準備。','小美帶了媽媽做的飯糰。她看到三明治，也想吃。'],
+ ['鞋子','shoes','小傑的鞋子破了，走路時腳會痛。','小傑的鞋子很好走。他想買和同學一樣的鞋子。'],
+ ['外套','jacket','山上很冷。小婷的外套太小，穿不下了。','小婷有兩件外套。她想再買一件粉紅色的。']],[
+ ['杯子','cup','大家要喝大瓶果汁，教室裡沒有杯子。','每個人都帶了水杯。小安想買會發亮的杯子。'],
+ ['垃圾袋','trash','同樂會後要打掃，垃圾袋用完了。','櫃子裡有三包垃圾袋。小宇想買不同顏色的。'],
+ ['果汁','carton','同樂會要喝的飲料，一瓶都還沒買。','飲料已經夠大家喝了。小美想再買十瓶。'],
+ ['點心','cupcake','一人一份點心，現在還少五份。','每個人都有點心了。小傑還想買大蛋糕。','cake'],
+ ['皮球','ball','要玩傳球遊戲，班上沒有球。','班上有五顆皮球。小婷看到新的，也想買。']]];
+const NWX=['沒有它，就會不方便或有困難，這是「需要」。','沒有它也沒關係，有了會更開心，這是「想要」。'];
+// 第三關商品：[代號, 名稱, 價錢, 模型, 種類, 份數, 單位]
+const GD=[[
+ ['rice','飯糰',35,'rice_ball','lunch'],['sand','三明治',45,'sandwich','lunch'],['water','瓶裝水',20,'water','water'],['soda','汽水',30,'soda_can','x'],['coat','輕便雨衣',40,'coat','rain'],['tissue','面紙',10,'tissue','x'],
+ ['apple','蘋果',25,'apple','x'],['cookie','餅乾',30,'cookie','x'],['choco','巧克力',45,'chocolate_wrapper','x'],['lolly','棒棒糖',15,'lollypop','x'],['cap','帽子',80,'cap','x'],['ball','皮球',90,'ball','x']],[
+ ['cake','小蛋糕',150,'cupcake','snack',10,'個'],['cookie','餅乾',75,'cookie','snack',15,'片'],['peanut','花生糖',60,'candy_bar_wrapper','snack',30,'條'],['orange','橘子',80,'orange','snack',10,'顆'],['choco','巧克力',100,'chocolate_wrapper','snack',20,'片'],['pizza','披薩',200,'pizza','snack',8,'片'],
+ ['small','小瓶果汁',90,'carton_small','drink',6,'瓶'],['big','大瓶果汁',70,'carton','drink',10,'杯'],['water','大瓶水',30,'water','drink',10,'杯'],['cup','紙杯',40,'cup','cup',30,'個'],['trash','垃圾袋',35,'trash','x'],['ball','皮球',90,'ball','x']]];
+/* ===== 題庫結束 ===== */
+
+/* ---------- 3D ---------- */
+let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('msg').textContent='這台裝置無法顯示 3D 畫面，請換瀏覽器試試。';window.ready=1;throw e}
+R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;$('stage').prepend(R.domElement);
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,.1,100),oc=new OrbitControls(cam,R.domElement);oc.enablePan=false;oc.maxPolarAngle=1.5;
+S.add(new THREE.HemisphereLight(0xffffff,0xa89878,2));const sun=new THREE.DirectionalLight(0xfff3dc,2.2);sun.position.set(-3.5,7,5.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.015;Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,far:20});S.add(sun);
+const VC=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}),bin=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),G3={};
+for(const k in KIT){const[p,n,q,x]=KIT[k],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(bin(p,Int16Array),v=>v/2000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(bin(n,Int8Array),v=>v/127),3));const u=bin(q,Uint8Array),o=new Float32Array(u.length),C=new THREE.Color();for(let j=0;j<u.length;j+=3)C.setRGB(u[j]/255,u[j+1]/255,u[j+2]/255,THREE.SRGBColorSpace).toArray(o,j);g.setAttribute('color',new THREE.BufferAttribute(o,3));g.setIndex(new THREE.BufferAttribute(bin(x,Uint16Array),1));G3[k]=g}
+// 用基本形狀拼出超市包裡沒有的東西：[形狀, 顏色, 位置, 縮放, 旋轉]
+function mk(L){const P=[],N=[],C=[];for(let[g,c,p=[0,0,0],s=[1,1,1],r=[0,0,0]]of L){g=g.toNonIndexed();g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p),new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)),new THREE.Vector3(...s)));const n=g.attributes.position.count,q=new THREE.Color(c);P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);for(let i=0;i<n;i++)C.push(q.r,q.g,q.b)}const g=new THREE.BufferGeometry();[['position',P],['normal',N],['color',C]].forEach(([k,a])=>g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(a),3)));return g}
+const bx=()=>new THREE.BoxGeometry(1,1,1),cy=(a=.5,b=.5,h=1,n=20)=>new THREE.CylinderGeometry(a,b,h,n),sp=(...a)=>new THREE.SphereGeometry(.5,20,14,...a);
+G3.umbrella=mk([...[0,1,2,3,4,5,6,7].map(i=>[new THREE.SphereGeometry(.5,4,8,i*Math.PI/4,Math.PI/4,0,Math.PI/2),i%2?0xe8553d:0xffd45a,[0,.45,0],[1,.75,1]]),[cy(.018,.018,.85,8),0x6d4a28,[0,.42,0]],[new THREE.TorusGeometry(.07,.018,8,14,Math.PI),0x6d4a28,[.07,0,0],[1,1,1],[Math.PI,0,0]],[cy(.02,.02,.08,8),0x6d4a28,[0,.86,0]]]);
+G3.water=mk([[cy(.13,.13,.42),0x9bd8ee,[0,.21,0]],[cy(.132,.132,.14),0x2f7fb5,[0,.22,0]],[cy(.05,.13,.1),0x9bd8ee,[0,.47,0]],[cy(.055,.055,.06),0xffffff,[0,.55,0]]]);
+G3.shoes=mk([-.13,.13].flatMap(x=>[[bx(),0xffffff,[x,.03,0],[.19,.06,.5]],[bx(),0x2f7fb5,[x,.12,.02],[.17,.14,.42]],[bx(),0x2f7fb5,[x,.23,-.11],[.16,.12,.2]],[bx(),0xffffff,[x,.2,.07],[.1,.02,.14]]]));
+G3.jacket=mk([[bx(),0xf08aa5,[0,.3,0],[.4,.5,.2]],[bx(),0xf08aa5,[-.29,.3,0],[.14,.46,.16],[0,0,-.22]],[bx(),0xf08aa5,[.29,.3,0],[.14,.46,.16],[0,0,.22]],[bx(),0xffffff,[0,.3,.102],[.03,.5,.01]],[cy(.13,.16,.09),0xd96a88,[0,.58,0]],[bx(),0xd96a88,[-.11,.17,.103],[.12,.1,.01]],[bx(),0xd96a88,[.11,.17,.103],[.12,.1,.01]]]);
+G3.cup=mk([[cy(.15,.11,.34),0xf4f0e4,[0,.17,0]],[cy(.143,.132,.12),0xe8553d,[0,.18,0],[1.02,1,1.02]],[cy(.13,.13,.01),0xd9cfb8,[0,.341,0]]]);
+G3.trash=mk([[cy(.13,.13,.4),0x3a7d55,[0,.13,0],[1,1,1],[0,0,Math.PI/2]],[cy(.135,.135,.16),0xfdf6dc,[0,.13,0],[1,1,1],[0,0,Math.PI/2]],[cy(.04,.04,.41),0x222222,[0,.13,0],[1,1,1],[0,0,Math.PI/2]]]);
+G3.ball=mk([0,1,2,3,4,5].map(i=>[new THREE.SphereGeometry(.24,5,14,i*Math.PI/3,Math.PI/3),[0xe8553d,0xffffff,0xf2b530,0xffffff,0x2f7fb5,0xffffff][i],[0,.24,0]]));
+G3.coat=mk([[bx(),0xffd84a,[0,.2,0],[.34,.36,.1]],[bx(),0xffffff,[0,.22,.052],[.24,.18,.01]],[sp(0,7,0,1.6),0xf2b530,[0,.2,.058],[.12,.12,.02]],[bx(),0xe0b020,[0,.4,0],[.34,.05,.06]],[cy(.03,.03,.12),0xffffff,[0,.4,0],[1,1,1],[Math.PI/2,0,0]]]);
+G3.tissue=mk([[bx(),0x8fc9e8,[0,.09,0],[.42,.18,.24]],[bx(),0xffffff,[0,.181,0],[.22,.01,.08]],[new THREE.ConeGeometry(.1,.16,5),0xffffff,[0,.25,0],[1.2,1,.5]]]);
+G3.cap=mk([[sp(0,7,0,1.57),0xd8452e,[0,.06,0],[.42,.42,.42]],[cy(.2,.2,.03),0xb5331f,[0,.05,.16],[1,1,1.05]],[sp(),0xffffff,[0,.28,0],[.05,.05,.05]]]);
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9}),sh=o=>{o.castShadow=o.receiveShadow=true;return o};
+const put=(p,k,x,z,r=0,s=1,y=0)=>{const o=sh(new THREE.Mesh(G3[k],VC));o.position.set(x,y,z);o.rotation.y=r;o.scale.setScalar(s);p.add(o);return o};
+const box=(p,w,h,d,c,x,y,z)=>{const o=sh(new THREE.Mesh(bx(),M(c)));o.scale.set(w,h,d);o.position.set(x,y,z);p.add(o);return o};
+// 商品：不管原本多大，都縮放成差不多的大小，底部對齊
+function item(k,size=.5){const g=G3[k];g.computeBoundingBox();const b=g.boundingBox,z=b.getSize(new THREE.Vector3()),s=size/Math.max(z.x,z.y,z.z),m=sh(new THREE.Mesh(g,VC)),q=new THREE.Group();m.scale.setScalar(s);m.position.set(-(b.min.x+b.max.x)/2*s,-b.min.y*s,-(b.min.z+b.max.z)/2*s);q.add(m);q.userData.flat=z.y<.3*Math.max(z.x,z.z);if(q.userData.flat){m.rotation.x=.95;m.position.y=size*.36;m.position.z=0}return q}
+function sign(t,w=1,bg='#fffdf4',fg='#1f3329'){const c=document.createElement('canvas');c.width=256;c.height=96;const x=c.getContext('2d');x.fillStyle=bg;x.strokeStyle='#1f3329';x.lineWidth=6;x.beginPath();x.roundRect(4,4,248,88,20);x.fill();x.stroke();x.fillStyle=fg;x.font='700 54px "Noto Sans TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,128,51);const m=new THREE.CanvasTexture(c);m.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:m,depthTest:false}));s.renderOrder=5;s.scale.set(.48*w,.18*w,1);return s}
+const shop=new THREE.Group(),out=new THREE.Group(),room=new THREE.Group(),goods=new THREE.Group(),cart=new THREE.Group();S.add(shop,out,room,goods);
+{ // 超市
+ for(let x=-4;x<=4;x++)for(let z=-3;z<=2;z++)put(shop,'floor',x,z,0,1,-.03);
+ for(let x=-4;x<=4;x++)put(shop,x%3==0?'wall_window':'wall',x,-3.6,0,1).scale.set(1,1.5,1);
+ [[-3.6,'shelf_boxes'],[-2.6,'shelf_bags'],[-1.6,'shelf_end'],[1.6,'shelf_boxes'],[2.6,'shelf_bags']].forEach(([x,k])=>put(shop,k,x,-2.6));
+ put(shop,'freezers_standing',-.45,-2.9);put(shop,'freezers_standing',.6,-2.9);put(shop,'freezer',-3.6,-1);put(shop,'freezer',-3.6,-.2);
+ put(shop,'display_fruit',-2.5,-1.2);put(shop,'display_bread',2.4,-1.3);put(shop,'cash_register',3.7,-.6,-Math.PI/2);const e=put(shop,'character_employee',4.15,-1.15,-.5);e.name='emp';put(shop,'bottle_return',4,-2.6);put(shop,'column',4,1.6);put(shop,'shopping_basket',-3.7,1);
+}
+const table=new THREE.Group(),rack=new THREE.Group();shop.add(table,rack);
+box(table,2.7,.1,1.05,0xd9a066,0,.6,.55);box(table,2.5,.55,.85,0xb97f48,0,.28,.55);
+[[.26,.98,.62],[.74,.52,.5],[1.22,.06,.45]].forEach(([y,z,d],i)=>{box(rack,3.3,.07,d,0xd9a066,-.25,y,z);box(rack,3.3,y,.06,0xb97f48,-.25,y/2,z-d/2+.03)});
+put(cart,'shopping_cart',0,0,0,2.1);cart.position.set(2.05,0,.95);cart.rotation.y=-.5;shop.add(cart);const load=new THREE.Group();cart.add(load);
+// 小朋友
+function kid(shirt,hair){return mk([[new THREE.ConeGeometry(.19,.5,14),shirt,[0,.25,0]],[new THREE.SphereGeometry(.15,16,12),0xf1c9a0,[0,.58,0]],[new THREE.SphereGeometry(.16,16,8,0,7,0,1.45),hair,[0,.6,0]],[sp(),0x222222,[-.05,.58,.14],[.03,.035,.02]],[sp(),0x222222,[.05,.58,.14],[.03,.035,.02]]])}
+const KS=[0xf2b530,0x2b6c9e,0xc8402a,0x3d8a55,0xa06ab4,0xe88a4a].map((c,i)=>kid(c,i%3?0x3b2a20:0x5a3a22));
+const kids=(p,n,f)=>{for(let i=0;i<n;i++){const[x,z,r]=f(i),o=sh(new THREE.Mesh(KS[i%6],VC));o.position.set(x,0,z);o.rotation.y=r;p.add(o)}};
+{ // 校外教學
+ const g=box(out,10,.2,8,0x9ccb6a,0,-.1,0);g.castShadow=false;const w=box(out,10,.02,1,0xe0c896,0,.01,.9);w.castShadow=false;
+ for(const[x,z,s]of[[-3.6,-2,1.3],[-2.2,-2.8,1.1],[2.7,-2.6,1.4],[4,-1.5,1.1],[-4.3,-.4,.9],[.6,-3.2,1.2]]){const t=sh(new THREE.Mesh(mk([[cy(.09,.13,.8),0x7d4a2c,[0,.4,0]],[sp(),0x3f8a45,[0,1.2,0],[1.2,1.2,1.2]],[sp(),0x4c9a50,[.35,1,0],[.8,.8,.8]]]),VC));t.position.set(x,0,z);t.scale.setScalar(s);out.add(t)}
+ kids(out,9,i=>[-2.6+i*.62,.9+(i%2)*.35,.5]);box(out,2.2,.03,1.3,0xe8553d,0,.03,-.9);box(out,1.8,.035,.9,0xfff3d6,0,.032,-.9)}
+{ // 教室
+ const f=box(room,9,.1,7,0xe2c08e,0,-.05,0);f.castShadow=false;box(room,9,2.6,.12,0xf5efdc,0,1.3,-3.4);box(room,4.4,1.15,.06,0x2e4b3c,0,1.5,-3.3);box(room,4.6,.07,.12,0xb78b4e,0,.9,-3.26);
+ for(let i=0;i<14;i++){const b=sh(new THREE.Mesh(sp(),M([0xe8553d,0xf2b530,0x57a9d8,0xf08aa5,0x7fbf57][i%5])));b.scale.set(.28,.34,.28);b.position.set(-4+i*.62,2.35+Math.sin(i*1.7)*.12,-3.1);room.add(b)}
+ box(room,3.4,.08,1.5,0xfffaf0,0,.55,-.3);box(room,3.1,.5,1.2,0xc99a63,0,.27,-.3);
+ kids(room,30,i=>{const a=i/30*Math.PI*2+.1,r=i%2?1:1.22;return[Math.cos(a)*2.75*r,-.3+Math.sin(a)*1.75*r,Math.PI/2-a+Math.PI]})}
+const party=new THREE.Group();party.position.set(0,.6,-.3);room.add(party);const mat=new THREE.Group();mat.position.set(0,.05,-.9);out.add(mat);
+const rp=new Float32Array(500*6),rg=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(rp,3)),rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0x5f86a8}));rain.frustumCulled=false;for(let i=0;i<500;i++){const x=Math.random()*10-5,y=Math.random()*5,z=Math.random()*8-4;rp.set([x,y,z,x-.03,y+.22,z],i*6)}out.add(rain);
+let where='',focus=null,still=matchMedia('(prefers-reduced-motion:reduce)').matches,tapFn=null;
+const VIEW={table:[[0,1.7,4],[0,1.02,.2]],rack:[[.35,2.5,4.7],[.25,.8,.3]],walk:[[0,3,6],[0,.6,-.8]],out:[[0,2.6,6.2],[0,.6,-.2]],room:[[0,3.6,6.6],[0,.6,-.3]]};
+function go(v){const w=v=='out'||v=='room'?v:'shop';shop.visible=w=='shop';out.visible=w=='out';room.visible=w=='room';goods.visible=w=='shop';table.visible=v=='table';rack.visible=cart.visible=v=='rack'||v=='walk';
+ if(where!==v){where=v;cam.position.set(...VIEW[v][0]);oc.target.set(...VIEW[v][1]);oc.minDistance=1.5;oc.maxDistance=9;oc.update();size()}}
+const clear=p=>{while(p.children.length)p.remove(p.children[0])};
+function wet(on){rain.visible=on;$('stage').style.background=where=='out'?(on?'#a9b9c4':'#bfe3ec'):where=='room'?'#f1e2c4':'#dcebdc'}
+function show(list,sel){go('table');wet(false);clear(goods);focus=null;const n=list.length;list.forEach((k,i)=>{const o=item(k,n>1?.62:.95);o.position.set(n>1?(i-1)*.85:0,.66,.5);o.userData.i=i;goods.add(o);if(n>1){const s=sign(String(i+1),.8,sel===i?'#f2b530':'#fffdf4');s.position.set((i-1)*.85,.75,1.1);goods.add(s)}if(sel===i||n==1){focus=o;if(n>1)o.scale.setScalar(1.25)}});size()}
+let rackKey='';
+function shelves(t,sel){wet(false);const key=t+'|'+sel;if(rackKey===key&&goods.userData.r)return;clear(goods);goods.userData.r=1;rackKey=key;focus=null;GD[t].forEach((g,i)=>{const c=i%4,r=i/4|0,y=[.3,.78,1.26][r],z=[.98,.52,.06][r],x=-1.5+c*.84,o=item(g[3],.34);o.position.set(x,y,z);o.userData.i=i;goods.add(o);if(sel===i){focus=o;o.scale.setScalar(1.3)}const s=sign(g[2]+' 元',.72,sel===i?'#f2b530':'#fffdf4');s.position.set(x,y-.06,z+[.33,.27,.25][r]);goods.add(s)})}
+function fill(t,q){clear(load);let n=0;GD[t].forEach((g,i)=>{for(let k=0;k<(q[i]||0)&&n<18;k++,n++){const o=item(g[3],.24);o.position.set((n%3-1)*.17,.42+(n/9|0)*.17,((n/3|0)%3-1)*.2);o.rotation.y=n;load.add(o)}})}
+function lay(p,t,q,w,h){clear(p);let n=0;GD[t].forEach((g,i)=>{for(let k=0;k<(q[i]||0)&&n<24;k++,n++){const o=item(g[3],.36);o.position.set(-w/2+(n%8)*w/7,0,-h/2+(n/8|0)*h/2);p.add(o)}})}
+function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;R.setSize(w,h,false);cam.aspect=w/h;const a=w/h,b={table:goods.children.length>1?1.4:1,rack:1.72,walk:1.8,out:1.5,room:1.5}[where]||1.2;cam.fov=Math.min(66,a<b?2*Math.atan(Math.tan(17*Math.PI/180)*b/a)*180/Math.PI:34);cam.updateProjectionMatrix()}
+let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(!still){if(focus)focus.rotation.y+=dt*.9;const e=shop.getObjectByName('emp');e.position.y=Math.abs(Math.sin(t/500))*.03;
+ if(rain.visible){for(let i=0;i<500;i++){let y=rp[i*6+1]-dt*6;if(y<0)y+=5;rp[i*6+1]=y;rp[i*6+4]=y+.22}rg.attributes.position.needsUpdate=true}}R.render(S,cam);requestAnimationFrame(loop)}
+let dn=null;const rc=new THREE.Raycaster();R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);R.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>8||!tapFn)return;const b=R.domElement.getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);for(const h of rc.intersectObjects(goods.children,true)){let o=h.object;while(o&&o.userData.i==null)o=o.parent;if(o){tapFn(o.userData.i);return}}});
+
+/* ---------- 遊戲 ---------- */
+const KEY='shopper-1',DK='shopper-done',PT=[7,7,6],BACK=[3,3,3],HC=2,LV=['第一關　需要還是想要','第二關　商品偵探','第三關　帶錢去買'];
+let g=null,free=null,lastWrong='';
+const save=()=>{try{g?localStorage.setItem(KEY,JSON.stringify(g)):localStorage.removeItem(KEY)}catch(e){}},load0=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return d&&d.items&&d.q?d:null}catch(e){return null}};
+const blank=x=>({s:'ask',hint:0,got:0,wrong:0,...x});
+const DAY=()=>[3+rint(4),10+rint(8)],dt=([m,d])=>`${m} 月 ${d} 日`,add=([m,d],n)=>[m,d+n];
+// 第二關：每一題重新產生標示。o=[模型, 標示列…]，a=答案
+function detect(t,k){const td=DAY(),today=`今天是 ${dt(td)}。`,ord=shuf([0,1,2]);const pack=(q,os,e,h,note='')=>({q,note,e,h,o:ord.map(i=>os[i]),a:ord.indexOf(0)});
+ if(k==0){const n=t?['大瓶果汁','carton','70 元']:['三明治','sandwich','45 元'],L=d=>[n[1],['商品',n[0]],['價錢',n[2]],['有效日期',dt(d)]];return pack(`哪一個${n[0]}過期了，不能買？`,[L(add(td,-2-rint(4))),L(add(td,2+rint(3))),L(add(td,6+rint(4)))],`有效日期比今天早，就是過期了，不能買。`,'先看今天是幾日，再看有效日期。',today)}
+ if(k==1){if(t){const L=(m,n,c)=>[m,['商品',n],['成分',c],['有效日期',dt(add(td,9))]];return pack('同學對花生過敏，哪一種點心不能買？',[L('chocolate_wrapper','巧克力','可可、糖、花生'),L('cookie','餅乾','麵粉、糖、雞蛋'),L('cupcake','小蛋糕','麵粉、牛奶、草莓')],'成分裡有花生，過敏的同學不能吃。','找一找「成分」那一行，有沒有花生？')}
+  const L=(p)=>['rice_ball',['商品','飯糰'],['包裝',p],['有效日期',dt(add(td,1))]];return pack('哪一個飯糰不要買？',[L('破了一個洞'),L('很完整'),L('很完整')],'包裝破了，食物可能會壞掉，不要買。','三個飯糰的包裝，有什麼不一樣？',today)}
+ if(k==2){const p=(t?60:15)+rint(3)*5,n=t?['餅乾','cookie','20 片']:['瓶裝水','water','一樣大瓶'],L=v=>[n[1],['商品',n[0]],['內容',n[2]],['價錢',v+' 元']];return pack(`三種${n[0]}的份量一樣，哪一個最便宜？`,[L(p),L(p+5+rint(2)*5),L(p+15+rint(2)*5)],`份量一樣時，比一比價錢，${p} 元最便宜。`,'看看「價錢」那一行，找最小的數字。')}
+ if(k==3){if(t){const L=v=>['cupcake',['商品','小蛋糕'],['內容',`一盒 ${v} 個`],['價錢','200 元']];const a=30,w=shuf([12,18,20,24]);return pack('全班 30 人，一人一個。買哪一盒才夠？',[L(a),L(w[0]),L(w[1])],'一盒有 30 個，30 個人剛好一人一個。','每一盒有幾個？比 30 少就不夠。')}
+  const L=d=>['carton_small',['商品','牛奶'],['價錢','25 元'],['有效日期',dt(d)]];return pack('校外教學在三天後。要帶去喝，買哪一瓶？',[L(add(td,5+rint(4))),L(add(td,1)),L(add(td,2))],'三天後還沒有過期的，才可以帶去喝。','今天加三天是幾日？找日期比它晚的。',today)}
+ const n=t?['汽水','soda_can']:['巧克力','chocolate_wrapper'],L=ok=>[n[1],['商品',n[0]],['成分',ok?(t?'水、糖':'可可、糖'):'沒有寫'],['有效日期',ok?dt(add(td,12)):'沒有寫'],['製造的公司',ok?'有寫':'沒有寫']];return pack(`哪一個${n[0]}的標示不清楚，不要買？`,[L(0),L(1),L(1)],'沒有寫成分和日期，不知道安不安全，不要買。','看一看，哪一個有很多「沒有寫」？')}
+function fresh(t){const w=shuf([0,1,0,1,rint(2)]);return{t,lv:0,i:0,view:'intro',q:{},rv:0,phase:'shop',refl:{a:null,b:null},items:[shuf([0,1,2,3,4]).map((k,i)=>blank({k,w:w[i]})),shuf([0,1,2,3,4]).map(k=>blank({k,d:detect(t,k),sel:null})),[]]}}
+const it=()=>g.items[g.lv][g.i],total=()=>g.items.flat().reduce((a,x)=>a+x.got,0);
+const head=()=>`<div class="top"><b>${LV[g.lv]}</b><div class="pips">${g.items[g.lv].map((q,i)=>`<i class="${q.s=='done'?(q.wrong?'n':'y'):''} ${i==g.i?'now':''}"></i>`).join('')}</div><b>${total()} 分</b></div>`;
+function panel(t,q,say='',tip='用手指轉動，兩指可以放大'){$('top').innerHTML=Z(t);$('q').innerHTML=Z(q);$('say').innerHTML=say?`<span>${Z(say)}</span>`:'';$('tip').innerHTML=Z(tip);$('home').hidden=!g&&!free;chrome()}
+function chrome(){document.body.classList.toggle('zy',zy);document.querySelector('h1').textContent=Z('小小採買員');$('home').textContent=Z('回首頁');$('zy').textContent=zy?Z('注音：開'):'注音：關';$('zy').setAttribute('aria-pressed',zy)}
+const list=(a,ops,c='list')=>`<div class="${c}">${ops.map(([v,t])=>`<button data-a="${a}" data-v="${v}">${t}</button>`).join('')}</div>`;
+const spend=q=>GD[g.t].reduce((s,x,i)=>s+x[2]*(q[i]||0),0),bought=()=>GD[g.t].map((x,i)=>[x,g.q[i]||0]).filter(x=>x[1]),cnt=k=>bought().filter(x=>x[0][4]==k).reduce((s,x)=>s+x[1]*(x[0][5]||1),0),has=k=>bought().some(x=>x[0][0]==k);
+function drinks(){const s=(g.q[6]||0)*6,b=((g.q[7]||0)+(g.q[8]||0))*10,c=(g.q[9]||0)*30;return{s,b,c,use:s+Math.min(b,c)}}
+// 結果：[標題, 好不好, 說明]
+function PK(n){return/^大瓶/.test(n)?'瓶':/蛋糕|披薩|比薩/.test(n)?'盒':'包'}
+function result(){if(!g.t)return[['午餐',cnt('lunch')>0,cnt('lunch')?'中午肚子餓了。你有午餐，吃得很飽！':'中午肚子餓了。你沒有午餐，同學分你一口。'],['喝的水',cnt('water')>0,cnt('water')?'走了很久，口很渴。你有水可以喝！':has('soda')?'走了很久，口很渴。汽水太甜，還是想喝水。':'走了很久，口很渴。你沒有水，只好先忍耐。'],['雨具',cnt('rain')>0,cnt('rain')?'下雨了！你穿上雨衣，沒有淋溼。':'下雨了！你沒有雨衣，衣服都溼了。']];
+ const s=cnt('snack'),d=drinks();return[['點心',s>=30&&s<=60,s<30?`有 ${s} 份點心，還少 ${30-s} 份，不夠分。`:s>60?`有 ${s} 份點心，太多了，吃不完會浪費。`:`有 ${s} 份點心，30 人都分得到！`],['飲料',d.use>=30&&d.use<=60,d.b>0&&!d.c?`大瓶飲料要用杯子裝，可是沒有買杯子。`:d.use<30?`能喝的有 ${d.use} 份，還少 ${30-d.use} 份，不夠分。`:d.use>60?`有 ${d.use} 份飲料，太多了，喝不完會浪費。`:`有 ${d.use} 份飲料，每個人都喝得到！`],['過敏',!has('peanut'),has('peanut')?'你買了花生糖。過敏的同學不能吃，要特別小心。':'點心裡沒有花生，大家都可以安心吃。']]}
+const board=()=>`<div class="st">${result().map(([n,ok,x])=>`<div class="${ok?'ok':'no'}"><b>${n}</b><br>${x}</div>`).join('')}</div>`;
+const receipt=chg=>`<div class="rc"><b>收據</b><table><tbody>${bought().map(([x,n])=>`<tr><td>${x[1]}</td><td>${x[2]}</td><td>× ${n}</td><td>${x[2]*n} 元</td></tr>`).join('')}<tr><td><b>總共</b></td><td></td><td></td><td><b>${chg>0?spend(g.q)+' 元':'？'}</b></td></tr><tr><td>付了</td><td></td><td></td><td>${MI[g.t].pay} 元</td></tr><tr><td>找回</td><td></td><td></td><td>${chg>1?MI[g.t].pay-spend(g.q)+' 元':'？'}</td></tr></tbody></table></div>`;
+const nums=(a,c,u=' 元')=>{const s=new Set([a]);for(const x of[...c,a+20,a+30,a+40,a+50])if(s.size<4&&x>=0)s.add(x);const o=[...s].sort((x,y)=>x-y);return{o:o.map(x=>x+u),a:o.indexOf(a)}};
+// 第三關收據題：v=0 正題，v=1 訂正題
+function ask(n,v){const B=bought(),tot=spend(g.q),pay=MI[g.t].pay,b0=B[0][0],cN=B.reduce((s,x)=>s+x[1],0),TF=(q,a,e,h)=>({q,o:['對','不對'],a,e,h});
+ if(n==0)return v?{q:`收據上，${b0[1]}一個賣多少元？`,...nums(b0[2],[b0[2]+10,b0[2]-5,b0[2]+5]),e:`收據寫著，${b0[1]}一個 ${b0[2]} 元。`,h:'看商品名稱後面的第一個數字。'}:{q:'這次一共花了多少元？',...nums(tot,[tot+10,tot-10,tot-5]),e:`把每一樣的錢加起來，一共是 ${tot} 元。`,h:'把收據最右邊的錢，一個一個加起來。'};
+ if(n==1){if(v){const p=b0[2],y=p<100?100:500;return{q:`只買一個${b0[1]}，付 ${y} 元，要找回多少元？`,...nums(y-p,[p,y-p+10,y-p-10]),e:`${y} 減 ${p}，等於 ${y-p} 元。`,h:'付的錢，減掉商品的價錢。'}}return{q:`付了 ${pay} 元，要找回多少元？`,...nums(pay-tot,[tot,pay-tot+10,pay-tot-10]),e:`${pay} 減 ${tot}，等於 ${pay-tot} 元。`,h:'付的錢，減掉一共花的錢。'}}
+ if(n==2){const su=B.map(x=>x[0][2]*x[1]),mx=Math.max(...su),one=su.filter(x=>x==mx).length==1&&B.length>2;const c={q:'收據上，一共買了幾個東西？',...nums(cN,[cN+1,cN-1,cN+2],' 個'),e:`把每一樣的數量加起來，一共 ${cN} 個。`,h:'看「×」後面的數字，把它們加起來。'};
+  if(v&&one)return c;if(one){const i=su.indexOf(mx),o=B.map((x,k)=>k).filter(k=>k!=i).slice(0,3).concat(i).sort((x,y)=>x-y);return{q:'哪一樣東西，花的錢最多？',o:o.map(k=>B[k][0][1]),a:o.indexOf(i),e:`${B[i][0][1]}一共花了 ${mx} 元，是最多的。`,h:'比一比，收據最右邊哪個數字最大？'}}
+  return v?TF('收據會寫商品名稱、價錢和數量。',0,'收據記下買了什麼、花了多少錢。','再看一次上面的收據。'):c}
+ if(n==3)return v?TF('結完帳，收據可以馬上丟掉。',1,'收據要先留著，商品有問題時會用到。','如果商品壞了，要拿什麼給店員看？'):g.t?{q:'打開小蛋糕，發現已經過期了，怎麼辦？',o:['帶收據和蛋糕去找店員','趕快把小蛋糕全部吃完','把小蛋糕送給別的班級','先放著，等明天再來吃'],a:0,mix:1,e:'過期的食物不能吃。帶著收據和商品，請店員幫忙。',h:'過期的東西能吃嗎？誰可以幫忙？'}:{q:'回家後，發現雨衣是破的，可以怎麼辦？',o:['帶收據和雨衣去找店員','把收據丟掉，再買一件','把破的雨衣送給同學','放回超市的架子上就好'],a:0,mix:1,e:'帶著收據和商品，可以請店員幫忙處理。',h:'要讓店員知道，這是在這裡買的。'};
+ return g.t?(v?{q:'買點心前，怎麼知道裡面有沒有花生？',o:['看包裝上的成分','看包裝的顏色','看價錢是多少','看盒子的大小'],a:0,mix:1,e:'成分會寫出食物裡有什麼東西。',h:'包裝上哪一行，會寫用了什麼材料？'}:{q:'小瓶果汁 6 瓶 90 元，大瓶果汁 10 杯 70 元。哪一種一份比較便宜？',o:['大瓶果汁','小瓶果汁','兩種一樣'],a:0,e:'大瓶一杯 7 元，小瓶一瓶 15 元，大瓶比較便宜。',h:'大瓶是 70 元分成 10 杯，一杯多少元？'}):(v?TF('學校會發帽子，所以不一定要買帽子。',0,'學校已經準備了，就不用再花錢買。','想一想通知單上寫了什麼。'):{q:'錢不夠的時候，要先買哪一個？',o:['瓶裝水','皮球','巧克力','棒棒糖'],a:0,mix:1,e:'校外教學要走路，水是需要的，要先買。',h:'哪一個是「需要」的？'})}
+function start(){free=null;const old=g||load0();g=null;show(['shopping_basket']);tapFn=null;
+ panel('<h2>今天，你是小小採買員！</h2>',`<ol class="steps"><li>想一想：需要還是想要？</li><li>看標示，當商品偵探</li><li>帶錢去買，還要看收據</li></ol>
+ ${old&&old.view!='end'?`<div class="list"><button class="go" data-a="resume">繼續上次的${MI[old.t].n}</button></div>`:''}<p><b>選一個任務：</b></p>
+ <div class="town">${MI.map((m,i)=>`<button data-a="new" data-v="${i}"><b>${m.n}</b>${m.go}</button>`).join('')}</div><div class="list"><button data-a="free">自由逛超市</button></div>`);$('home').hidden=true}
+const nextBtn=()=>`<button class="go" data-a="next">${g.i<4?'下一題':g.lv<2?'前往下一關':'看採買報告'}</button>`;
+const okBox=(x,t)=>`<div class="note ok"><b>${x.wrong?'訂正成功！拿回':'答對了！得到'} ${x.got} 分。</b><br>${t}</div>`;
+const hint=(x,t)=>x.hint?`<div class="note">提示：${t}</div>`:`<button class="hint" data-a="hint">看提示（少 ${HC} 分）</button>`;
+const label=o=>`<div class="lab">${o.slice(1).map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
+function draw(up){if(!g)return;save();tapFn=null;const T=g.t;
+ if(g.view=='end')end();
+ else if(g.view=='intro'){const X=['聽小朋友說話，想一想：這個東西是「需要」，還是「想要」？','點一點商品，看清楚標示，再回答問題。',`${MI[T].go}<br>最後看收據，回答五題。`];show([['umbrella','cup'],['can','honey'],['shopping_basket','shopping_basket']][g.lv][T]=='x'?[]:[[['umbrella','cup'],['can','honey'],['shopping_basket','shopping_basket']][g.lv][T]]);
+  panel(`<h2>${LV[g.lv]}</h2>`,`<p>${X[g.lv]}</p><p>每題 ${PT[g.lv]} 分。看提示少 ${HC} 分。<br>答錯了，訂正可以拿回 ${BACK[g.lv]} 分。</p><button class="go" data-a="play">出發</button>`,g.lv==0?`任務：${MI[T].n}`:'')}
+ else if(g.lv==0){const x=it(),fix=x.s=='fix',k=fix?x.fx[0]:x.k,w=fix?x.fx[1]:x.w,p=NW[T][k];show([w&&p[4]||p[1]]);const b=a=>`<div class="two big"><button data-a="${a}" data-v="0">需要</button><button data-a="${a}" data-v="1">想要</button></div>`;let q;
+  if(x.s=='ask')q=`<h2>這是需要，還是想要？</h2>${b('ans')}${hint(x,'如果沒有它，會不會不方便或有困難？')}`;
+  else if(fix)q=`<div class="note no">剛才${NW[T][x.k][0]}的答案是<b>${['需要','想要'][x.w]}</b>。<br>${NWX[x.w]}</div><p><b>訂正題：換一個情況想一想。</b></p>${b('fix')}${lastWrong}`;
+  else q=`<h2>${p[0]}：${['需要','想要'][w]}</h2>${okBox(x,NWX[w])}${nextBtn()}`;
+  panel(head(),q,p[2+w])}
+ else if(g.lv==1){const x=it(),fix=x.s=='fix',d=x.d;show(d.o.map(o=>o[0]),x.sel);if(x.s!='done')tapFn=v=>A.sel(v);const tabs=`<div class="three">${d.o.map((o,i)=>`<button data-a="sel" data-v="${i}" aria-pressed="${x.sel===i}">${i+1} 號</button>`).join('')}</div>`;let q;
+  const body=`${d.note?`<p>${d.note}</p>`:''}<p><b>${d.q}</b></p>${tabs}${x.sel!=null?label(d.o[x.sel])+`<button class="go" data-a="${fix?'fix':'ans'}" data-v="${x.sel}">答案是 ${x.sel+1} 號</button>`:'<p>點商品，看它的標示。</p>'}`;
+  if(x.s=='ask')q=body+hint(x,d.h);else if(fix)q=`<div class="note no">你選了 ${x.pick+1} 號，正確答案是 ${x.ra+1} 號。<br>${x.re}</div><p><b>訂正題：再找一次。</b></p>${body}${lastWrong}`;
+  else q=`<h2>答案是 ${d.a+1} 號</h2>${label(d.o[d.a])}${okBox(x,d.e)}${nextBtn()}`;
+  panel(head(),q,'','點商品，可以看標示')}
+ else if(g.phase=='shop'){go('rack');shelves(T,g.sel??null);fill(T,g.q);const s=spend(g.q),left=MI[T].pay-s,d=drinks();tapFn=v=>{if((g.q[v]||0)<9)A.plus(v)};
+  panel(head(),`<div class="note"><b>${MI[T].n}</b><br>${MI[T].tell}</div><div class="sum">一共 <b>${s}</b> 元，${left<0?`<span class="bad">超過 ${-left} 元了！</span>`:`還有 <b>${left}</b> 元`}${T?`<br>點心 <b>${cnt('snack')}</b> 份，飲料 <b>${d.s+d.b}</b> 份`:''}</div>
+  <div class="goods">${GD[T].map((x,i)=>`<div class="${g.q[i]?'on':''}"><span>${x[1]}${x[5]?`<br><small>一${PK(x[1])} ${x[5]} ${x[6]}</small>`:''}</span><span>${x[2]} 元</span><button data-a="minus" data-v="${i}" aria-label="少買一個${x[1]}" ${g.q[i]?'':'disabled'}>−</button><output>${g.q[i]||0}</output><button data-a="plus" data-v="${i}" aria-label="多買一個${x[1]}">＋</button></div>`).join('')}</div>
+  ${left<0?'<p><b>錢不夠了，先放回一些東西。</b></p>':s?'<button class="go" data-a="pay">去結帳</button>':'<p>選好東西，就可以去結帳。</p>'}`,'','點架子上的商品，放進購物車')}
+ else if(g.phase=='event'){const r=result()[g.rv];go(T?'room':'out');lay(T?party:mat,T,g.q,T?2.9:1.7,T?.9:.7);wet(!T&&g.rv==2);
+  panel(head(),`<h2>${T?'同樂會開始了！':'校外教學出發了！'}</h2><div class="st">${result().slice(0,g.rv+1).map(([n,ok,x])=>`<div class="${ok?'ok':'no'}"><b>${n}</b><br>${x}</div>`).join('')}</div>${g.rv<2?'<button class="go" data-a="more">然後呢？</button>':`<p>${result().every(z=>z[1])?'你準備得很周到！':'沒關係，下次可以再調整。'}</p><button class="go" data-a="quiz">看收據，回答問題</button>`}`,r[2])}
+ else{const x=it(),fix=x.s=='fix',c=x.s=='ask'||fix?ask(g.i,fix?1:0):ask(g.i,x.wrong?1:0),o=(x.s=='ask'||!x.wrong)&&!fix?x.o0:null,ord=fix||x.wrong?(x.o1||c.o.map((_,i)=>i)):(o||c.o.map((_,i)=>i));go('rack');shelves(T,null);fill(T,g.q);
+  const done=x.s=='done',rec=receipt(g.i>1||(g.i==1&&done)?2:g.i==1||done?1:0);let q=rec;const ops=list(fix?'fix':'ans',ord.map(i=>[i,c.o[i]]));
+  if(x.s=='ask')q+=`<p><b>${c.q}</b></p>${ops}${hint(x,c.h)}`;
+  else if(fix){const p=ask(g.i,0);q+=`<div class="note no">正確答案是「<b>${p.o[p.a]}</b>」。<br>${p.e}</div><p><b>訂正題：${c.q}</b></p>${ops}${lastWrong}`}
+  else q+=`<p><b>${c.q}</b></p>${okBox(x,`${c.o[c.a]}。${c.e}`)}${nextBtn()}`;
+  panel(head(),q)}
+ if(up){document.querySelector('aside').scrollTop=0;if(innerWidth<=900)scrollTo(0,0)}}
+const DO=['先寫購物清單','先比較價錢','先看清楚標示','先想需不需要'];
+function end(){const s=total(),r=g.refl,B=bought().slice(0,6);let dn={};try{dn=JSON.parse(localStorage.getItem(DK)||'{}');dn[g.t]=1;localStorage.setItem(DK,JSON.stringify(dn))}catch(e){}
+ go(g.t?'room':'out');wet(false);lay(g.t?party:mat,g.t,g.q,g.t?2.9:1.7,g.t?.9:.7);
+ panel('<h2>採買報告</h2>',`<div class="num">${s}<span style="font-size:1.1rem"> 分</span></div><span class="k">${s>=90?'金牌採買員':s>=70?'聰明採買員':'採買小學徒'}</span><p>你花了 ${spend(g.q)} 元，還有 ${MI[g.t].pay-spend(g.q)} 元。</p>${board()}
+ ${dn[1-g.t]?'<div class="note"><b>兩個任務比一比</b><br>校外教學：錢不多，要先買需要的。<br>同樂會：人很多，要算夠不夠分。</div>':''}
+ <p><b>想一想 1：你買的東西，哪一個最需要？</b></p><div class="three">${B.map(([x],i)=>`<button data-a="ra" data-v="${i}" aria-pressed="${r.a===i}">${x[1]}</button>`).join('')}</div>
+ <p><b>想一想 2：下次買東西前，你會先做什麼？</b></p><div class="two">${DO.map((x,i)=>`<button data-a="rb" data-v="${i}" aria-pressed="${r.b===i}">${x}</button>`).join('')}</div>
+ ${r.a!=null&&r.b!=null?`<div class="note ok">我的採買筆記：<br>我最需要的是${B[r.a][0][1]}。<br>下次買東西前，我會${DO[r.b]}。<br>跟同學說說看，為什麼？</div>`:''}
+ <div class="list"><button class="go" data-a="new" data-v="${1-g.t}">換${MI[1-g.t].n}的任務</button><button data-a="new" data-v="${g.t}">再玩一次${MI[g.t].n}</button><button data-a="free">自由逛超市</button></div><p><a href="../island/">⛵ 回到時光社會島</a></p>`)}
+function stroll(){go(free.v==null?'walk':'rack');goods.userData.r=0;rackKey='';shelves(free.t,free.v);clear(load);tapFn=v=>A.look(v);const x=free.v==null?null:GD[free.t][free.v];
+ panel('<h2>自由逛超市</h2>',`<div class="two">${MI.map((m,i)=>`<button data-a="ft" data-v="${i}" aria-pressed="${free.t===i}">${m.n}</button>`).join('')}</div>
+ ${x?`<div class="lab"><div><span>商品</span><b>${x[1]}</b></div><div><span>價錢</span><b>${x[2]} 元</b></div>${x[5]?`<div><span>內容</span><b>一${PK(x[1])} ${x[5]} ${x[6]}</b></div>`:''}</div>`:'<p>點一點商品，看看它的價錢。</p>'}<div class="three">${GD[free.t].map((y,i)=>`<button data-a="look" data-v="${i}" aria-pressed="${free.v===i}">${y[1]}</button>`).join('')}</div>`,'','點架子上的商品')}
+const finish=(x,ok)=>{x.s='done';x.got=ok?PT[g.lv]-(x.hint?HC:0):BACK[g.lv];lastWrong=''},retry=()=>lastWrong='<div class="note no">再想一想，換一題試試看。</div>';
+const other=()=>[rint(5),rint(2)];
+const A={new(t){free=null;goods.userData.r=0;g=fresh(t);draw(1)},resume(){goods.userData.r=0;g=load0();draw(1)},play(){g.view='q';goods.userData.r=0;draw(1)},
+ free(){save();g=null;free={t:0,v:null};stroll()},ft(v){free={t:v,v:null};stroll()},look(v){free.v=v;stroll()},hint(){it().hint=1;draw()},sel(v){it().sel=v;draw()},
+ plus(v){if((g.q[v]||0)<9)g.q[v]=(g.q[v]||0)+1;g.sel=v;draw()},minus(v){if(g.q[v])g.q[v]--;draw()},pay(){g.phase='event';g.rv=0;draw(1)},more(){g.rv++;draw(1)},
+ quiz(){g.phase='quiz';g.i=0;goods.userData.r=0;g.items[2]=[0,1,2,3,4].map(n=>{const a=ask(n,0),b=ask(n,1),m=c=>c.mix?shuf(c.o.map((_,i)=>i)):null;return blank({o0:m(a),o1:m(b)})});draw(1)},
+ ans(v){const x=it();lastWrong='';const ok=g.lv==0?v===x.w:g.lv==1?v===x.d.a:v===ask(g.i,0).a;if(ok)finish(x,1);else{x.s='fix';x.wrong=1;x.pick=v;if(g.lv==0){let k;do k=rint(5);while(k==x.k);x.fx=[k,rint(2)]}if(g.lv==1){x.ra=x.d.a;x.re=x.d.e;x.d=detect(g.t,x.k);x.sel=null}}draw(1)},
+ fix(v){const x=it();if(g.lv==0){if(v===x.fx[1]){finish(x,0);x.k=x.fx[0];x.w=x.fx[1]}else{retry();let k;do k=rint(5);while(k==x.fx[0]);x.fx=[k,rint(2)]}}else if(g.lv==1){if(v===x.d.a)finish(x,0);else{retry();x.d=detect(g.t,x.k);x.sel=null}}else if(v===ask(g.i,1).a)finish(x,0);else lastWrong=`<div class="note no">還不對喔。提示：${ask(g.i,1).h}</div>`;draw()},
+ next(){lastWrong='';if(g.i<4)g.i++;else if(g.lv<2){g.lv++;g.i=0;g.view='intro'}else g.view='end';draw(1)},ra(v){g.refl.a=v;draw()},rb(v){g.refl.b=v;draw()}};
+document.querySelector('aside').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v==null?undefined:+b.dataset.v)});
+$('home').onclick=()=>{save();start()};$('zy').onclick=()=>{zy=!zy;try{localStorage.setItem('shop-zy',zy?'1':'0')}catch(e){}g?draw():free?stroll():start()};
+function boot(d){const ro=new ResizeObserver(size);ro.observe($('stage'));start();size();if(d&&d.g){g=d.g;draw(1)}$('msg').remove();window.ready=1;window.peek=()=>g;window.asks=ask;requestAnimationFrame(loop)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({g}));hot?.ready?hot.ready(boot):boot(hot?.data);
+</script>
+<script src="/count.js"></script>
+</body></html>
