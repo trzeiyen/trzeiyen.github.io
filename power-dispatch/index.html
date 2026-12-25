@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>電力調度員</title>
+<meta name="claude:search" content="國小六年級社會科 3D 互動遊戲，主題是能源與電力。學生認識臺灣的發電方式，練習讓發電和用電剛剛好，再選做法讓小島在夏天中午或颱風天都有電，最後比較供電、花費和碳排放。滿分 100，另有自由調度。Interactive 3D power-dispatch game for grade 6 social studies.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1f3329;--sky:#a9dcf5;--panel:#fffdf4;--line:#cfd9c6;--red:#c8402a;--leaf:#2e6b45;--pale:#e4ecd9}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{font-size:clamp(17px,1.4vw,28px)}
+body{margin:0;background:var(--sky);color:var(--ink);font:1rem/1.6 "Noto Sans TC",sans-serif;overflow-x:clip}
+h1,h2,.k{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;font-weight:700;margin:0;line-height:1.25}
+button{font:inherit;color:inherit;font-weight:700;min-height:46px;border:0;border-radius:.6rem;background:var(--pale);cursor:pointer;touch-action:manipulation;padding:.35rem .7rem}
+button:disabled{opacity:.4;cursor:default}
+.go{background:var(--leaf);color:#fff;width:100%;font-size:1.1rem;padding:.6rem}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,36vw,720px);height:100vh;height:100dvh}
+#stage{position:relative}#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#msg{position:absolute;inset:auto 16px 45%;text-align:center;font-weight:700}
+#bar{position:absolute;z-index:1;inset:.8rem 1rem auto;display:flex;justify-content:space-between;align-items:center;gap:.6rem;pointer-events:none}
+#bar h1{font-size:1.6rem;background:#ffffffb8;border-radius:.7rem;padding:.1rem .7rem}#bar button{pointer-events:auto;background:#ffffffc0;font-size:.9rem;white-space:nowrap}
+#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:.5rem;width:max-content;max-width:94%;background:#ffffffc8;border-radius:1rem;padding:.1rem .9rem;text-align:center;font-size:.875rem;pointer-events:none}#tip:empty{display:none}
+aside{background:var(--panel);padding:1rem 1.1rem 1.4rem;overflow-y:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.4rem}.top b{white-space:nowrap}
+.pips{display:flex;gap:.25rem}.pips i{width:.7rem;height:.7rem;border-radius:50%;background:#dfe5d4}.pips .y{background:var(--leaf)}.pips .n{background:#e2a23b}.pips .now{outline:2px solid var(--ink);outline-offset:1px}
+h2{font-size:1.35rem;margin:.35rem 0}p{margin:.4rem 0}
+.list{display:grid;gap:.45rem;margin:.6rem 0}.list button{text-align:start;padding:.45rem .8rem}.list small{display:block;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:.6rem 0}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.6rem 0}
+[aria-pressed=true]{background:var(--ink);color:#fff}
+.hint{background:none;text-decoration:underline;padding:.2rem 0;font-weight:400}
+.note{background:#fdf0c4;border-radius:.6rem;padding:.55rem .8rem;margin:.5rem 0}.ok{background:#dcefd8}.no{background:#fbe3d6}
+.say{background:#fff;border:2px solid var(--ink);border-radius:1rem 1rem 1rem .2rem;padding:.5rem .9rem;font-size:1.06rem;margin:.4rem 0}
+.num{font-size:4rem;line-height:1;font-weight:700;color:var(--red)}
+.steps{padding-inline-start:1.3rem;margin:.5rem 0 1rem}
+.pick{display:grid;gap:.6rem;margin:.8rem 0}.pick button{padding:.7rem .9rem;text-align:start;font-weight:400;font-size:.95rem;line-height:1.45}.pick b{display:block;font-family:"LXGW WenKai TC",sans-serif;font-size:1.3rem}
+footer{font-size:.8125rem;margin-top:1rem;border-top:1px solid var(--line);padding-top:.5rem}a{color:inherit}
+@media(max-width:900px){html{font-size:clamp(16px,2.3vw,20px)}main{display:block;height:auto}#stage{height:38vh;height:38svh;min-height:240px;position:sticky;top:0;z-index:2;background:var(--sky)}aside{overflow:visible;min-height:62svh}#bar{inset:.4rem .7rem auto}#bar h1{font-size:1.3rem}}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red);touch-action:pan-y}
+.yr{display:flex;justify-content:space-between;font-weight:700;margin-top:.4rem}
+.ch{background:#eef2e2;border-radius:.6rem;padding:.3rem .5rem .1rem;margin:.4rem 0}.ch b{font-size:.95rem}.ch svg{display:block;width:100%}
+.act{display:grid;gap:.45rem;margin:.6rem 0}.act button{text-align:start;font-weight:400;font-size:.92rem;line-height:1.45;padding:.45rem .8rem}.act b{font-size:1.05rem;display:block}.act span{display:block}
+.nowb{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;text-align:center;margin:.3rem 0}.nowb div{background:var(--pale);border-radius:.5rem;font-size:.85rem;padding:.25rem .1rem;line-height:1.4}.nowb b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}.ch small{display:block;font-size:.72rem;line-height:1.4;padding-bottom:.25rem}.nowb{grid-template-columns:repeat(2,1fr)}.fine{font-size:.8rem;margin:.2rem 0}
+.act em{font-style:normal;color:#b07a00;margin-inline-start:.4rem;letter-spacing:.05em}.act [aria-pressed=true] em{color:#ffe27a}.act p{margin:.2rem 0 0}.purse{position:sticky;top:-1rem;background:var(--panel);padding:.3rem 0;font-weight:700;z-index:1}.purse b{color:#b07a00;letter-spacing:.08em;font-size:1.2rem}.purse i{color:#d9d6c6;font-style:normal}@media(max-width:900px){.purse{top:38svh}}table{width:100%;border-collapse:collapse;background:#eef2e2;border-radius:.6rem;margin:.4rem 0;font-size:.95rem}td,th{padding:.3rem .5rem;text-align:start}tr+tr td{border-top:1px solid var(--line)}.od{margin:.2rem 0;padding-inline-start:1.6rem}details{background:#eef2e2;border-radius:.6rem;padding:.2rem .7rem;margin:.5rem 0}summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}summary::before{content:'▸ '}details[open] summary::before{content:'▾ '}.bk{display:grid;grid-template-columns:1fr 1fr;gap:.3rem .7rem;font-size:.88rem;line-height:1.45}.bk p{margin:0}details small{display:block;font-size:.75rem;line-height:1.5;padding:.4rem 0}#stage{transition:background .5s}.ch svg{max-height:36vh}.two b{font-size:1.1rem}
+</style></head><body>
+<main><div id="stage"><div id="bar"><h1>電力調度員</h1><button id="home" hidden>回首頁</button></div>
+<div id="msg" role="status">載入中…</div><div id="tip"></div></div>
+<aside><div id="top"></div><div id="q" aria-live="polite"></div>
+<footer>由 Zeiyen 老師製作・<a href="../island/">⛵ 時光社會島</a>｜六年級社會「能源與永續」，各版本通用<br>第一關的圖表是真實資料，出處寫在圖表下方；小島、第二關和第三關的數字是虛構的。防災做法參考台電的安全提醒。 3D 模型改自 <a href="https://kenney.nl">Kenney</a>（CC0），使用 three.js。</footer></aside></main>
+<script>setTimeout(()=>{if(!window.ready)msg.textContent='還沒載入完成，請檢查網路後重新整理。'},15000)</script>
+<script src="kit.js"></script>
+<script type="module">
+import * as THREE from './lib/three.module.js';
+import {OrbitControls} from './lib/OrbitControls.js';
+const $=i=>document.getElementById(i),rint=n=>Math.random()*n|0,one=a=>a[rint(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rint(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---------- 3D 共用 ---------- */
+let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('msg').textContent='這台裝置無法顯示 3D 畫面，請換瀏覽器試試。';window.ready=1;throw e}
+R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;$('stage').prepend(R.domElement);
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.5,200),oc=new OrbitControls(cam,R.domElement);oc.enablePan=false;oc.maxPolarAngle=1.4;
+S.add(new THREE.HemisphereLight(0xffffff,0x9a8a60,1.9));const sun=new THREE.DirectionalLight(0xfff1d0,2.4);sun.position.set(-10,18,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,far:50});S.add(sun);
+const VC=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9}),bin=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),G3={};
+for(const k in KIT){const[p,n,q,x,sc]=KIT[k],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(bin(p,Int16Array),v=>v/2000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(bin(n,Int8Array),v=>v/127),3));const u=bin(q,Uint8Array),o=new Float32Array(u.length),C=new THREE.Color();for(let j=0;j<u.length;j+=3)C.setRGB(u[j]/255,u[j+1]/255,u[j+2]/255,THREE.SRGBColorSpace).toArray(o,j);g.setAttribute('color',new THREE.BufferAttribute(o,3));g.setIndex(new THREE.BufferAttribute(bin(x,Uint16Array),1));G3[k]=g}
+// 把很多形狀合成一個，畫面才會順：[形狀或模型代號, 顏色(null=用模型自己的), 位置, 縮放, 旋轉]
+function mk(L){const P=[],N=[],C=[];for(let[g,c,p=[0,0,0],s=[1,1,1],r=[0,0,0]]of L){if(typeof g=='string')g=G3[g];if(typeof s=='number')s=[s,s,s];g=g.index?g.toNonIndexed():g.clone();g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p),new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)),new THREE.Vector3(...s)));const n=g.attributes.position.count,q=c==null?null:new THREE.Color(c),A=(D,a)=>{for(let i=0;i<a.length;i++)D.push(a[i])};A(P,g.attributes.position.array);A(N,g.attributes.normal.array);if(q)for(let i=0;i<n;i++)C.push(q.r,q.g,q.b);else A(C,g.attributes.color.array)}const g=new THREE.BufferGeometry();[['position',P],['normal',N],['color',C]].forEach(([k,a])=>g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(a),3)));return g}
+const move=(L,x,y,z)=>L.map(([g,c,p=[0,0,0],s,r])=>[g,c,[p[0]+x,p[1]+y,p[2]+z],s,r]);
+const bx=()=>new THREE.BoxGeometry(1,1,1),cy=(a=.5,b=.5,h=1,n=18)=>new THREE.CylinderGeometry(a,b,h,n),sp=()=>new THREE.SphereGeometry(.5,18,12),cn=(n=4)=>new THREE.ConeGeometry(.7071,1,n);
+const B=(c,x,y,z,w,h,d,ry=0)=>[bx(),c,[x,y,z],[w,h,d],[0,ry,0]]; // 方塊
+// 三角屋頂：寬 w、高 h、深 d，屋脊沿 x
+const RF=(c,x,y,z,w,h,d)=>{const s=new THREE.Shape();s.moveTo(-.5,0);s.lineTo(.5,0);s.lineTo(0,1);const g=new THREE.ExtrudeGeometry(s,{depth:1,bevelEnabled:false});g.translate(0,0,-.5);g.rotateY(Math.PI/2);return[g,c,[x,y,z],[w,h,d]]};
+const TR=(x,z,s=1,c=0x3f8a45)=>[[cy(.07,.1,.5,8),0x7d4a2c,[x,.25*s,z],s],[sp(),c,[x,.85*s,z],[.85*s,.9*s,.85*s]],[sp(),c+0x0a0d08,[x+.2*s,.68*s,z+.1*s],[.5*s,.5*s,.5*s]]];
+const add=(p,L,x=0,y=0,z=0,r=0)=>{const o=new THREE.Mesh(Array.isArray(L)?mk(L):L,VC);o.castShadow=o.receiveShadow=true;o.position.set(x,y,z);o.rotation.y=r;p.add(o);return o};
+function sign(t,o={}){const c=document.createElement('canvas'),x=c.getContext('2d'),F='700 44px "Noto Sans TC",sans-serif';x.font=F;const w=Math.ceil(x.measureText(t).width)+44;c.width=w;c.height=76;x.fillStyle=o.bg||'#fffdf4';x.strokeStyle='#1f3329';x.lineWidth=5;x.beginPath();x.roundRect(3,3,w-6,70,18);x.fill();x.stroke();x.fillStyle=o.fg||'#1f3329';x.font=F;x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,41);const m=new THREE.CanvasTexture(c);m.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:m,depthTest:false}));s.renderOrder=9;const k=(o.s||.6)/76;s.scale.set(w*k,76*k,1);return s}
+const kidL=(shirt,hair=0x3b2a20)=>[[new THREE.ConeGeometry(.19,.5,14),shirt,[0,.25,0]],[sp(),0xf1c9a0,[0,.58,0],.3],[new THREE.SphereGeometry(.16,16,8,0,7,0,1.45),hair,[0,.6,0]],[sp(),0x222222,[-.05,.58,.14],[.03,.035,.02]],[sp(),0x222222,[.05,.58,.14],[.03,.035,.02]]];
+const clear=p=>{while(p.children.length){const o=p.children[0];p.remove(o);if(o.geometry&&!o.isSprite)o.geometry.dispose();if(o.isSprite){o.material.map.dispose();o.material.dispose()}}};
+let fit=1.35,baseFov=30;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;R.setSize(w,h,false);cam.aspect=w/h;const a=w/h;cam.fov=Math.min(75,a<fit?2*Math.atan(Math.tan(baseFov*Math.PI/360)*fit/a)*180/Math.PI:baseFov);if(h<430)cam.setViewOffset(w,h,0,-22,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
+let last=0,tick=()=>{};function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;tick(dt,t);R.render(S,cam);requestAnimationFrame(loop)}
+let dn=null,tapFn=null,tapRoot=null;const rc=new THREE.Raycaster();R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);R.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>8||!tapFn||!tapRoot)return;const b=R.domElement.getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);for(const h of rc.intersectObjects(tapRoot.children,true)){let o=h.object;while(o&&o.userData.i==null)o=o.parent;if(o){tapFn(o.userData.i);return}}});
+/* ---------- 問答共用 ---------- */
+let g=null,free=null;const HC=2;
+const blank=x=>({s:'ask',hint:0,got:0,wrong:0,...x});
+const Q=(q,right,wrong,e,h,x={})=>{const o=shuf([right,...wrong]);return{q,o,a:o.indexOf(right),e,h,...x}}; // 選項打散
+const QN=(q,right,cand,u,e,h,x={})=>{const s=new Set([right]);for(const c of shuf(cand))if(s.size<4&&c>0)s.add(c);let k=1;const st=Math.abs(cand[0]-right)||1;while(s.size<4)s.add(right+st*(++k));const o=[...s].sort((a,b)=>a-b);return{q,o:o.map(v=>v.toLocaleString('en-US')+u),a:o.indexOf(right),e,h,...x}};
+const quo=s=>s[0]=='「'?s:`「${s}」`;const it=()=>g.items[g.lv][g.i],total=()=>g.items.flat().reduce((a,x)=>a+x.got,0);
+const head=()=>`<div class="top"><b>${LV[g.lv]}</b><div class="pips">${g.items[g.lv].map((q,i)=>`<i class="${q.s=='done'?(q.wrong?'n':'y'):''} ${i==g.i?'now':''}"></i>`).join('')}</div><b>${total()} 分</b></div>`;
+const btns=(a,ops,c='list')=>`<div class="${c}">${ops.map(([v,t])=>`<button data-a="${a}" data-v="${v}">${t}</button>`).join('')}</div>`;
+const hintB=(x,h)=>x.hint?`<div class="note">提示：${h}</div>`:`<button class="hint" data-a="hint">看提示（少 ${HC} 分）</button>`;
+const nextB=()=>`<button class="go" data-a="next">${g.i<g.items[g.lv].length-1?'下一題':g.lv<2?'下一關':'看結果'}</button>`;
+const full=()=>{const p=PT[g.lv];return Array.isArray(p)?p[g.i]:p};
+function mcView(x,pic=()=>''){const c=x.c[0],f=x.c[1],w=c.o.every(t=>t.length<=9)?(c.o.length==3?'three':'two'):'list';
+ if(x.s=='ask')return pic(c)+`<h2>${c.q}</h2>`+btns('ans',c.o.map((t,i)=>[i,t]),w)+hintB(x,c.h);
+ if(x.s=='fix')return`<div class="note no"><b>答案是${quo(c.o[c.a])}。</b>${c.e}</div>`+pic(f)+`<h2>訂正題：${f.q}</h2>${x.wrong>1?`<div class="note">再想想：${f.h}</div>`:''}`+btns('fix',f.o.map((t,i)=>[i,t]),f.o.every(t=>t.length<=9)?(f.o.length==3?'three':'two'):'list');
+ return pic(x.wrong?f:c)+`<div class="note ok"><b>${x.wrong?'訂正成功！':'答對了！'}</b>${x.wrong?f.e:c.e}</div>`+nextB()}
+const win=x=>{x.got=full()-(x.hint?HC:0);x.s='done'},lose=x=>{x.wrong=1;x.s='fix'},mend=x=>{x.got=BACK[g.lv];x.s='done'};
+function panel(t,q,tip=''){$('top').innerHTML=t;$('q').innerHTML=q;$('tip').textContent=tip;$('home').hidden=!g&&!free}
+const save=()=>{try{g?localStorage.setItem(KEY,JSON.stringify(g)):localStorage.removeItem(KEY)}catch(e){}},load0=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return d&&d.items?d:null}catch(e){return null}};
+const finished=()=>{try{return JSON.parse(localStorage.getItem(KEY+'-done'))||{}}catch(e){return{}}},finish=(t,s)=>{try{const d=finished();d[t]=Math.max(d[t]||0,s);localStorage.setItem(KEY+'-done',JSON.stringify(d))}catch(e){}};
+const A={ans(v){const x=it();v==x.c[0].a?win(x):lose(x);draw()},fix(v){const x=it();v==x.c[1].a?mend(x):x.wrong++;draw()},hint(){it().hint=1;draw(0)},
+ next(){if(g.i<g.items[g.lv].length-1)g.i++;else if(g.lv<2){g.lv++;g.i=0;g.view='intro'}else{g.view='end';finish(g.t,total())}draw()},play(){g.view='play';if(!g.items[g.lv].length)g.items[g.lv]=make(g.lv);draw()},
+ new(v){free=null;g=fresh(v);draw()},resume(){g=load0();draw()},start(){start()},ra(v){g.ra=v;draw(0)},rb(v){g.rb=v;draw(0)}};
+document.querySelector('aside').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v==null?undefined:+b.dataset.v,b.dataset.k)});
+$('home').onclick=()=>{save();start()};
+const up=()=>{const a=document.querySelector('aside');a.scrollTop=0;if(innerWidth<=900&&scrollY>0)scrollTo(0,0)};
+function boot(d){new ResizeObserver(size).observe($('stage'));size();start();if(d&&d.g){g=d.g;draw()}$('msg').remove();window.ready=1;window.peek=()=>g;requestAnimationFrame(loop)}
+function launch(){const hot=window.claude?.hot;hot?.snapshot?.(()=>({g}));document.fonts?.load('700 44px "Noto Sans TC"','小鎮').catch(()=>{}).then(()=>refreshSigns());hot?.ready?hot.ready(boot):boot(hot?.data)}
+
+const hill=(x,z,r,h,c)=>[new THREE.SphereGeometry(1,20,10,0,7,0,1.57),c,[x,-.05,z],[r,h,r]],pine=(x,y,z,k=1)=>[[cy(.06,.08,.35,6),0x7d4a2c,[x,y+.15,z]],[cn(8),0x2f7a4a,[x,y+.65*k,z],[.62*k,.9*k,.62*k]],[cn(8),0x3b8c57,[x,y+1.05*k,z],[.46*k,.7*k,.46*k]]];
+const farmH=(x,z,w=1.7)=>[B(0xc9b98f,x,.04,z,w+.5,.08,1.7),B(0xf1e6cf,x,.42,z-.3,w,.7,.8),RF(0xa8452f,x,.77,z-.3,w+.25,.42,1.05),B(0xf1e6cf,x-w/2+.2,.33,z+.35,.45,.5,.75),B(0xf1e6cf,x+w/2-.2,.33,z+.35,.45,.5,.75),[bx(),0xa8452f,[x-w/2+.2,.62,z+.35],[.55,.1,.85]],[bx(),0xa8452f,[x+w/2-.2,.62,z+.35],[.55,.1,.85]],B(0x7d4a2c,x,.32,z+.11,.3,.5,.03)];
+const cow=(x,z)=>[B(0xffffff,x,.32,z,.5,.28,.26),B(0x333333,x+.08,.36,z,.2,.22,.27),B(0xffffff,x+.32,.44,z,.18,.2,.2),...[[-.18,-.08],[.18,-.08],[-.18,.08],[.18,.08]].map(([a,b])=>B(0x444444,x+a,.1,z+b,.06,.2,.06))];
+const win3=(x,y,z,n,dx=.4)=>[...Array(n).keys()].map(i=>B(0x9fd0e6,x+(i-(n-1)/2)*dx,y,z,.24,.24,.03));
+const people=(xs,c=[0xf2b530,0x57a9d8,0xe8553d])=>xs.flatMap(([x,z],i)=>move(kidL(c[i%3]),x,.08,z));
+const clearDeep=p=>{p.children.slice().forEach(o=>{clear(o);p.remove(o)})};
+/* ===== 題庫：老師可以直接改這一段文字 ===== */
+const MI=[{n:'夏天中午',go:'天氣好熱，家家戶戶開冷氣，工廠也在趕工。用電量一直往上升！<br>別忘了，太陽下山後也要有電。',goal:'讓小島從早到晚都有電'},
+ {n:'颱風天',go:'颱風來了！太陽能變少，風力機也要停機，電線還被吹斷了。',goal:'讓停電的住家和重要設施早點有電'}];
+const SRC1='資料來源：環境部能源資訊平台，使用能源署 2025 年資料。「其他」是 100% 減去前四項。核能從 2025 年 5 月 17 日起停止發電。',SRC2='資料來源：經濟部、能源署（2016、2024 年）和環境部能源資訊平台（2025 年）。';
+const FIG={mix:['2025 年臺灣的發電方式','%',['燃氣','燃煤','再生能源','其他','核能'],[47.7,35.3,13.3,2.6,1.1],'#2f7fb5',SRC1],ren:['再生能源占臺灣發電量的多少','%',['2016','2024','2025'],[4.8,11.7,13.3],'#3d8a55',SRC2]};
+// 發電方式小百科：[名稱, 優點, 難題]
+const WAY=[['燃煤','可以整天穩定發電','排碳最多，也會汙染空氣'],['燃氣','可以較快調整發電量','會排碳，燃料大多靠進口'],['太陽能','發電時不排碳','晚上不能發電，陰天會變少'],['風力','發電時不排碳','沒風不能發電，風太大要停機'],['水力','不排碳，也能很快調整','缺水時發電少，建水庫會改變環境'],['核能','發電時不排碳，可以穩定發電','核廢料要長期保管，安全要求很高']];
+const NUC='關於核能：2025 年 5 月 17 日起，臺灣沒有核能發電。核三廠的再運轉計畫已通過審查，正在做安全檢查。要不要使用核能，大家有不同的意見。（2026 年 12 月資料）';
+// 第一關：[正題, 訂正題]，題目是 [問題, 正確答案, 其他選項, 解析, 提示, 圖表]
+const L1=[[
+ [['看圖表，2025 年臺灣用哪一種方式發的電最多？','燃氣',['燃煤','再生能源','核能'],'燃氣占 47.7%，是最多的。','哪一條最長？','mix'],['看圖表，2025 年燃煤發的電占多少？','35.3%',['47.7%','13.3%','2.6%'],'「燃煤」那一條是 35.3%。','先找到「燃煤」那一條。','mix']],
+ [['看圖表，燃氣和燃煤合起來，占了多少？','83%',['47.7%','61%','48.6%'],'47.7 加 35.3，等於 83。臺灣的電大多來自燃燒燃料。','把兩個數字加起來。','mix'],['看圖表，燃煤比再生能源多了多少個百分點？','22 個',['13.3 個','34.4 個','48.6 個'],'35.3 減 13.3，等於 22。','用大的數字，減掉小的數字。','mix']],
+ [['夏天中午，用電量為什麼特別高？','開冷氣的人多，工廠也在用電',['大家都出門了，家裡沒有人在用電','中午的電費不用錢','太陽能板要用很多電'],'天氣熱，家裡、學校和商店都開冷氣，工廠也在工作。','想一想，中午有哪些電器在用電？'],['夏天太陽下山後，為什麼電還是可能不夠？','太陽能停了，大家還在開冷氣',['天黑以後，電線裡的電流得比較慢','晚上的電線會變得比較細','工廠把白天的電都借走了'],'傍晚沒有陽光，太陽能發不了電，可是大家回到家，還是要用很多電。','傍晚時，哪一種發電方式停下來了？']],
+ [['哪一句話，說對了太陽能發電？','不排碳，但是晚上不能發電',['不排碳，而且整天都能發電','會排很多碳，但是下雨也能發電','要燒燃料，但是可以很快調整'],'太陽能發電時不排碳，但是要有陽光。','打開小百科，找「太陽能」。'],['哪一句話，說對了水力發電？','可以很快調整，但是缺水時變少',['要燒很多燃料，排的碳也特別多','只有晚上才可以發電','不用水也可以發電'],'水力能很快開始或停止，但是水庫要有水。','打開小百科，找「水力」。']],
+ [['調度員為什麼要一直看用電量？','發的電和用的電要一樣多',['這樣可以算出誰最浪費電','用電量每天都不會改變','電發得越多，電燈就越漂亮'],'電很難大量儲存。發的電太多或太少，電力系統都會不穩定。','電可以像米一樣，隨便放在倉庫裡嗎？'],['儲能電池可以幫什麼忙？','先存電，缺電時再放出來',['讓太陽每天晚一點才下山','把煤炭變成天然氣','讓大家不用付電費'],'電池可以在電多的時候存電，傍晚再拿出來用。但是能存的電有限。','「儲能」就是把能量存起來。']]
+],[
+ [['看圖表，2025 年再生能源占多少？','13.3%',['4.8%','11.7%','8.5%'],'「2025」那一條是 13.3%。','先找到「2025」那一條。','ren'],['看圖表，2016 年再生能源占多少？','4.8%',['11.7%','13.3%','6.9%'],'「2016」那一條是 4.8%。','先找到「2016」那一條。','ren']],
+ [['看圖表，哪一句話是正確的？','再生能源占的比例越來越高',['再生能源占的比例越來越低','再生能源已經超過一半','三個年份的比例都一樣'],'從 4.8% 增加到 11.7%，再到 13.3%，越來越高。','從左邊看到右邊。','ren'],['看圖表，2025 年比 2024 年增加了多少個百分點？','1.6 個',['8.5 個','6.9 個','13.3 個'],'13.3 減 11.7，等於 1.6。','用 2025 年的數字，減掉 2024 年的數字。','ren']],
+ [['颱風天的風很大，風力機為什麼反而要停下來？','風太大，葉片可能會損壞',['風太大，會把電吹走','颱風天沒有人要用電','下雨時，風就不會轉動葉片'],'風力機需要風，但是風太強時會自動停機，保護設備。','風太大時，風力機會不會壞掉？'],['颱風天，太陽能發的電為什麼會變少？','雲很厚，陽光照不進來',['雨水會把發好的電沖走','太陽能板怕冷','颱風天的太陽比較小'],'太陽能需要陽光。雲層很厚時，發電量就會變少。','太陽能發電需要什麼？']],
+ [['哪一句話，說對了核能發電？','發電時不排碳，但是要保管核廢料',['發電時會排很多碳，但是不用保管廢料','要有陽光才可以發電','要有很大的風才可以發電'],'核能可以穩定發電，也不排碳；但是核廢料要長期保管，安全要求也很高。','打開小百科，找「核能」。'],['哪一句話，說對了燃煤發電？','可以穩定發電，但是排碳最多',['發電時不排碳，但是要有很大的風','下雨天就不能發電','不用燃料也可以發電'],'燃煤可以整天發電，但是排碳多，也會汙染空氣。','打開小百科，找「燃煤」。']],
+ [['發電廠都正常，家裡為什麼還是停電了？','電線斷了，電送不到家裡',['家裡的電燈太多了','發電廠把送出去的電收回去了','電遇到雨水就會變少'],'電要經過變電所和電線，才能送到家裡。中間斷了，就會停電。','電要怎麼從發電廠到你家？'],['電從發電廠送到家裡，會經過什麼？','變電所和電線',['水庫和水管','加油站和油管','車站和鐵軌'],'發電廠的電，經過變電所調整，再由電線送到每一家。','路上看得到的哪一種東西會送電？']]
+]];
+// 第二關・夏天中午：[時間, 需要幾格電, [燃煤,燃氣,太陽能,風力,水力], 特別的情況]，0 代表不能發電
+const PL=['燃煤','燃氣','太陽能','風力','水力'];
+const DIS=[
+ [['中午 12 點，晴天',100,[35,40,25,10,15],'陽光很強，太陽能發電最多。'],['早上 9 點，晴天',70,[35,40,15,20,10],'太陽剛升高，太陽能還不多。']],
+ [['傍晚 6 點半',85,[35,40,0,10,20],'太陽下山了，太陽能不能發電。'],['半夜 12 點',45,[35,40,0,10,15],'太陽能不能發電，用電也變少了。']],
+ [['下午 2 點，沒有風',80,[30,45,20,0,5],'一點風也沒有，風力不能發電。'],['上午 11 點，沒有風',75,[30,45,20,0,10],'一點風也沒有，風力不能發電。']],
+ [['下午 3 點，水庫缺水',95,[40,35,20,15,0],'好久沒下雨，水力不能發電。'],['下午 4 點，水庫缺水',90,[40,35,20,15,0],'好久沒下雨，水力不能發電。']],
+ [['下午 1 點，燃煤廠檢修',75,[0,40,20,15,10],'燃煤電廠今天要檢查機器。'],['上午 10 點，燃氣廠檢修',80,[35,0,25,20,10],'燃氣電廠今天要檢查機器。']]];
+// 第二關・颱風天：順序題和一般題。第六項是搶修表 [地點, 停電戶數, 修好要幾小時]
+const ORD=[['確認風雨變小，可以安全出門','修好變電所','修好主幹線','修好通往各家的線路'],['看到電線掉在地上，馬上遠離','提醒身邊的人不要靠近','撥打 1911，告訴台電','等台電人員來處理']];
+const L2=[
+ [['看搶修表，先修哪一處，可以讓最多住家有電？','大街的主幹線',['公園旁的巷子','山上的線路','港口的倉庫'],'大街的主幹線修好，900 戶一起有電，是最多的。','看「停電的住家」，哪個數字最大？',[['大街的主幹線',900,3],['公園旁的巷子',40,1],['山上的線路',120,8],['港口的倉庫',10,2]]],['看搶修表，哪一處最快可以修好？','車站旁的巷子',['東邊的主幹線','河邊的線路','農場的線路'],'車站旁的巷子只要 1 小時。但是只有 30 戶會復電。','看「要多久」，哪個數字最小？',[['東邊的主幹線',750,4],['車站旁的巷子',30,1],['河邊的線路',160,5],['農場的線路',20,3]]]],
+ [['颱風造成停電，台電會先恢復哪些地方的電？','捷運、火車、自來水和電話',['遊樂園、電影院、餐廳和商店街','路邊的廣告燈和招牌','訂電最多的有錢人家'],'這些是很多人都需要的公用設施，所以先恢復。','哪些地方停電，會影響最多人的生活？'],['為什麼要先修主幹線，再修小巷子的線路？','主幹線修好，小線路才有電',['主幹線的電線比較漂亮','小巷子裡的住家比較不用電','主幹線比較靠近海邊'],'電要先經過主幹線，才會流到小線路。','大馬路斷了，車子進得去小巷子嗎？']],
+ [['家裡停電了，應該先做什麼？','關掉電熱器，拔掉插頭',['把所有電器都打開','點很多蠟燭放在窗簾旁','自己爬上去修電線'],'電熱器突然來電很危險，要先關掉。照明用手電筒比較安全。','突然來電時，哪一種電器最危險？'],['電來了，應該怎麼打開電器？','等幾分鐘，再一個一個打開',['馬上把全部的電器一起打開','溼溼的手馬上插插頭','聞到燒焦味也繼續用'],'等 5 到 10 分鐘，確定電燈不閃了，再一個一個打開。','全部一起打開，會不會又跳電？']],
+ [['路上積水，水裡有一條掉落的電線。怎麼做？','離開那裡，不要走進水裡',['用木棍把電線撥開','快快跑過去就沒事','看起來沒電，可以摸摸看'],'水會導電，掉落的電線都要當作「有電」。','水會不會導電？'],['奶奶在家要用電動的醫療設備。颱風前怎麼準備？','準備備用電源和求助電話',['等停電以後再想辦法','把設備搬到院子裡放一個晚上','請奶奶少用一點設備'],'先準備備用電源，也記下醫院和台電的電話，停電時才不會慌張。','停電時，設備要怎麼繼續用？']]];
+// 第三關：夏天 d=用電的變化 s=可以發的電的變化；颱風 h=停電住家的變化 k=停電重要設施的變化；co=花費 ca=碳排放
+const HR=[['早上 6 點','早上 9 點','中午 12 點','下午 3 點','傍晚 6 點','晚上 9 點'],['颱風前','風雨最大','風雨變小','隔天早上','隔天下午','隔天晚上']];
+const BASE=[[[55,80,100,98,94,74],[62,80,90,84,70,66]],[[0,600,520,400,260,140],[0,8,7,5,3,2]]];
+const O=[0,0,0,0,0,0],ACT=[[
+ {k:'gas',n:'燃氣電廠多發電',d:O,s:[6,12,12,12,12,12],co:3,ca:8,up:'可以很快增加發電量',dn:'會排碳，燃料也比較貴'},
+ {k:'coal',n:'燃煤電廠多發電',d:O,s:[0,6,12,12,12,12],co:2,ca:14,up:'可以整天穩定發電',dn:'排碳最多，也要比較久才能增加'},
+ {k:'pv',n:'多裝太陽能板',d:O,s:[2,10,14,9,0,0],co:2,ca:-4,up:'白天多了不排碳的電',dn:'太陽下山就不能發電'},
+ {k:'batt',n:'儲能電池',d:O,s:[0,-2,-4,0,14,4],co:3,ca:0,up:'白天存電，傍晚拿出來用',dn:'設備很貴，能存的電有限'},
+ {k:'shift',n:'工廠換時間用電',d:[0,-2,-10,-10,-4,4],s:O,co:1,ca:0,up:'中午和下午的用電變少',dn:'工廠要改變工作的時間'},
+ {k:'save',n:'大家一起節電',d:[-2,-4,-6,-6,-8,-5],s:O,co:1,ca:-5,up:'花費少，也減少排碳',dn:'需要每一個人都配合'}],[
+ {k:'trim',n:'先修剪路樹',d:[0,-160,-140,-110,-70,-40],s:[0,-2,-2,-1,-1,0],co:1,ca:0,up:'樹枝比較不會壓斷電線',dn:'要在颱風來以前就做完'},
+ {k:'under',n:'電線埋進地下',d:[0,-230,-200,-150,-100,-60],s:[0,-3,-3,-2,-1,-1],co:3,ca:2,up:'電線不怕被風吹斷',dn:'花費高，要很多年才能完成'},
+ {k:'main',n:'先修主幹線',d:[0,0,-60,-220,-180,-90],s:[0,0,-1,-2,-2,-1],co:2,ca:0,up:'很多住家可以一起有電',dn:'山上的居民要再等一等'},
+ {k:'hill',n:'先修山上的線路',d:[0,0,0,-40,-70,-80],s:[0,0,0,0,-1,-1],co:2,ca:0,up:'山上的居民不用等太久',dn:'路不好走，復電的住家比較少'},
+ {k:'car',n:'派出發電車',d:O,s:[0,-3,-3,-3,-2,-1],co:2,ca:3,up:'醫院和抽水站可以先有電',dn:'要燒油，一般住家還是沒電'},
+ {k:'gas2',n:'燃氣電廠補電',d:[0,-90,-90,-60,0,0],s:[0,-1,-1,0,0,0],co:2,ca:8,up:'補上太陽能和風力少掉的電',dn:'會排碳，電線斷了也送不到'}]];
+const MX=3;
+const END=[[['為什麼不能只靠一種發電方式？','每一種都有做不到的時候',['每一種電的顏色不一樣','只用一種的話，電線會太輕','這樣發電廠會太無聊'],'太陽能怕天黑，風力怕沒風，燃料會用完也會排碳。互相搭配，才比較穩定。','晚上、沒風、缺水時，會怎麼樣？'],['大家一起節電，對調度員有什麼幫助？','用電變少，比較不會缺電',['電會自己變得更多','全部的發電廠都可以馬上關掉','電線會變得更長'],'少用一點電，就可以少發一點電，也能減少排碳。','要發的電變多，還是變少？']],
+ [['颱風過後，怎麼做可以讓下一次停電變少？','找出容易斷的線路，先改善',['把島上所有的電線都先拆掉','下次颱風來再想辦法','請大家不要再用電'],'先知道哪裡容易壞，再修樹、換線或增加備用線路，下次就能減少停電。','知道哪裡容易壞，可以做什麼？'],['電還沒有來，鄰居一直打電話罵搶修人員。你可以怎麼說？','「風雨很大，他們也要注意安全」',['「我們一起打電話去罵」','「我們自己爬到電線杆上修比較快」','「明天叫他們都不要修」'],'搶修人員要在安全的情況下工作。體諒他們，也可以上網查進度。','搶修人員在風雨中工作，會遇到什麼危險？']]];
+const THINK=[['做決定時，你最重視什麼？',['不要停電','少花錢','少排碳']],['你自己願意做哪一件節電的事？',['隨手關燈','冷氣開 26 度以上','少開冰箱']]];
+/* ===== 題庫結束 ===== */
+const CO=[['#c8402a','#2f7fb5'],['#c8402a','#7a4fa3']],LB=[['大家用的電','可以發的電'],['停電的住家','停電的重要設施']],UN=[[' 格',' 格'],[' 戶',' 處']];
+function sim(t,P){const b=BASE[t];return HR[t].map((_,i)=>{const a=b[0][i]+P.reduce((s,p)=>s+ACT[t][p].d[i],0),c=b[1][i]+P.reduce((s,p)=>s+ACT[t][p].s[i],0);return[Math.max(0,a),Math.max(t&&i==1?1:0,c)]})}
+const sum=(t,P)=>[P.reduce((s,p)=>s+ACT[t][p].co,0),100+P.reduce((s,p)=>s+ACT[t][p].ca,0)],lack=D=>D.map(([a,b])=>Math.max(0,a-b));
+/* ---------- 3D 小島 ---------- */
+const land=new THREE.Group(),town=new THREE.Group(),spec=new THREE.Group(),smoke=new THREE.Group(),poles=new THREE.Group();S.add(land,town,spec,smoke,poles);
+cam.position.set(0,13.5,18.5);oc.target.set(0,.6,.4);oc.minDistance=7;oc.maxDistance=36;fit=1.42;oc.update();
+const chim=(x,z,h,r=.24)=>[[cy(r,r*1.35,h),0xe9e4d6,[x,h/2,z]],[cy(r*1.06,r*1.1,.2),0xc8402a,[x,h-.3,z]]],PV=(x,y,z,w=1)=>[[bx(),0x24476b,[x,y,z],[w,.05,.75],[.45,0,0]],[bx(),0xb9c6cf,[x,y+.028,z],[.03,.01,.75],[.45,0,0]],[bx(),0xb9c6cf,[x,y+.03,z],[w,.01,.03],[.45,0,0]]];
+const CH=[[-7.4,3.1,-3.6],[-6.5,3.1,-3.6],[-4.1,2.1,-3.5]],SM=new THREE.MeshStandardMaterial({color:0x6d747a,transparent:true,opacity:.6,roughness:1}),SG=new THREE.SphereGeometry(.42,12,8);
+{const L=[[cy(1,1,.6,48),0x9ccb6a,[0,-.3,0],[10.2,1,6.8]],[cy(1,1,.3,48),0xe2cf9a,[0,-.45,0],[10.8,1,7.3]],[cy(1,1,.1,48),0x4fa9cf,[0,-.6,0],[13.5,1,9.4]]];
+ L.push(B(0xc9c5b8,-6.2,.03,-3.4,4.6,.08,2.4),B(0x8d9496,-6.700,.6,-2.9,1.9,1.1,1),...chim(-7.4,-3.6,3),...chim(-6.5,-3.6,3),[cn(16),0x2e2e2e,[-8.1,.3,-2.4],[.7,.6,.7]],B(0xd6dde0,-4.3,.5,-3.1,1.3,.9,.9),...chim(-4.1,-3.5,2,.2),[sp(),0xffffff,[-5.1,.4,-2.7],.7]);
+ L.push(hill(5.5,-4.2,2.9,2.4,0x7fb069),hill(8,-2.6,2.1,1.9,0x76a862),hill(2.9,-4.9,2,1.6,0x86b56f),B(0xb9bec0,6.500,.85,-2.350,2.200,1.7,.35),B(0x4fb0d8,6.5,1.45,-2.95,2,.2,1),B(0x4fb0d8,6.5,.05,-1.3,.5,.06,1.9));for(const x of[5.9,6.5,7.1])L.push(B(0x9fd8ee,x,.7,-2.15,.22,1.3,.06));
+ L.push(B(0xb9cf8a,-6.4,.02,1.1,3.4,.05,2.4));for(let i=0;i<3;i++)for(let j=0;j<2;j++)L.push(...PV(-7.400+i*1.05,.4,.7+j*1,.95));
+ for(let x=-3.3;x<5;x+=1.2)L.push(B(0x8d9499,x,.02,.75,1.2,.05,.6));for(const[x,z]of[[-2.9,-1.9],[4.4,-1],[4.6,1.9],[-3.6,2.2],[-8.8,-.8],[8.6,.6],[7.8,2.4],[-1.5,-4.9],[-2.8,-4.2]])L.push(...TR(x,z,.8));
+ L.push(B(0xffffff,3.300,.65,-.55,1.5,1.2,.9),B(0xc8402a,3.300,.95,-.09,.36,.12,.03),B(0xc8402a,3.300,.95,-.09,.12,.36,.03),B(0xd9d2bd,-1.9,.5,-.6,1.7,.9,1),B(0x8a949a,-2.3,1.05,-.6,.6,.3,.7));const o=add(land,L);o.receiveShadow=true}
+const blades=[];for(const[x,z]of[[1.1,-5.300],[-.6,-5.6],[9.1,-.8]]){add(land,[[cy(.05,.1,3.2,10),0xffffff,[0,1.6,0]],[sp(),0xe9eef0,[0,3.2,.08],.26]],x,0,z);const b=add(land,[0,1,2].map(i=>[bx(),0xffffff,[Math.sin(i*2.094)*.65,Math.cos(i*2.094)*.65,0],[.13,1.250,.04],[0,0,-i*2.094]]),x,3.2,z+.22);blades.push(b)}
+const WL=new THREE.MeshBasicMaterial({color:0xffd84a}),WD=new THREE.MeshBasicMaterial({color:0x2a3138}),homes=[];
+function lamp(x,z,ry,L,wins,key){const o=new THREE.Group();o.position.set(x,0,z);o.rotation.y=ry;town.add(o);if(L)add(o,L);const W=wins.map(([a,b,c,w=.24,h=.26])=>{const m=new THREE.Mesh(bx(),WL);m.position.set(a,b,c);m.scale.set(w,h,.04);o.add(m);return m});homes.push({W,key,o})}
+{const c=[0xf1e6cf,0xe8c9a6,0xdfe8ea,0xf3dcd2],r=[0xa8452f,0x2f6f95,0x7a5a3a,0x3d8a55];let n=0;for(const z of[-.5,2.1,3.7])for(let i=0;i<5;i++){const x=(z<0?-.4:-2.4)+i*(z<0?1.050:1.55);if(z<0&&i>2)continue;lamp(x,z,0,[B(c[n%4],0,.42,0,.86,.8,.75),RF(r[n%4],0,.82,0,1.05,.42,.95),B(0x6b4a2c,0,.22,.39,.18,.4,.03)],[[-.26,.5,.39],[.26,.5,.39]]);n++}
+ lamp(3.3,-.55,0,null,[[-.5,.6,.47],[.5,.6,.47],[-.5,.95,.47],[.5,.95,.47]],1);lamp(-1.9,-.6,0,null,[[-.5,.55,.52,.3],[0,.55,.52,.3],[.5,.55,.52,.3]],1);
+ // 山上的家
+ lamp(4.6,-2.700,0,[B(0xf1e6cf,0,1.75,0,.6,.5,.55),RF(0xa8452f,0,2,0,.75,.32,.7)],[[0,1.78,.29,.2,.2]]);lamp(8.3,-1.6,0,[B(0xe8c9a6,0,1.4,0,.6,.5,.55),RF(0x7a5a3a,0,1.65,0,.75,.32,.7)],[[0,1.42,.29,.2,.2]])}
+const PX=[[-5,-.9],[-3.6,.2],[-1.3,1.3],[.9,1.3],[3.1,1.3],[5.2,.4]];const pole=PX.map(([x,z])=>add(poles,[[cy(.05,.07,1.7,8),0x8a6a45,[0,.85,0]],B(0x6b5236,0,1.5,0,.7,.06,.06),...[-.3,.3].map(a=>[cy(.03,.03,.1,6),0xf4efe2,[a,1.58,0]])],x,0,z,.5));
+const wire=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x333333}));poles.add(wire);
+{const P=[];for(let i=0;i<PX.length-1;i++)for(const a of[-.27,.27]){let p=null;for(let k=0;k<=8;k++){const f=k/8,q=[PX[i][0]+(PX[i+1][0]-PX[i][0])*f,1.6-Math.sin(f*Math.PI)*.22,PX[i][1]+(PX[i+1][1]-PX[i][1])*f+a];if(p)P.push(...p,...q);p=q}}wire.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3))}
+const rn=[];for(let i=0;i<420;i++){const x=(Math.random()-.5)*22,y=Math.random()*9,z=(Math.random()-.5)*14;rn.push(x,y,z,x-.14,y-.5,z)}const rain=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(rn),3)),new THREE.LineBasicMaterial({color:0xdceaf2,transparent:true,opacity:.65}));S.add(rain);
+const SKY=[['#f6d9b8','#cfe6ee','#a9dcf5','#bfe3f2','#f0a266','#3a4a6b'],['#b9c9cf','#66747d','#7f8d95','#c3d3d9','#cfe3ea','#3a4a6b']],SUN=[[1.6,2.4,3,2.6,1.2,.35],[1.5,.5,.8,1.9,2.1,.35]];
+let wind=1,smokeN=6;
+// 依照時間和供電情形，改變天空、燈光、煙和電線
+function living(t,k,off,offKey,ca=100,down=0){$('stage').style.background=SKY[t][k];sun.intensity=SUN[t][k];S.children[0].intensity=k==5?.9:t&&k==1?1.1:1.9;rain.visible=t==1&&(k==1||k==2);rain.material.opacity=k==1?.75:.35;wind=t==1&&k==1?0:t==1&&k==2?2.2:1;
+ const H=homes.filter(h=>!h.key),K=homes.filter(h=>h.key),no=off<=0?0:Math.max(1,Math.round(off*H.length));H.forEach((h,i)=>{const d=(i*7)%H.length<no;h.W.forEach(w=>w.material=d?WD:WL)});K.forEach((h,i)=>h.W.forEach(w=>w.material=i<offKey?WD:WL));
+ const n=Math.max(3,Math.round((ca-85)/3));if(n!=smokeN||!smoke.children.length){smokeN=n;while(smoke.children.length)smoke.remove(smoke.children[0]);for(let i=0;i<n;i++){const o=new THREE.Mesh(SG,SM);o.userData.p=[...CH[i%3],i/n];smoke.add(o)}puff(0)}
+ pole.forEach((p,i)=>p.rotation.z=[2,4,1].slice(0,down).includes(i)?-1.25:0);wire.visible=!down}
+function puff(t){smoke.children.forEach(o=>{const[x,y,z,f]=o.userData.p,k=(t/6500+f)%1;o.position.set(x+k*1.8+Math.sin(k*7)*.15,y+k*2.2,z);o.scale.setScalar(.35+k*.95)})}
+tick=(dt,t)=>{if(still)return;puff(t);blades.forEach((b,i)=>b.rotation.z-=dt*wind*(1.4+i*.2));if(rain.visible)rain.position.y=-((t/90)%9)*.12};
+const pad=c=>B(c,0,.05,0,2,.1,1.4),SLOT=[[-3.6,5.3],[0,5.7],[3.6,5.3]];
+const SP={gas:()=>[pad(0xc9c5b8),B(0xd6dde0,-.3,.5,0,1,.8,.8),...chim(.5,0,1.7,.16),[sp(),0xffffff,[-.3,1.05,0],.4]],gas2:()=>SP.gas(),coal:()=>[pad(0xc9c5b8),B(0x8d9496,-.2,.5,0,1,.8,.8),...chim(.6,-.2,1.900,.18),[cn(14),0x2e2e2e,[.6,.3,.4],[.45,.4,.45]]],pv:()=>[pad(0xb9cf8a),...PV(-.5,.42,-.1,.9),...PV(.5,.42,-.1,.9)],
+ batt:()=>[pad(0xc9c5b8),...[-.55,.1].flatMap(x=>[B(0xf4f6f4,x,.5,0,.52,.8,.8),B(0x3d8a55,x,.5,.41,.3,.5,.02)]),B(0xffd84a,.65,.4,.1,.2,.5,.2)],shift:()=>[pad(0xc9c5b8),B(0xb5674a,-.4,.5,-.1,1,.8,.8),RF(0x7a4030,-.4,.9,-.1,1.1,.3,.9),[cy(.36,.36,.08,24),0xffffff,[.6,.75,.1],1,[Math.PI/2,0,0]],B(0x222222,.6,.84,.16,.04,.22,.02),B(0x222222,.68,.75,.16,.2,.04,.02),B(0x8a6a45,.6,.25,.1,.08,.4,.08)],
+ save:()=>[pad(0x9ccb6a),...people([[-.5,.1],[0,.25],[.5,.1]]),[sp(),0xffd84a,[0,1.15,0],.4],B(0x8d9496,0,.93,0,.16,.14,.16)],trim:()=>[pad(0x9ccb6a),...TR(-.5,0,1),B(0xf2b530,.45,.4,.1,.8,.4,.5),[bx(),0xf2b530,[.1,.9,.1],[.08,.9,.08],[0,0,.6]],...[.2,.7].map(x=>[cy(.14,.14,.6,14),0x2b2b2b,[x,.2,.1],1,[Math.PI/2,0,0]])],
+ under:()=>[B(0xa07a4a,0,.12,0,2,.24,1.4),B(0x4a3424,0,.25,0,1.7,.02,.5),...[-.1,.1].map(z=>[cy(.07,.07,1.7,10),0xe8553d,[0,.29,z],1,[0,0,Math.PI/2]]),...people([[.7,.45]])],main:()=>[pad(0xc9c5b8),B(0xf2b530,-.1,.45,0,1.2,.45,.55),B(0x9fd0e6,.35,.55,0,.32,.25,.57),[bx(),0xe0962a,[-.3,1,0],[.1,1,.1],[0,0,-.4]],B(0xffffff,-.05,1.450,0,.4,.25,.35),...[-.45,.35].map(x=>[cy(.16,.16,.65,14),0x2b2b2b,[x,.22,0],1,[Math.PI/2,0,0]])],
+ hill:()=>[pad(0x9ccb6a),hill(-.35,-.1,.75,.9,0x7fb069),[cy(.04,.06,1,8),0x8a6a45,[-.35,1.2,-.1]],B(0x6b5236,-.35,1.6,-.1,.5,.05,.05),...people([[.55,.2]],[0xf2b530])],car:()=>[pad(0xc9c5b8),B(0x2f7fb5,-.2,.55,0,1.1,.65,.6),B(0xffffff,.55,.45,0,.4,.45,.58),B(0xffd84a,-.2,.6,.31,.25,.35,.02),...[-.5,.5].map(x=>[cy(.16,.16,.65,14),0x2b2b2b,[x,.2,0],1,[Math.PI/2,0,0]])]};
+let specKey='';function build(t,P){const k=t+':'+P;if(k===specKey)return;specKey=k;clearDeep(spec);P.forEach((p,i)=>{const o=new THREE.Group();o.position.set(SLOT[i][0],0,SLOT[i][1]);o.scale.setScalar(1.15);add(o,SP[ACT[t][p].k]());const s=sign(ACT[t][p].n,{s:.5});s.position.y=2.15;o.add(s);spec.add(o)})}
+const refreshSigns=()=>{specKey='';g?draw(0):free&&draw2(0)};
+/* ---------- 圖表 ---------- */
+function bars(title,unit,xs,v,col,o={}){const mx=Math.max(...v,.1),H=o.h||92,n=v.length,w=292/n,bw=Math.min(52,w-12);return`<div class="ch"><b style="color:${col}">${title}</b>（${unit}）<svg viewBox="0 0 300 ${H+34}" role="img" aria-label="${title}">${v.map((x,i)=>{const h=Math.max(2,x/mx*H),X=4+i*w+(w-bw)/2;return`<rect x="${X}" y="${H+16-h}" width="${bw}" height="${h}" rx="3" fill="${col}" opacity="${o.at==null||o.at==i?1:.35}"/><text x="${X+bw/2}" y="${H+11-h}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f3329">${x}</text><text x="${X+bw/2}" y="${H+30}" text-anchor="middle" font-size="${n>5?10.5:12}" fill="#1f3329">${xs[i]}</text>`}).join('')}<path d="M4 ${H+16}H296" stroke="#1f3329" stroke-width="1.5"/></svg>${o.src?`<small>${o.src}</small>`:''}</div>`}
+const fig=k=>{const f=FIG[k];return bars(f[0],f[1],f[2],f[3],f[4],{src:f[5]})};
+// 用電曲線：藍色長條是可以發的電，紅線是大家用的電
+function curve(D,at=null){const H=120,y=v=>H+22-v/130*H,X=i=>28+i*49;return`<div class="ch"><b style="color:#2f7fb5">藍色長條：可以發的電</b><br><b style="color:#c8402a">紅色線：大家用的電</b>（格）<svg viewBox="0 0 300 ${H+42}" role="img" aria-label="一整天的用電曲線">${D.map(([a,b],i)=>`<rect x="${X(i)-18}" y="${y(b)}" width="36" height="${H+22-y(b)}" rx="3" fill="#8fc0df" opacity="${at==null||at==i?1:.4}"/><text x="${X(i)}" y="${H+17}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#174a70">${b}</text><text x="${X(i)}" y="${H+37}" text-anchor="middle" font-size="10.5" fill="#1f3329">${HR[0][i].replace(' 點','')}</text>`).join('')}<path d="M${D.map(([a],i)=>X(i)+' '+y(a)).join('L')}" fill="none" stroke="#c8402a" stroke-width="3"/>${D.map(([a],i)=>`<circle cx="${X(i)}" cy="${y(a)}" r="${at==i?6:4}" fill="#c8402a"/><text x="${X(i)}" y="${y(a)-9}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a02c1a" stroke="#eef2e2" stroke-width="3" paint-order="stroke">${a}</text>`).join('')}<path d="M4 ${H+22}H296" stroke="#1f3329" stroke-width="1.5"/></svg></div>`}
+const SX=['颱風前','風雨大','風雨小','隔天早','隔天午','隔天晚'],hist=(D,j,at,h=80)=>bars(LB[1][j],UN[1][j].trim(),SX,D.map(d=>d[j]),CO[1][j],{at,h});
+const charts=(t,D,at)=>t?hist(D,0,at,66)+hist(D,1,at,48):curve(D,at);
+const nowBox=(t,d)=>{const x=d[1]-d[0];return`<div class="nowb">${t?d.map((v,j)=>`<div>${LB[1][j]}<b style="color:${CO[1][j]}">${v}</b>${UN[1][j].trim()}</div>`).join(''):`<div>大家用的電<b style="color:#c8402a">${d[0]}</b>格</div><div>${x<0?'還缺':'還有備用'}<b style="color:${x<0?'#c8402a':'#2e6b45'}">${Math.abs(x)}</b>格</div>`}</div>`};
+const bill=(t,P)=>{const[a,b]=sum(t,P);return`<div class="nowb"><div>花費<b style="color:#b07a00">${a}</b>個金幣</div><div>碳排放<b style="color:#5b6670">${b}</b>（原本 100）</div></div>`};
+/* ---------- 遊戲 ---------- */
+const KEY='power-dispatch-1',PT=[7,7,6],BACK=[3,3,3],LV=['第一關　認識電','第二關　調度中心','第三關　一整天有電'],LV2=['第二關　剛剛好的電','第二關　搶修行動'];
+const QQ=a=>Q(a[0],a[1],a[2],a[3],a[4],typeof a[5]=='string'?{fig:a[5]}:a[5]?{tb:a[5]}:{});
+const solve=([,n,P])=>{for(let m=1;m<32;m++){let s=0,ok=1;for(let i=0;i<5;i++)if(m>>i&1){if(!P[i])ok=0;s+=P[i]}if(ok&&s==n)return[0,1,2,3,4].filter(i=>m>>i&1)}return[]};
+function make(lv){const t=g.t;if(lv==0)return L1[t].map(p=>blank({c:p.map(QQ)}));
+ if(lv==1)return t?[blank({kind:'order',sel:[],c:ORD.map(a=>({st:a,mix:shuf([0,1,2,3])}))}),...L2.map(p=>blank({c:p.map(QQ)}))]:DIS.map(p=>blank({kind:'mix',sel:[],c:p}));
+ const D=g.sim,N=LB[t],U=UN[t],H=HR[t],rd=(j,k)=>QN(`看圖表，${H[k]}，「${N[j]}」是多少？`,D[k][j],[...D.map(d=>d[j]).filter(v=>v!=D[k][j]&&v>0),D[k][j]+(t&&!j?70:3),D[k][j]+(t&&!j?130:5),D[k][j]+(t&&!j?190:9)],U[j],`${H[k]}的數字是 ${D[k][j]}。`,`先找到「${t?SX[k]:H[k].replace(' 點','')}」。${t?'':'紅線是用電，藍色長條是可以發的電。'}`,{ch:t?[j]:1});
+ const p=shuf(g.picks),a0=ACT[t][p[0]],a1=ACT[t][p[1]],oth=(f,i)=>shuf([...new Set(ACT[t].filter((_,k)=>k!=i).map(a=>a[f]))]).slice(0,3),
+ trade=[Q(`你選了「${a0.n}」。這個做法要注意什麼？`,a0.dn,oth('dn',p[0]),`「${a0.n}」的好處是${a0.up}，但是${a0.dn}。`,'每種做法都有好處，也有要注意的地方。'),Q(`你也選了「${a1.n}」。這個做法有什麼好處？`,a1.up,oth('up',p[1]),`「${a1.n}」的好處是${a1.up}。`,'想一想，它解決了什麼問題？')];
+ const top=(j,lab)=>{const v=D.map(d=>d[j]),m=v.indexOf(Math.max(...v));return Q(`看圖表，什麼時候「${lab}」最多？`,H[m],shuf(H.filter((_,i)=>i!=m&&v[i]<v[m])).slice(0,3),`${H[m]}是 ${v[m]}${U[j]}，是最多的。`,'比一比，哪一個數字最大？',{ch:t?[j]:1})};
+ let B2,B3;if(t){const df=j=>{const d=D[1][j]-D[5][j];return Q(`從風雨最大到隔天晚上，「${N[j]}」減少了多少？`,d+U[j],[...new Set([D[1][j],D[5][j],d+(j?1:60),d+(j?2:110),d+(j?3:170)])].filter(x=>x!=d&&x>0).slice(0,3).map(x=>x+U[j]),`${D[1][j]} 減 ${D[5][j]}，等於 ${d}。`,'用「風雨大」的數字，減掉「隔天晚」的數字。',{ch:[j]})};B2=[top(0,N[0]),top(1,N[1])];B3=[df(0),df(1)]}
+ else{const st=k=>{const x=D[k][1]-D[k][0],w=v=>v<0?`不夠，還缺 ${-v} 格`:v>0?`夠，還有 ${v} 格備用`:'剛剛好，沒有備用',c=[...new Set([-x||7,x>0?x+5:x-5,x>0?-x-5:-x+5,x+11])].filter(v=>v!=x);return Q(`看圖表，${H[k]}的電夠不夠？`,w(x),c.slice(0,3).map(w),`可以發的電是 ${D[k][1]} 格，大家用的電是 ${D[k][0]} 格，所以${w(x)}。`,'比一比紅色和藍色的數字，再相減。',{ch:1})};B2=[top(0,N[0]),top(1,N[1])];B3=[st(4),st(2)]}
+ return[[rd(0,t?1:2),rd(0,3)],B3,B2,trade,END[t].map(QQ)].map(c=>blank({c}))}
+function fresh(t){g={t,lv:0,i:0,view:'intro',items:[[],[],[]],picks:[],yr:0};g.items[0]=make(0);g.items[1]=make(1);return g}
+const book=()=>`<details><summary>發電方式小百科</summary><div class="bk">${WAY.map(w=>`<p><b>${w[0]}</b><br>＋ ${w[1]}<br>－ ${w[2]}</p>`).join('')}</div><small>${NUC}</small></details>`;
+const table=r=>`<table><thead><tr><th>壞掉的地方</th><th>停電的住家</th><th>要多久</th></tr></thead><tbody>${r.map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b> 戶</td><td><b>${x[2]}</b> 小時</td></tr>`).join('')}</tbody></table>`;
+const pic=c=>(c.fig?fig(c.fig):'')+(c.tb?table(c.tb):'')+(c.ch?(g.t?c.ch.map(j=>hist(g.sim,j,null)).join(''):curve(g.sim)):'');
+const picker=(t,p)=>`<div class="act">${ACT[t].map((a,i)=>`<button data-a="act" data-v="${i}" aria-pressed="${p.includes(i)}" ${!p.includes(i)&&p.length>=MX?'disabled':''}><b>${a.n}<em>${'●'.repeat(a.co)}</em></b><span>＋ ${a.up}</span><span>－ ${a.dn}</span></button>`).join('')}</div>`;
+const slider=(t,k)=>`<div class="yr"><span>${HR[t][k]}</span><span>拖一拖，看看變化</span></div><input type="range" id="yr" min="0" max="5" step="1" value="${k}" aria-label="時間">`;
+const TIP=['窗戶亮黃燈代表有電，變黑代表停電','窗戶變黑代表停電，電線杆倒了要搶修'];
+const live=(t,D,k)=>nowBox(t,D[k])+charts(t,D,k)+'<p class="fine">這是簡化的模擬，小島和數字都是虛構的。</p>';
+const head0=()=>`<div class="top"><b>${LV[2]}</b><b>${total()} 分</b></div>`;
+const show=(t,k,D,P)=>{const d=D[k];t?living(1,k,d[0]/700,Math.ceil(d[1]/4),sum(1,P)[1],k&&!P.some(p=>ACT[1][p].k=='under')?Math.min(3,Math.ceil(d[0]/200)):0):living(0,k,Math.max(0,d[0]-d[1])/40,0,sum(0,P)[1]);build(t,P)};
+function draw(jump=1){const t=g.t;let k=t?1:2,D=sim(t,[]),P=[];
+ if(g.view=='intro'){const T0=['先認識臺灣的電從哪裡來。看圖表、查小百科，再回答問題。',t?'電線被吹斷了！安排搶修的順序，也學會保護自己。':'看清楚時間和天氣，打開幾座發電廠，讓發的電剛好等於需要的電。',`你的目標：${MI[t].goal}。選 2 到 3 個做法，看看會發生什麼事。`][g.lv];panel('',`<h2 style="font-size:1.7rem">${g.lv==1?LV2[t]:LV[g.lv]}</h2><p>${T0}</p><div class="note">${MI[t].go}</div>${g.lv==0?book():''}${g.lv==2?`<p>如果什麼都不做：</p>${charts(t,D,null)}`:''}<button class="go" data-a="${g.lv==2?'plan':'play'}">開始</button>`,TIP[t])}
+ else if(g.view=='plan'){P=g.picks;const n=2-P.length;D=sim(t,P);panel(head0(),`<h2>選 2 到 3 個做法</h2><p>沒有標準答案，選哪一種都不計分。● 越多，花費越高。</p>${picker(t,P)}<button class="go" data-a="grow" ${n>0?'disabled':''}>${n>0?`至少還要選 ${n} 個`:'開始，看看結果'}</button>`,TIP[t])}
+ else if(g.view=='grow'){P=g.picks;D=g.sim;k=g.yr;panel(head0(),`<h2>${P.map(i=>ACT[t][i].n).join('、')}</h2>${slider(t,k)}<div id="live">${live(t,D,k)}</div>${bill(t,P)}${g.seen?'<button class="go" data-a="play">看懂了，回答問題</button>':`<p>拖到「${HR[t][5]}」，就可以回答問題。</p>`}<button class="hint" data-a="plan">重選做法</button>`,TIP[t])}
+ else if(g.view=='end')return end();
+ else{const x=it(),v=x.s=='fix'||(x.s=='done'&&x.wrong)?1:0,c=x.c[v];if(g.lv==2){P=g.picks;D=g.sim;k=t?5:4}else if(g.lv==0&&t==0)D=D.map(()=>[0,1]);
+  if(x.kind=='mix'){const[h,n,w,why]=c,s=x.sel.reduce((a,i)=>a+w[i],0),B0=solve(c),line=a=>a.map(i=>`${PL[i]} ${w[i]}`).join(' ＋ ')+` ＝ ${a.reduce((q,i)=>q+w[i],0)} 格`;k=/傍晚/.test(h)?4:/半夜/.test(h)?5:/早上/.test(h)?1:2;D=D.map(()=>[0,1]);if(x.s!='done'&&!x.sel.length)D=D.map(()=>[60,20]);
+   const f=x.c[0],F0=solve(f);panel(head().replace(LV[1],LV2[0]),(x.s=='fix'?`<div class="note no"><b>剛才那一題可以這樣開：</b><br>${F0.map(i=>`${PL[i]} ${f[2][i]}`).join(' ＋ ')} ＝ ${f[1]} 格</div>${x.last!=null?`<div class="note">這次開了 ${x.last} 格，${x.last>n?'太多了':'還不夠'}。再試一次！</div>`:''}`:'')+(x.s=='done'?`<div class="note ok"><b>${x.wrong?'訂正成功！':'剛剛好！'}</b>${line(x.sel)}<br>${why}</div>`+nextB():`<h2>${v?'訂正題：':''}${h}</h2><p>${why}</p><div class="note">需要 <b style="font-size:1.5rem;color:var(--red)">${n}</b> 格電。要開哪些發電廠，加起來才剛剛好？</div><div class="two">${PL.map((p,i)=>`<button data-a="sw" data-v="${i}" aria-pressed="${x.sel.includes(i)}" ${w[i]?'':'disabled'}><b>${p}</b><br>${w[i]?w[i]+' 格':'不能發電'}</button>`).join('')}</div><button class="go" data-a="mixok" ${x.sel.length?'':'disabled'}>送電</button>${x.s=='ask'?hintB(x,`「${PL[B0[0]]}」一定可以打開，再找出其他的。`):''}`),TIP[0])}
+  else if(x.kind=='order'){const list=a=>`<ol class="od">${a.map(q=>`<li>${q}</li>`).join('')}</ol>`;panel(head().replace(LV[1],LV2[1]),(x.s=='fix'?`<div class="note no"><b>正確的順序是：</b>${list(x.c[0].st)}先修好變電所和主幹線，電才能送到各家的線路。</div>${x.wrong>1?'<div class="note">再想想：自己的安全最重要，要先做什麼？</div>':''}`:'')+(x.s=='done'?`<div class="note ok"><b>${x.wrong?'訂正成功！':'答對了！'}</b>${list(c.st)}${v?'掉落的電線都要當作有電。':'先修好變電所和主幹線，電才能送到各家的線路。'}</div>`+nextB():`<h2>${v?'訂正題：看到掉落的電線，怎麼做？':'颱風過後，怎麼安排搶修？'}</h2><p>照順序點一點。</p><div class="list">${c.mix.map(q=>`<button data-a="seq" data-v="${q}" aria-pressed="${x.sel.includes(q)}">${x.sel.includes(q)?x.sel.indexOf(q)+1+'. ':''}${c.st[q]}</button>`).join('')}</div><button class="go" data-a="order" ${x.sel.length<4?'disabled':''}>排好了</button>${x.s=='ask'?hintB(x,'安全最優先。電從大的線路，流到小的線路。'):''}`),TIP[1])}
+  else panel(g.lv==1?head().replace(LV[1],LV2[t]):head(),mcView(x,pic)+(g.lv==0&&!x.c[v].fig?book():''),TIP[t])}
+ show(t,k,D,P);save();if(jump)up()}
+document.querySelector('aside').addEventListener('input',e=>{if(e.target.id!='yr')return;const k=+e.target.value,o=g||free,t=o.t,D=o.sim;o.yr=k;e.target.previousElementSibling.firstChild.textContent=HR[t][k];$('live').innerHTML=live(t,D,k);show(t,k,D,o.picks);if(g){save();if(k==5&&!g.seen){g.seen=1;draw(0)}}});
+const flip=(a,v)=>a.includes(v)?a.splice(a.indexOf(v),1):a.push(v);
+Object.assign(A,{plan(){g.view='plan';g.items[2]=[];draw()},act(v){const o=g||free,p=o.picks;(p.includes(v)||p.length<MX)&&flip(p,v);g?draw(0):draw2(0)},grow(){g.view='grow';g.sim=sim(g.t,g.picks);g.yr=0;g.seen=0;draw()},
+ sw(v){flip(it().sel,v);draw(0)},mixok(){const x=it(),c=x.c[x.s=='fix'?1:0],s=x.sel.reduce((a,i)=>a+c[2][i],0);if(s==c[1])x.s=='fix'?mend(x):win(x);else if(x.s=='fix'){x.wrong++;x.last=s}else{lose(x);x.sel=[]}draw()},
+ seq(v){flip(it().sel,v);draw(0)},order(){const x=it(),ok=x.sel.every((k,i)=>k===i);if(ok)x.s=='fix'?mend(x):win(x);else{x.wrong?x.wrong++:lose(x);x.sel=[]}draw()},
+ free(){free=free||{t:0,picks:[],yr:2};draw2()},place(v){free={t:v,picks:[],yr:v?1:2};draw2()}});
+function draw2(jump=1){g=null;const{t,picks}=free;free.sim=sim(t,picks);panel('',`<h2 style="font-size:1.6rem">自由調度</h2><div class="two">${MI.map((m,i)=>`<button data-a="place" data-v="${i}" aria-pressed="${i===t}">${m.n}</button>`).join('')}</div>${slider(t,free.yr)}<div id="live">${live(t,free.sim,free.yr)}</div>${bill(t,picks)}<p><b>比一比：最少花多少錢，可以讓${t?'停電變少':'整天都有電'}？碳排放呢？</b></p>${picker(t,picks)}`,TIP[t]);show(t,free.yr,free.sim,picks);if(jump)up()}
+function result(t,D){if(t){const N0=sim(1,[]);return`風雨最大時，有 ${D[1][0]} 戶停電（什麼都不做是 ${N0[1][0]} 戶）。隔天晚上，還有 ${D[5][0]} 戶停電（什麼都不做是 ${N0[5][0]} 戶）。`}const L=lack(D),b=L.map((x,i)=>x?i:-1).filter(i=>i>=0);return b.length?`這些時間的電還不夠：${b.map(i=>`${HR[0][i]}缺 ${L[i]} 格`).join('、')}。`:'小島從早到晚都有電，沒有停電！'}
+function end(){const n=total(),t=g.t,k=n>=90?'首席調度員':n>=70?'調度高手':'調度新手',D=g.sim;show(t,t?5:4,D,g.picks);save();
+ const T=(i,v)=>`<p><b>想一想 ${i+1}：${THINK[i][0]}</b></p><div class="three">${THINK[i][1].map((x,j)=>`<button data-a="${i?'rb':'ra'}" data-v="${j}" aria-pressed="${v===j}">${x}</button>`).join('')}</div>`;
+ panel('',`<h2 style="font-size:1.6rem">調度報告</h2><div class="num">${n}<small style="font-size:1.2rem"> 分</small></div><h2>${k}</h2><p>你選了${g.picks.map(i=>`「${ACT[t][i].n}」`).join('')}。</p><div class="note"><b>供電</b>：${result(t,D)}</div>${charts(t,D,null)}${bill(t,g.picks)}<p class="fine">選不同的做法，供電、花費和碳排放都會不一樣。可以到「自由調度」比一比。</p>${T(0,g.ra)}${T(1,g.rb)}${g.ra!=null&&g.rb!=null?'<div class="note ok">說說看，為什麼這樣選？和同學比一比，你們重視的事情一樣嗎？</div>':''}<div class="note"><b>兩個任務比一比</b><br>夏天中午：用電太多，要增加發電或減少用電。<br>颱風天：電線斷了，要搶修，也要先照顧重要設施。</div><div class="list"><button class="go" data-a="new" data-v="${1-t}">換「${MI[1-t].n}」</button><button data-a="new" data-v="${t}">再玩一次「${MI[t].n}」</button><button data-a="free">自由調度</button></div>`,TIP[t])}
+function start(){g=null;free=null;const s=load0(),d=finished();living(0,2,0,0);build(0,[]);
+ panel('',`<h2 style="font-size:1.7rem">別讓小島停電！</h2><p>你是電力調度員，要讓電從發電廠順利送到每一家。選一個任務：</p><div class="pick">${MI.map((m,i)=>`<button data-a="new" data-v="${i}"><b>${m.n}</b>${m.go}${d[i]!=null?`<br>最高 ${d[i]} 分`:''}</button>`).join('')}</div>${s?`<button class="go" data-a="resume">繼續上次的「${MI[s.t].n}」</button>`:''}<button data-a="free" style="width:100%;margin-top:.5rem">自由調度（比較不同做法）</button><p>一個任務大約 15～20 分鐘，滿分 100 分。答錯了可以訂正。</p>`,TIP[0])}
+window.T={sim,sum,lack,ACT,MI,fresh,make,HR,LB,L1,L2,FIG,DIS,solve};
+launch();
+
+</script>
+<script src="/count.js"></script>
+</body></html>

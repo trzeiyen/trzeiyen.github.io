@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>世界文化護照</title>
+<meta name="claude:search" content="國小五、六年級社會科 3D 互動遊戲，主題是世界文化。學生在美食街找線索，認識食物和節慶從哪裡來、怎麼傳到臺灣；也參觀寺廟、教堂和清真寺，練習尊重不同的文化。答題蓋章，滿分 100，另有全班逛逛模式。Interactive 3D world-culture game for grades 5-6 social studies.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1f3329;--sky:#d3e9ee;--panel:#fffdf4;--line:#cfd9c6;--red:#c8402a;--leaf:#2e6b45;--pale:#e4ecd9}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{font-size:clamp(17px,1.4vw,28px)}
+body{margin:0;background:var(--sky);color:var(--ink);font:1rem/1.6 "Noto Sans TC",sans-serif;overflow-x:clip}
+h1,h2,.k{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;font-weight:700;margin:0;line-height:1.25}
+button{font:inherit;color:inherit;font-weight:700;min-height:46px;border:0;border-radius:.6rem;background:var(--pale);cursor:pointer;touch-action:manipulation;padding:.35rem .7rem}
+button:disabled{opacity:.4;cursor:default}
+.go{background:var(--leaf);color:#fff;width:100%;font-size:1.1rem;padding:.6rem}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,36vw,720px);height:100vh;height:100dvh}
+#stage{position:relative}#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#msg{position:absolute;inset:auto 16px 45%;text-align:center;font-weight:700}
+#bar{position:absolute;z-index:1;inset:.8rem 1rem auto;display:flex;justify-content:space-between;align-items:center;gap:.6rem;pointer-events:none}
+#bar h1{font-size:1.6rem;background:#ffffffb8;border-radius:.7rem;padding:.1rem .7rem}#bar button{pointer-events:auto;background:#ffffffc0;font-size:.9rem;white-space:nowrap}
+#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:.5rem;width:max-content;max-width:94%;background:#ffffffc8;border-radius:1rem;padding:.1rem .9rem;text-align:center;font-size:.875rem;pointer-events:none}#tip:empty{display:none}
+aside{background:var(--panel);padding:1rem 1.1rem 1.4rem;overflow-y:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.4rem}.top b{white-space:nowrap}
+.pips{display:flex;gap:.25rem}.pips i{width:.7rem;height:.7rem;border-radius:50%;background:#dfe5d4}.pips .y{background:var(--leaf)}.pips .n{background:#e2a23b}.pips .now{outline:2px solid var(--ink);outline-offset:1px}
+h2{font-size:1.35rem;margin:.35rem 0}p{margin:.4rem 0}
+.list{display:grid;gap:.45rem;margin:.6rem 0}.list button{text-align:start;padding:.45rem .8rem}.list small{display:block;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:.6rem 0}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.6rem 0}
+[aria-pressed=true]{background:var(--ink);color:#fff}
+.hint{background:none;text-decoration:underline;padding:.2rem 0;font-weight:400}
+.note{background:#fdf0c4;border-radius:.6rem;padding:.55rem .8rem;margin:.5rem 0}.ok{background:#dcefd8}.no{background:#fbe3d6}
+.say{background:#fff;border:2px solid var(--ink);border-radius:1rem 1rem 1rem .2rem;padding:.5rem .9rem;font-size:1.06rem;margin:.4rem 0}
+.num{font-size:4rem;line-height:1;font-weight:700;color:var(--red)}
+.steps{padding-inline-start:1.3rem;margin:.5rem 0 1rem}
+.pick{display:grid;gap:.6rem;margin:.8rem 0}.pick button{padding:.7rem .9rem;text-align:start;font-weight:400;font-size:.95rem;line-height:1.45}.pick b{display:block;font-family:"LXGW WenKai TC",sans-serif;font-size:1.3rem}
+footer{font-size:.8125rem;margin-top:1rem;border-top:1px solid var(--line);padding-top:.5rem}a{color:inherit}
+@media(max-width:900px){html{font-size:clamp(16px,2.3vw,20px)}main{display:block;height:auto}#stage{height:38vh;height:38svh;min-height:240px;position:sticky;top:0;z-index:2;background:var(--sky)}aside{overflow:visible;min-height:62svh}#bar{inset:.4rem .7rem auto}#bar h1{font-size:1.3rem}}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red);touch-action:pan-y}
+.yr{display:flex;justify-content:space-between;font-weight:700;margin-top:.4rem}
+.ch{background:#eef2e2;border-radius:.6rem;padding:.3rem .5rem .1rem;margin:.4rem 0}.ch b{font-size:.95rem}.ch svg{display:block;width:100%}
+.act{display:grid;gap:.45rem;margin:.6rem 0}.act button{text-align:start;font-weight:400;font-size:.92rem;line-height:1.45;padding:.45rem .8rem}.act b{font-size:1.05rem;display:block}.act span{display:block}
+.nowb{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;text-align:center;margin:.3rem 0}.nowb div{background:var(--pale);border-radius:.5rem;font-size:.85rem;padding:.25rem .1rem;line-height:1.4}.nowb b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}.ch small{display:block;font-size:.72rem;line-height:1.4;padding-bottom:.25rem}.nowb{grid-template-columns:repeat(2,1fr)}.fine{font-size:.8rem;margin:.2rem 0}
+.act em{font-style:normal;color:#b07a00;margin-inline-start:.4rem;letter-spacing:.05em}.act [aria-pressed=true] em{color:#ffe27a}.act p{margin:.2rem 0 0}.purse{position:sticky;top:-1rem;background:var(--panel);padding:.3rem 0;font-weight:700;z-index:1}.purse b{color:#b07a00;letter-spacing:.08em;font-size:1.2rem}.purse i{color:#d9d6c6;font-style:normal}@media(max-width:900px){.purse{top:38svh}}.msg{background:#e3ecee;border-radius:.8rem;padding:.6rem;margin:.4rem 0 .6rem;display:grid;gap:.4rem}.msg>b{color:#2f6f7f}.msg button,.msg p{background:#fff;text-align:start;margin:0;border-radius:.2rem .8rem .8rem .8rem;padding:.5rem .8rem;font-weight:400;font-size:1.05rem}.msg p.bad{outline:3px solid var(--red);background:#fbe3d6;font-weight:700}
+.ev{display:grid;gap:.4rem;margin:.5rem 0}.ev button{text-align:start}.ev div{background:#eef2e2;border-inline-start:5px solid #2f6f7f;border-radius:.4rem;padding:.35rem .8rem;line-height:1.5}.ev div b{display:block;font-size:.88rem;color:#2f6f7f}
+.mt{font-weight:700;margin:.2rem 0 .5rem}.mt b{font-size:1.5rem;color:var(--red);font-variant-numeric:tabular-nums}.mt i{display:block;height:.7rem;background:#e6e8d8;border-radius:.4rem;overflow:hidden}.mt u{display:block;height:100%;background:var(--red);transition:width .5s}#tip{z-index:1}.pass{background:#f4ead0;border:3px solid #7a3b2e;border-radius:.6rem;padding:.4rem .5rem .6rem;margin:.6rem 0}.pass>b{color:#7a3b2e;display:block;text-align:center}.pass>div{display:grid;grid-template-columns:repeat(5,1fr);gap:.35rem}.pass i{font-style:normal;font-weight:700;font-size:.78rem;line-height:1.15;aspect-ratio:1;display:grid;place-items:center;text-align:center;border:3px double currentColor;border-radius:50%;transform:rotate(var(--r,0deg));padding:.15rem}.pass .em{border:2px dashed #cbbd98}@media(min-width:600px) and (max-width:900px){.pass{max-width:26rem;margin-inline:auto}}
+</style></head><body>
+<main><div id="stage"><div id="bar"><h1>世界文化護照</h1><button id="home" hidden>回首頁</button></div>
+<div id="msg" role="status">載入中…</div><div id="tip"></div></div>
+<aside><div id="top"></div><div id="q" aria-live="polite"></div>
+<footer>由 Zeiyen 老師製作・<a href="../island/">⛵ 時光社會島</a>｜五、六年級社會「世界文化」，各版本通用<br>新住民的圖表是真實資料，出處寫在圖表下方；街道、人物和故事是虛構的。不同的寺廟、教堂和清真寺，規定和樣子可能不一樣。 3D 模型改自 <a href="https://kenney.nl">Kenney</a>（CC0），使用 three.js。</footer></aside></main>
+<script>setTimeout(()=>{if(!window.ready)msg.textContent='還沒載入完成，請檢查網路後重新整理。'},15000)</script>
+<script src="kit.js"></script>
+<script type="module">
+import * as THREE from './lib/three.module.js';
+import {OrbitControls} from './lib/OrbitControls.js';
+const $=i=>document.getElementById(i),rint=n=>Math.random()*n|0,one=a=>a[rint(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rint(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---------- 3D 共用 ---------- */
+let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('msg').textContent='這台裝置無法顯示 3D 畫面，請換瀏覽器試試。';window.ready=1;throw e}
+R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;$('stage').prepend(R.domElement);
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.5,200),oc=new OrbitControls(cam,R.domElement);oc.enablePan=false;oc.maxPolarAngle=1.4;
+S.add(new THREE.HemisphereLight(0xffffff,0x9a8a60,1.9));const sun=new THREE.DirectionalLight(0xfff1d0,2.4);sun.position.set(-10,18,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,far:50});S.add(sun);
+const VC=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9}),bin=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),G3={};
+for(const k in KIT){const[p,n,q,x,sc]=KIT[k],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(bin(p,Int16Array),v=>v/2000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(bin(n,Int8Array),v=>v/127),3));const u=bin(q,Uint8Array),o=new Float32Array(u.length),C=new THREE.Color();for(let j=0;j<u.length;j+=3)C.setRGB(u[j]/255,u[j+1]/255,u[j+2]/255,THREE.SRGBColorSpace).toArray(o,j);g.setAttribute('color',new THREE.BufferAttribute(o,3));g.setIndex(new THREE.BufferAttribute(bin(x,Uint16Array),1));G3[k]=g}
+// 把很多形狀合成一個，畫面才會順：[形狀或模型代號, 顏色(null=用模型自己的), 位置, 縮放, 旋轉]
+function mk(L){const P=[],N=[],C=[];for(let[g,c,p=[0,0,0],s=[1,1,1],r=[0,0,0]]of L){if(typeof g=='string')g=G3[g];if(typeof s=='number')s=[s,s,s];g=g.index?g.toNonIndexed():g.clone();g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p),new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)),new THREE.Vector3(...s)));const n=g.attributes.position.count,q=c==null?null:new THREE.Color(c),A=(D,a)=>{for(let i=0;i<a.length;i++)D.push(a[i])};A(P,g.attributes.position.array);A(N,g.attributes.normal.array);if(q)for(let i=0;i<n;i++)C.push(q.r,q.g,q.b);else A(C,g.attributes.color.array)}const g=new THREE.BufferGeometry();[['position',P],['normal',N],['color',C]].forEach(([k,a])=>g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(a),3)));return g}
+const move=(L,x,y,z)=>L.map(([g,c,p=[0,0,0],s,r])=>[g,c,[p[0]+x,p[1]+y,p[2]+z],s,r]);
+const bx=()=>new THREE.BoxGeometry(1,1,1),cy=(a=.5,b=.5,h=1,n=18)=>new THREE.CylinderGeometry(a,b,h,n),sp=()=>new THREE.SphereGeometry(.5,18,12),cn=(n=4)=>new THREE.ConeGeometry(.7071,1,n);
+const B=(c,x,y,z,w,h,d,ry=0)=>[bx(),c,[x,y,z],[w,h,d],[0,ry,0]]; // 方塊
+// 三角屋頂：寬 w、高 h、深 d，屋脊沿 x
+const RF=(c,x,y,z,w,h,d)=>{const s=new THREE.Shape();s.moveTo(-.5,0);s.lineTo(.5,0);s.lineTo(0,1);const g=new THREE.ExtrudeGeometry(s,{depth:1,bevelEnabled:false});g.translate(0,0,-.5);g.rotateY(Math.PI/2);return[g,c,[x,y,z],[w,h,d]]};
+const TR=(x,z,s=1,c=0x3f8a45)=>[[cy(.07,.1,.5,8),0x7d4a2c,[x,.25*s,z],s],[sp(),c,[x,.85*s,z],[.85*s,.9*s,.85*s]],[sp(),c+0x0a0d08,[x+.2*s,.68*s,z+.1*s],[.5*s,.5*s,.5*s]]];
+const add=(p,L,x=0,y=0,z=0,r=0)=>{const o=new THREE.Mesh(Array.isArray(L)?mk(L):L,VC);o.castShadow=o.receiveShadow=true;o.position.set(x,y,z);o.rotation.y=r;p.add(o);return o};
+function sign(t,o={}){const c=document.createElement('canvas'),x=c.getContext('2d'),F='700 44px "Noto Sans TC",sans-serif';x.font=F;const w=Math.ceil(x.measureText(t).width)+44;c.width=w;c.height=76;x.fillStyle=o.bg||'#fffdf4';x.strokeStyle='#1f3329';x.lineWidth=5;x.beginPath();x.roundRect(3,3,w-6,70,18);x.fill();x.stroke();x.fillStyle=o.fg||'#1f3329';x.font=F;x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,41);const m=new THREE.CanvasTexture(c);m.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:m,depthTest:false}));s.renderOrder=9;const k=(o.s||.6)/76;s.scale.set(w*k,76*k,1);return s}
+const kidL=(shirt,hair=0x3b2a20)=>[[new THREE.ConeGeometry(.19,.5,14),shirt,[0,.25,0]],[sp(),0xf1c9a0,[0,.58,0],.3],[new THREE.SphereGeometry(.16,16,8,0,7,0,1.45),hair,[0,.6,0]],[sp(),0x222222,[-.05,.58,.14],[.03,.035,.02]],[sp(),0x222222,[.05,.58,.14],[.03,.035,.02]]];
+const clear=p=>{while(p.children.length){const o=p.children[0];p.remove(o);if(o.geometry&&!o.isSprite)o.geometry.dispose();if(o.isSprite){o.material.map.dispose();o.material.dispose()}}};
+let fit=1.35,baseFov=30;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;R.setSize(w,h,false);cam.aspect=w/h;const a=w/h;cam.fov=Math.min(75,a<fit?2*Math.atan(Math.tan(baseFov*Math.PI/360)*fit/a)*180/Math.PI:baseFov);if(h<430)cam.setViewOffset(w,h,0,-22,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
+let last=0,tick=()=>{};function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;tick(dt,t);R.render(S,cam);requestAnimationFrame(loop)}
+let dn=null,tapFn=null,tapRoot=null;const rc=new THREE.Raycaster();R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);R.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>8||!tapFn||!tapRoot)return;const b=R.domElement.getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);for(const h of rc.intersectObjects(tapRoot.children,true)){let o=h.object;while(o&&o.userData.i==null)o=o.parent;if(o){tapFn(o.userData.i);return}}});
+/* ---------- 問答共用 ---------- */
+let g=null,free=null;const HC=2;
+const blank=x=>({s:'ask',hint:0,got:0,wrong:0,...x});
+const Q=(q,right,wrong,e,h,x={})=>{const o=shuf([right,...wrong]);return{q,o,a:o.indexOf(right),e,h,...x}}; // 選項打散
+const QN=(q,right,cand,u,e,h,x={})=>{const s=new Set([right]);for(const c of shuf(cand))if(s.size<4&&c>0)s.add(c);let k=1;const st=Math.abs(cand[0]-right)||1;while(s.size<4)s.add(right+st*(++k));const o=[...s].sort((a,b)=>a-b);return{q,o:o.map(v=>v.toLocaleString('en-US')+u),a:o.indexOf(right),e,h,...x}};
+const quo=s=>s[0]=='「'?s:`「${s}」`;const it=()=>g.items[g.lv][g.i],total=()=>g.items.flat().reduce((a,x)=>a+x.got,0);
+const head=()=>`<div class="top"><b>${LV[g.lv]}</b><div class="pips">${g.items[g.lv].map((q,i)=>`<i class="${q.s=='done'?(q.wrong?'n':'y'):''} ${i==g.i?'now':''}"></i>`).join('')}</div><b>${total()} 分</b></div>`;
+const btns=(a,ops,c='list')=>`<div class="${c}">${ops.map(([v,t])=>`<button data-a="${a}" data-v="${v}">${t}</button>`).join('')}</div>`;
+const hintB=(x,h)=>x.hint?`<div class="note">提示：${h}</div>`:`<button class="hint" data-a="hint">看提示（少 ${HC} 分）</button>`;
+const nextB=()=>`<button class="go" data-a="next">${g.i<g.items[g.lv].length-1?'下一題':g.lv<2?'下一關':'看結果'}</button>`;
+const full=()=>{const p=PT[g.lv];return Array.isArray(p)?p[g.i]:p};
+function mcView(x,pic=()=>''){const c=x.c[0],f=x.c[1],w=c.o.every(t=>t.length<=9)?(c.o.length==3?'three':'two'):'list';
+ if(x.s=='ask')return pic(c)+`<h2>${c.q}</h2>`+btns('ans',c.o.map((t,i)=>[i,t]),w)+hintB(x,c.h);
+ if(x.s=='fix')return`<div class="note no"><b>答案是${quo(c.o[c.a])}。</b>${c.e}</div>`+pic(f)+`<h2>訂正題：${f.q}</h2>${x.wrong>1?`<div class="note">再想想：${f.h}</div>`:''}`+btns('fix',f.o.map((t,i)=>[i,t]),f.o.every(t=>t.length<=9)?(f.o.length==3?'three':'two'):'list');
+ return pic(x.wrong?f:c)+`<div class="note ok"><b>${x.wrong?'訂正成功！':'答對了！'}</b>${x.wrong?f.e:c.e}</div>`+nextB()}
+const win=x=>{x.got=full()-(x.hint?HC:0);x.s='done'},lose=x=>{x.wrong=1;x.s='fix'},mend=x=>{x.got=BACK[g.lv];x.s='done'};
+function panel(t,q,tip=''){$('top').innerHTML=t;$('q').innerHTML=q;$('tip').textContent=tip;$('home').hidden=!g&&!free}
+const save=()=>{try{g?localStorage.setItem(KEY,JSON.stringify(g)):localStorage.removeItem(KEY)}catch(e){}},load0=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return d&&d.items?d:null}catch(e){return null}};
+const finished=()=>{try{return JSON.parse(localStorage.getItem(KEY+'-done'))||{}}catch(e){return{}}},finish=(t,s)=>{try{const d=finished();d[t]=Math.max(d[t]||0,s);localStorage.setItem(KEY+'-done',JSON.stringify(d))}catch(e){}};
+const A={ans(v){const x=it();v==x.c[0].a?win(x):lose(x);draw()},fix(v){const x=it();v==x.c[1].a?mend(x):x.wrong++;draw()},hint(){it().hint=1;draw(0)},
+ next(){if(g.i<g.items[g.lv].length-1)g.i++;else if(g.lv<2){g.lv++;g.i=0;g.view='intro'}else{g.view='end';finish(g.t,total())}draw()},play(){g.view='play';if(!g.items[g.lv].length)g.items[g.lv]=make(g.lv);draw()},
+ new(v){free=null;g=fresh(v);draw()},resume(){g=load0();draw()},start(){start()},ra(v){g.ra=v;draw(0)},rb(v){g.rb=v;draw(0)}};
+document.querySelector('aside').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v==null?undefined:+b.dataset.v,b.dataset.k)});
+$('home').onclick=()=>{save();start()};
+const up=()=>{const a=document.querySelector('aside');a.scrollTop=0;if(innerWidth<=900&&scrollY>0)scrollTo(0,0)};
+function boot(d){new ResizeObserver(size).observe($('stage'));size();start();if(d&&d.g){g=d.g;draw()}$('msg').remove();window.ready=1;window.peek=()=>g;requestAnimationFrame(loop)}
+function launch(){const hot=window.claude?.hot;hot?.snapshot?.(()=>({g}));document.fonts?.load('700 44px "Noto Sans TC"','小鎮').catch(()=>{}).then(()=>refreshSigns());hot?.ready?hot.ready(boot):boot(hot?.data)}
+
+const hill=(x,z,r,h,c)=>[new THREE.SphereGeometry(1,20,10,0,7,0,1.57),c,[x,-.05,z],[r,h,r]],pine=(x,y,z,k=1)=>[[cy(.06,.08,.35,6),0x7d4a2c,[x,y+.15,z]],[cn(8),0x2f7a4a,[x,y+.65*k,z],[.62*k,.9*k,.62*k]],[cn(8),0x3b8c57,[x,y+1.05*k,z],[.46*k,.7*k,.46*k]]];
+const farmH=(x,z,w=1.7)=>[B(0xc9b98f,x,.04,z,w+.5,.08,1.7),B(0xf1e6cf,x,.42,z-.3,w,.7,.8),RF(0xa8452f,x,.77,z-.3,w+.25,.42,1.05),B(0xf1e6cf,x-w/2+.2,.33,z+.35,.45,.5,.75),B(0xf1e6cf,x+w/2-.2,.33,z+.35,.45,.5,.75),[bx(),0xa8452f,[x-w/2+.2,.62,z+.35],[.55,.1,.85]],[bx(),0xa8452f,[x+w/2-.2,.62,z+.35],[.55,.1,.85]],B(0x7d4a2c,x,.32,z+.11,.3,.5,.03)];
+const cow=(x,z)=>[B(0xffffff,x,.32,z,.5,.28,.26),B(0x333333,x+.08,.36,z,.2,.22,.27),B(0xffffff,x+.32,.44,z,.18,.2,.2),...[[-.18,-.08],[.18,-.08],[-.18,.08],[.18,.08]].map(([a,b])=>B(0x444444,x+a,.1,z+b,.06,.2,.06))];
+const win3=(x,y,z,n,dx=.4)=>[...Array(n).keys()].map(i=>B(0x9fd0e6,x+(i-(n-1)/2)*dx,y,z,.24,.24,.03));
+const people=(xs,c=[0xf2b530,0x57a9d8,0xe8553d])=>xs.flatMap(([x,z],i)=>move(kidL(c[i%3]),x,.08,z));
+const clearDeep=p=>{p.children.slice().forEach(o=>{clear(o);p.remove(o)})};
+const TEMPLE=()=>{const L=[B(0xc9b98f,0,.1,.2,4.2,.2,3.2),B(0xb5473a,0,1.05,-.2,3.4,1.700,2),...[-1.55,-.55,.55,1.55].map(x=>[cy(.12,.12,1.700,12),0xc8402a,[x,1.05,1.05]]),B(0x7a2f22,0,.85,.82,.8,1.3,.05),B(0xf2b530,-.12,.9,.86,.06,.1,.03),B(0xf2b530,.12,.9,.86,.06,.1,.03),RF(0xe08a2a,0,1.95,.2,4.4,.95,2.9),B(0x3d8a55,0,2.92,.2,3.9,.12,.2)];for(const s of[-1,1])L.push([bx(),0xe08a2a,[s*2.250,2.1,.2],[.7,.1,2.7],[0,0,s*.5]],[sp(),0x3d8a55,[s*1.500,3.08,.2],[.6,.28,.22],[0,0,-s*.4]],[cn(6),0x3d8a55,[s*1.850,3.2,.2],[.2,.4,.2],[0,0,-s*.6]],[sp(),0xc8402a,[s*1.15,1.7,1.25],[.3,.36,.3]],B(0xb9b4a4,s*1.35,.35,1.9,.35,.4,.4),[sp(),0xcfcabb,[s*1.35,.68,1.95],.36]);L.push([sp(),0xf2b530,[0,3.15,.2],.3],[cy(.3,.2,.4,14),0xb0803a,[0,.4,2]],...[-.08,0,.08].map(x=>[cy(.012,.012,.4,5),0xc8402a,[x,.75,2]]));return L};
+/* ===== 題庫：老師可以直接改這一段文字 ===== */
+const MI=[{n:'美食節慶街',go:'街上飄來各國美食的香味！找線索，看看它們從哪裡來，又是怎麼來到臺灣的。'},
+ {n:'參觀小客人',go:'寺廟、教堂和清真寺邀請你去參觀。認識這些地方，也學會當一個有禮貌的客人。'}];
+// 第一關・美食：[名稱, 來自哪裡, [材料, 吃法, 小提示], 其他選項, 解析, 模型]。每一組有正題和訂正題
+const CLUE=[['看材料','看吃法','認識那裡'],['看外面','看裡面','看大家做什麼']];
+const L1=[[
+ [['壽司','日本',['用加了醋的米飯做成。','常常放上生魚片，沾醬油吃。','那裡有很多島，四周都是海。'],['印度','墨西哥','法國'],'壽司用醋飯和海鮮做成，是日本的代表食物。','sushi'],['泡菜','韓國',['用大白菜、辣椒和大蒜醃製。','可以配飯吃，也可以煮湯。','冬天很冷，以前的人先醃好菜過冬。'],['泰國','義大利','印度'],'把菜醃起來可以放很久，冬天也有菜吃。','kimchi']],
+ [['披薩','義大利',['麵團鋪上番茄醬和起司。','放進很熱的窯裡烤，切片吃。','那個國家的形狀像一隻靴子。'],['日本','越南','墨西哥'],'披薩是義大利的代表食物，現在全世界都吃得到。','pizza'],['長棍麵包','法國',['用麵粉、水、鹽和酵母做成。','外皮脆脆的，長長的像棍子。','那個國家的首都有艾菲爾鐵塔。'],['韓國','印尼','泰國'],'長棍麵包是法國人常吃的麵包。','bread']],
+ [['河粉','越南',['用米做成寬寬的麵條。','放進牛肉湯，再加香草和檸檬。','那個國家南北長長的，首都是河內。'],['法國','日本','墨西哥'],'越南種很多稻米，所以用米做成河粉。','pho'],['酸辣蝦湯','泰國',['用蝦子、香茅和檸檬葉煮成。','喝起來又酸又辣。','那個國家的首都是曼谷。'],['義大利','韓國','法國'],'酸辣蝦湯也叫「冬蔭湯」，是泰國的代表食物。','tomyum']],
+ [['咖哩','印度',['用薑黃等很多種香料做成。','可以配餅，也可以配飯。','恆河流過那個國家，首都是新德里。'],['義大利','韓國','法國'],'印度出產很多香料，煮菜常常會用到。咖哩傳到日本、泰國以後，味道也不一樣了。','curry'],['天貝','印尼',['把黃豆發酵，壓成一塊一塊。','切片以後，炸或煎來吃。','峇里島就在那個國家。'],['日本','墨西哥','法國'],'天貝是印尼人常吃的豆類食物。','tempeh']],
+ [['塔可','墨西哥',['用玉米做成的薄餅。','包著肉、蔬菜和辣醬，用手拿著吃。','那個國家在美國的南邊。'],['越南','印度','韓國'],'墨西哥很早就開始種玉米，所以用玉米做餅。','taco'],['珍珠奶茶','臺灣',['把茶、牛奶和圓圓的粉圓加在一起。','用粗粗的吸管喝。','從這裡傳出去，很多國家都買得到。'],['泰國','日本','印度'],'珍珠奶茶是從臺灣傳到世界各地的。文化會傳進來，也會傳出去。','tea']]
+],[
+ [['大街的寺廟','寺廟',['屋頂翹翹的，上面有龍的裝飾。','有神像、香爐和供桌。','有人拿香拜拜，也有人擲筊。'],0,'翹翹的屋頂、神像和香爐，是寺廟常見的樣子。'],['山坡的教堂','教堂',['屋頂尖尖的，上面有十字架。','有一排一排的長椅，前面有講臺。','星期日，很多人來唱詩歌和禱告。'],1,'十字架和長椅，是教堂常見的樣子。']],
+ [['公園旁的教堂','教堂',['彩色玻璃上，畫著聖經的故事。','有鋼琴或風琴，還有一本一本的聖經。','聖誕節時，大家一起慶祝耶穌誕生。'],1,'聖經和聖誕節，都和基督宗教有關。'],['車站旁的清真寺','清真寺',['有圓圓的屋頂和高高的塔。','地上鋪著地毯，沒有神像。','大家先洗手和腳，再一起禮拜。'],2,'清真寺是伊斯蘭教徒禮拜的地方，裡面不放神像。']],
+ [['大路旁的清真寺','清真寺',['門口有放鞋子的櫃子。','牆上有漂亮的花紋和阿拉伯文。','星期五中午，很多人來一起禮拜。'],2,'星期五中午的禮拜，對伊斯蘭教徒很重要。'],['市場旁的寺廟','寺廟',['門口有石獅子，門上畫著門神。','牆上和柱子上，有很多雕刻。','神明生日時，會有熱鬧的繞境。'],0,'門神、石獅子和繞境，都是寺廟常見的文化。']],
+ [['老街的寺廟','寺廟',['廟前面有寬寬的廣場。','供桌上放著水果和鮮花。','有人點平安燈，也有人求籤。'],0,'求籤和點燈，是很多人到寺廟祈福的方法。'],['海邊的教堂','教堂',['有一座高高的鐘樓。','前面掛著十字架，還有講臺。','牧師或神父帶大家讀聖經。'],1,'牧師或神父，是帶領教會活動的人。']],
+ [['工業區旁的清真寺','清真寺',['塔的上面，有彎彎的月亮。','地毯上有一格一格的位置。','大家朝著麥加的方向禮拜。'],2,'麥加是伊斯蘭教的聖地。世界各地的伊斯蘭教徒，都朝著那個方向禮拜。'],['村子裡的寺廟','寺廟',['屋簷下掛著紅燈籠。','有一個大香爐，香煙慢慢往上飄。','節日時，廟前面會演戲給神明看。'],0,'廟會的演戲，也叫「酬神戲」，是感謝神明的方法。']]
+]];
+const CTRY=['寺廟','教堂','清真寺'];
+// 第二關：[故事, 種類, 解析]
+const KIND=[['來這裡生活的人帶來','公司來開店','從網路和電視學來','旅行的人帶回來'],['可以這樣做','不要這樣做','要先問一問']];
+const KQ=['這個文化，是怎麼來到臺灣的？','去參觀時，可以這樣做嗎？'],KH=['想一想，是誰把它帶來的？','想一想，在那裡祈禱的人會有什麼感覺？'];
+const L2=[[
+ [['阿芳的媽媽從越南來到臺灣，開了一家河粉店。',0,'媽媽把家鄉的味道帶來臺灣，也讓更多人認識越南。'],['從緬甸搬來的居民，在新北市中和的華新街開了小吃店。',0,'居民把家鄉的食物帶來，華新街就有了很多緬甸小吃。']],
+ [['美國的漢堡公司，在臺灣開了很多分店。',1,'公司到別的國家開店，食物也跟著傳過來。'],['日本的迴轉壽司公司，到臺灣的百貨公司開店。',1,'公司到臺灣開店，讓更多人吃到壽司。']],
+ [['小安照著韓國節目教的方法，在家做辣炒年糕。',2,'看節目就能學會做菜，網路和電視讓文化傳得很快。'],['姐姐看國外的影片，學會跳森巴舞。',2,'不用出國，看影片也能認識巴西的舞蹈。']],
+ [['陳叔叔到義大利玩，回來教鄰居用窯烤披薩。',3,'出國旅行的人，也會把學到的文化帶回來。'],['林老師到泰國旅行，回來教大家做水燈。',3,'旅行時學到的東西，回來可以和大家分享。']],
+ [['印尼的移工放假時，在公園一起唱家鄉的歌。',0,'來工作的人，也帶來了家鄉的音樂。'],['從印度來工作的爸爸，教同事煮印度奶茶。',0,'來工作的人，把家鄉的飲料介紹給同事。']]
+],[
+ [['走進清真寺的禮拜堂以前，先把鞋子脫下來。',0,'脫鞋可以保持地毯乾淨，也表示尊重。'],['走進寺廟時，跨過門檻，不踩在上面。',0,'很多人認為踩門檻不禮貌，所以要跨過去。']],
+ [['有人正在禱告，你在他旁邊大聲聊天。',1,'禱告時需要安靜，大聲說話會打擾別人。'],['在教堂的長椅中間跑來跑去，玩捉迷藏。',1,'教堂是祈禱的地方，不能當遊樂場。']],
+ [['你想拍一張別人正在拜拜的照片。',2,'有些人不喜歡被拍，要先問他願不願意。'],['你想在清真寺裡面拍照。',2,'有些地方可以拍，有些不行，要先問那裡的人。']],
+ [['出發以前，先查開放的時間，穿整齊的衣服。',0,'每個地方的規定不一樣，先查清楚就不會失禮。去清真寺，要穿長袖和長褲。'],['你不想拿香，就安靜站在旁邊看。',0,'參觀不一定要跟著拜，安靜觀看也是一種尊重。']],
+ [['肚子餓了，把供桌上的水果拿起來吃。',1,'供品是別人用來敬神的，不能自己拿。'],['你想翻一翻桌上的經書。',2,'經書對教徒很重要，要先問能不能碰。']]
+]];
+const SRC='資料來源：內政部移民署，1987 年 1 月到 2026 年 6 月累計。「其他」是 100% 減去前五項。';
+const FIG=['來臺灣結婚定居的人，原本住在哪裡','%',['中國大陸','越南','印尼','港澳','菲律賓','其他'],[59.5,20.5,5.4,3.9,2.1,8.6],'#2f7fb5'];
+// 第三關：[正題, 訂正題]，題目是 [問題, 正確答案, 其他選項, 解析, 提示, 要不要圖表]；最後一欄是印章的名字
+const L3=[[
+ [['看圖表，來自哪裡的人第二多？','越南',['印尼','港澳','菲律賓'],'越南占 20.5%，是第二多的。所以臺灣有很多越南小吃。','先找最長的，再找第二長的。',1],['看圖表，來自印尼的人占多少？','5.4%',['20.5%','3.9%','2.1%'],'「印尼」那一條是 5.4%。','先找到「印尼」那一條。',1],'看圖表'],
+ [['泰國和緬甸的潑水節，大家為什麼互相潑水？','用水祝福，洗去不好的事',['天氣太冷，大家要洗熱水澡','比賽誰的力氣最大','把街上的灰塵洗掉'],'潑水節是那裡的新年，在 4 月。水代表祝福和乾淨的開始。','過新年時，大家會互相做什麼？'],['新北市中和的華新街，為什麼會辦潑水節？','很多來自緬甸的居民住在那裡',['那裡有全臺灣最大的游泳池','那裡每年到了 4 月都會淹大水','那裡的商店都在賣水槍'],'居民搬來以後，也把家鄉的節慶帶來了。','節慶是誰帶來的？'],'潑水節'],
+ [['印度的排燈節，家家戶戶點燈，代表什麼？','光明戰勝黑暗',['家裡停電了','要讓飛機看見','歡迎冬天的雪'],'排燈節是印度很重要的節日，燈光代表光明和希望。','燈光會讓黑黑的地方變成什麼樣子？'],['開齋節時，大家穿新衣、吃大餐。這是哪個宗教的節日？','伊斯蘭教',['佛教','道教','基督教'],'伊斯蘭教徒在齋戒月的白天不吃不喝。齋戒月結束，就慶祝開齋節。','「齋戒月」是哪個宗教的習俗？'],'排燈節'],
+ [['萬聖節傳到臺灣後，有些社區請小朋友到商店要糖果。這代表什麼？','節慶傳來後，會加入在地的做法',['節慶傳來後，都不會改變','臺灣原本沒有自己的節慶，只能照著做','外國的節慶比較重要'],'同一個節慶到了不同的地方，常常會有新的做法。','和國外的做法，有沒有不一樣？'],['日本的拉麵、臺灣的牛肉麵，都用麵條做，味道卻不同。這代表什麼？','食物會配合當地人的口味改變',['麵條只能有一種味道','兩個國家不可以吃一樣的東西','其中一個一定是錯的'],'食物傳到不同的地方，會用當地的材料和口味來做。','為什麼味道會不一樣？'],'文化新變化'],
+ [['同學帶來媽媽家鄉的菜，味道很特別。你可以怎麼說？','「可以介紹這道菜給我嗎？」',['「味道好奇怪，快點拿走啦！」','「我們的菜才好吃。」','「你明天不要再帶了。」'],'用好奇的心認識不同的食物，不喜歡也不要取笑。','如果那是你最愛的菜，你想聽到哪一句？'],['班上要辦世界文化日。怎麼做，最能認識別的文化？','請來自那裡的人說說故事',['買最貴的衣服來穿','比賽看看，哪一個國家的文化最好','只看圖片就猜一猜'],'聽當地人說自己的故事，最能知道文化的意義。','誰最了解那個文化？'],'文化交流']
+],[
+ [['新同學阿里是伊斯蘭教徒，不吃豬肉。班上要一起吃午餐，怎麼做最好？','先問他能吃什麼，再準備',['偷偷放豬肉，看他知不知道','叫他不要來，自己吃就好','告訴他，吃一口沒關係'],'先問清楚，大家就能一起開心吃午餐。','怎麼做，每個人都能一起吃？'],['班上要訂披薩，有兩位同學吃素。怎麼做最好？','加訂一份吃素的口味',['請他們把肉挑掉就好','請他們看大家吃','不要告訴他們要訂披薩'],'多準備一種口味，大家都能參加。','怎麼做，每個人都能一起吃？'],'一起吃飯'],
+ [['齋戒月時，阿里的爸爸白天不吃東西，也不喝水。你可以怎麼做？','尊重他，不勉強他吃東西',['一直請他吃零食','跟他說，大家都覺得這樣很奇怪','打電話叫救護車'],'這是伊斯蘭教徒每年的重要習俗。身體不舒服的人和小孩，可以不用齋戒。','這是不是他自己的信仰？'],['外婆在初一和十五吃素。家人可以怎麼做？','幫她準備喜歡的素菜',['說她這樣很麻煩','把肉切碎，藏在她的飯裡','叫她改成別的日子'],'尊重家人的習慣，也是一種關心。','怎麼做，外婆會覺得被尊重？'],'尊重習俗'],
+ [['有人指著同學媽媽的頭巾大笑。你可以怎麼做？','請他不要笑，說這是習俗',['跟著一起笑','走過去，把她的頭巾拿下來看看','拍照傳到群組裡'],'衣服和頭巾是文化的一部分，取笑別人會讓人難過。','同學看到會有什麼感覺？'],['你很想知道，她為什麼戴頭巾。可以怎麼問？','「我可以請問頭巾的意思嗎？」',['「你為什麼每天都要穿成這樣？」','「你的頭髮是不是很醜？」','「你快點拿下來啦！」'],'有禮貌地問，對方不想說也沒關係。','哪一句最有禮貌？'],'好好說話'],
+ [['有人說：「信這個宗教的人，都是一樣的。」這句話有什麼問題？','同一個宗教裡，每個人都不同',['應該說，只有大人是一樣的','應該說，每一個外國人都是一樣的','這句話沒有問題'],'每個人的想法和生活都不同，不能只看宗教就決定他是什麼樣的人。','你們班的同學，每個人都一樣嗎？'],['群組裡有人傳圖片，取笑別人的宗教。你可以怎麼做？','不轉傳，說明這樣不尊重',['傳給更多人看','先存下來，下次吵架再拿出來用','也做一張來比賽'],'取笑別人的信仰會傷害人。不轉傳，也可以請大人幫忙。','轉傳以後，誰會難過？'],'不亂貼標籤'],
+ [['寺廟、教堂和清真寺，有什麼一樣的地方？','都是大家祈禱、找到平安的地方',['都有一樣的屋頂','都規定大家在星期日的早上參加活動','裡面都有神像'],'樣子和做法不同，但是都讓人們祈禱，也讓人心裡覺得平安。','大家去那裡，想得到什麼？'],['一個社區裡，為什麼可以同時有寺廟和教堂？','每個人都可以選擇自己的信仰',['政府規定每一種都要蓋一間','這樣拍照比較好看','其中一間很快就要拆掉'],'在臺灣，每個人都可以選擇信仰，也可以沒有信仰，大家互相尊重。','信仰是誰決定的？'],'信仰自由']
+]];
+const PICK=[['日本','韓國','越南','泰國','印度','印尼','義大利','法國','墨西哥'],['寺廟文化','教堂文化','清真寺文化']],HOW=['訪問來自那裡的人','到圖書館找書','和家人一起去看看'];
+/* ===== 題庫結束 ===== */
+/* ---------- 3D ---------- */
+const land=new THREE.Group(),town=new THREE.Group(),tags=new THREE.Group();S.add(land,town,tags);oc.minDistance=3.5;oc.maxDistance=34;fit=1.35;
+const VIEW=[[[0,8.2,13.5],[0,.6,.2]],[[0,6.4,14.5],[0,1.9,-.6]]];let goalC=null,goalT=null;
+const go=(c,t,f=1.75)=>{if(f>1.5)front(-1);if(f!=fit){fit=f;size()}goalC=new THREE.Vector3(...c);goalT=new THREE.Vector3(...t);if(still||!window.ready){cam.position.copy(goalC);oc.target.copy(goalT);oc.update();goalC=null}};R.domElement.addEventListener('pointerdown',()=>goalC=null);
+const mug=(c)=>[[cy(.24,.18,.62,20),c,[0,.31,0]],[cy(.25,.25,.05,20),0xf4efe2,[0,.63,0]],[cy(.035,.035,.32,8),0xc8402a,[.03,.74,0],1,[0,0,-.15]],...[[-.1,.05],[.08,.07],[0,-.09],[-.05,.13],[.12,-.05]].map(([x,z],i)=>[sp(),0x2b1a12,[x,.08+(i%2)*.06,z+(z>0?.1:-.1)],.085])];
+const FOOD={sushi:()=>[['plate',null,[0,0,0],1.4],['sushi_salmon',null,[-.32,.1,.05],2.6],['sushi_salmon',null,[0,.1,.05],2.6],['maki_salmon',null,[.32,.1,.18],2.6],['maki_salmon',null,[.32,.1,-.15],2.6]],kimchi:()=>[['plate_sauerkraut',null,[0,0,0],1.5],...[0,1,2,3,4,5,6].map(i=>[sp(),i%2?0xc8402a:0xe88a4a,[Math.cos(i*.9)*.2,.2+(i%3)*.05,Math.sin(i*.9)*.2],[.3,.09,.2],[0,i,0]])],pizza:()=>[['pizza',null,[0,.05,0],1.6]],bread:()=>[['loaf_baguette',null,[0,0,-.15],1.5,[0,.2,0]],['loaf_baguette',null,[0,0,.2],1.5,[0,-.15,0]]],
+ pho:()=>[['bowl_soup',null,[0,0,0],1.6],...[-.12,0,.12].map(z=>[new THREE.TorusGeometry(.2,.025,6,18,3.1),0xfff6df,[z,.28,z],1,[1.4,0,z*5]]),[sp(),0x3d8a55,[.12,.33,-.1],[.2,.05,.1]]],tomyum:()=>[['bowl_broth',null,[0,0,0],1.6],...[0,2,4].map(a=>[new THREE.TorusGeometry(.09,.04,8,14,4),0xf08a5a,[Math.cos(a)*.16,.32,Math.sin(a)*.16],1,[1.3,0,a]])],curry:()=>[['pan_stew',null,[0,0,0],1.35]],tempeh:()=>[['plate',null,[0,0,0],1.5],...[-.25,0,.25].map((x,i)=>B(i%2?0xd9b26a:0xc99a52,x,.16,0,.2,.16,.42,.2))],taco:()=>[['taco',null,[-.25,0,0],1.5,[0,.3,0]],['taco',null,[.3,0,.05],1.5,[0,.3,0]]],tea:()=>[...move(mug(0xc99a6a),-.25,0,0),...move(mug(0xd9b58a),.3,0,.05)]};
+const AW=[0xc8402a,0x2f7fb5,0x3d8a55,0xe0962a,0x8a5aa8];
+function stall(c){const L=[B(0xa8743f,0,.45,.1,1.9,.9,.9),B(0xd9a066,0,.92,.1,2,.08,1),...[-.9,.9].flatMap(x=>[[cy(.04,.04,2.2,8),0x6b4a2c,[x,1.1,-.45]],[cy(.04,.04,1.900,8),0x6b4a2c,[x,.95,.6]]])];for(let i=0;i<6;i++)L.push([bx(),i%2?0xffffff:c,[-.87+i*.35,2.15,.05],[.35,.06,1.400],[.22,0,0]]);return L}
+const FL=L1[0].flat(),SPOT=FL.map((_,i)=>[(i%5-2)*2.75,i<5?-1.8:2.300]);let where=-1,foodG=[],bld=[],crowd=[];
+const CHURCH=()=>{const g0=[B(0xc9c5b8,0,.08,.2,3.4,.16,3.6),B(0xf4efe4,0,1.05,0,2.2,1.900,2.6),B(0xf4efe4,0,1.700,1.35,1,3.2,.9),[cn(4),0x5a6b7a,[0,4.1,1.35],[1.15,1.7,1.05],[0,Math.PI/4,0]],B(0x8a5a2c,0,.6,1.82,.5,.95,.04),B(0xf2d06a,0,5.2,1.35,.09,.65,.09),B(0xf2d06a,0,5.3,1.35,.4,.09,.09),[cy(.24,.24,.05,20),0x57a9d8,[0,2.35,1.82],1,[Math.PI/2,0,0]]];const r=RF(0x5a6b7a,0,2,0,2.8,1.1,2.55);r[4]=[0,Math.PI/2,0];g0.push(r);for(const z of[-.8,0,.7])for(const s of[-1,1])g0.push(B([0xc8402a,0x57a9d8,0xf2b530][Math.round(z+1)],s*1.12,1.1,z,.04,.8,.3));for(const s of[-1,1])g0.push(B(s<0?0xc8402a:0x57a9d8,s*.8,1.15,1.31,.26,.75,.03));return g0};
+const MOSQUE=()=>{const L=[B(0xd8d2c0,0,.08,.2,4.2,.16,3.4),B(0xf3f1e6,0,.95,0,3,1.700,2.4),B(0x2f8f83,0,1.82,0,3.1,.1,2.5),[cy(.85,.95,.35,24),0xf3f1e6,[0,2,0]],[new THREE.SphereGeometry(.95,24,14,0,7,0,1.65),0x2f8f83,[0,2.150,0],[1,1.15,1]],[cy(.03,.03,.45,6),0xf2d06a,[0,3.4,0]],[new THREE.TorusGeometry(.14,.035,8,20,4.6),0xf2d06a,[0,3.75,0],1,[0,0,-.75]]];for(const x of[-1,0,1])L.push(B(0x2f6f7f,x,.7,1.21,.5,.95,.04),[cy(.25,.25,.04,18),0x2f6f7f,[x,1.17,1.21],1,[Math.PI/2,0,0]]);for(const s of[-1,1])L.push([cy(.2,.24,3.4,16),0xf3f1e6,[s*1.85,1.7,.6]],[cy(.32,.32,.12,16),0x2f8f83,[s*1.85,2.7,.6]],[cn(14),0x2f8f83,[s*1.85,3.750,.6],[.4,.75,.4]]);L.push(B(0x8a5a2c,1.35,.35,1.700,.7,.5,.28),B(0x333333,1.2,.65,1.7,.16,.1,.24),B(0xc8402a,1.5,.65,1.7,.16,.1,.24));return L};
+function scene(t){if(where===t)return;where=t;clearDeep(land);clearDeep(town);clearDeep(tags);foodG=[];bld=[];crowd=[];const L=[[cy(1,1,.5,48),t?0x9ccb6a:0xe6d9b8,[0,-.28,0],[10.5,1,7.4]],[cy(1,1,.3,48),0xcdbf96,[0,-.45,0],[10.9,1,7.8]]];
+ if(t){L.push(B(0xd9d2bd,0,.0,3.4,17,.06,1.5));for(const x of[-5,0,5])L.push(B(0xd9d2bd,x,0,2,1.1,.05,2));for(const[x,z]of[[-8.4,-1],[-7.6,-3.4],[-2.6,-3.8],[2.6,-3.8],[7.800,-3.300],[8.6,-.6],[-8,4.9],[8,4.9],[-2.5,5.4],[2.6,5.4]])L.push(...TR(x,z,1.05));add(land,L);[TEMPLE,CHURCH,MOSQUE].forEach((f,i)=>{const o=new THREE.Group();o.position.set((i-1)*5.2,0,-1);o.userData.i=i;add(o,f());town.add(o);bld.push(o)})}
+ else{for(let i=0;i<14;i++)L.push(B(i%2?0xd6c8a0:0xdfd3b0,-9.1+i*1.4,.0,.4,1.4,.04,1.700));for(const[k,x]of[['building_type_a',-6],['building_type_c',-2.2],['building_type_d',1.8],['building_type_a',5.7]])L.push([k,null,[x,0,-4.700],1.3]);for(const[x,z]of[[-8.7,-3],[8.6,-3],[-9,3],[9,3],[-4.200,-4.6],[3.900,-4.700]])L.push(...TR(x,z,.95));
+  for(let r=0;r<2;r++)for(let i=0;i<15;i++){const f=i/14,y=3.5-Math.sin(f*Math.PI)*.6;L.push([sp(),[0xffd84a,0xe8553d,0x57a9d8,0x7fbf57][i%4],[-8+f*16,y,r?.6:-3],.2])}add(land,L);
+  FL.forEach((f,i)=>{const[x,z]=SPOT[i],o=new THREE.Group();o.position.set(x,0,z);o.userData.i=i;add(o,stall(AW[i%5]));const d=add(o,FOOD[f[5]](),0,.97,.2);d.scale.setScalar(1.15);foodG.push(d);town.add(o)})}
+ const c=[0xf2b530,0x2b6c9e,0xc8402a,0x3d8a55,0xa06ab4];for(let i=0;i<11;i++){const x=-7.700+i*1.55,z=t?3.300+(i%3-1)*.45:.45+(i%3-1)*.4,o=add(town,kidL(c[i%5],i%3?0x3b2a20:0x5a3a22),x,.02,z,i%2?1.6:-1.6);o.scale.setScalar(1.25);crowd.push({o,v:(i%2?1:-1)*(.35+i%4*.1)})}
+ go(...VIEW[t])}
+let tagKey='';function label(t,L){const k=t+JSON.stringify(L);if(k===tagKey)return;tagKey=k;clear(tags);L.forEach(([i,s])=>{const o=sign(s,{s:t?.8:.38});t?o.position.set((i-1)*5.2,[4.1,6.3,4.8][i],-.5):o.position.set(SPOT[i][0],2.72,SPOT[i][1]);tags.add(o)})}
+const focus=(t,i)=>{front(i);if(t){const x=(i-1)*5.2;go([x,4.8,i==1?12:9.8],[x,i==1?2.7:2.1,-1],1.05)}else{const[x,z]=SPOT[i];go([x,3.3,z+5.8],[x,1.45,z],1.12)}};
+const front=i=>town.children.forEach(o=>{if(!where&&o.userData.i>4)o.visible=i<0||i>4});
+const refreshSigns=()=>{tagKey='';g?draw(0):free?draw2(0):start()};
+tick=(dt,t)=>{if(goalC){const k=1-Math.exp(-dt*4);cam.position.lerp(goalC,k);oc.target.lerp(goalT,k);oc.update();if(cam.position.distanceTo(goalC)<.02)goalC=null}if(still)return;crowd.forEach(({o,v},i)=>{o.position.x+=v*dt;o.position.y=.02+Math.abs(Math.sin(t/180+i))*.04;o.rotation.y=v>0?1.57:-1.57;if(Math.abs(o.position.x)>8.300)o.position.x=-8.300*Math.sign(v)});foodG.forEach((o,i)=>o.position.y=.97+Math.max(0,Math.sin(t/600+i))*.05)};
+/* ---------- 圖表和護照 ---------- */
+function fig(){const[ti,un,xs,v,col]=FIG,H=100,mx=60;return`<div class="ch"><b style="color:${col}">${ti}</b>（${un}）<svg viewBox="0 0 300 ${H+34}" role="img" aria-label="${ti}">${v.map((x,i)=>{const h=Math.max(2,x/mx*H),X=6+i*49;return`<rect x="${X}" y="${H+16-h}" width="40" height="${h}" rx="3" fill="${col}"/><text x="${X+20}" y="${H+11-h}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f3329">${x}</text><text x="${X+20}" y="${H+30}" text-anchor="middle" font-size="11" fill="#1f3329">${xs[i]}</text>`}).join('')}<path d="M4 ${H+16}H296" stroke="#1f3329" stroke-width="1.5"/></svg><small>${SRC}</small></div>`}
+const SC=['#c8402a','#2f7fb5','#2e6b45','#8a5aa8','#b0700f'];
+function stamps(){const t=g.t,ST2=['入門禮儀','保持安靜','先問再拍','行前準備','不拿供品'];return`<div class="pass"><b>世界文化護照</b><div>${g.items.map((L,lv)=>[0,1,2,3,4].map(i=>{const x=L[i],n=x&&x.s=='done'?(lv==0?(t?x.c[x.wrong?1:0].o[x.c[x.wrong?1:0].a]:x.c[x.wrong?1:0].name):lv==1?(t?ST2:['家鄉味','來開店','看影片','去旅行','家鄉歌'])[x.id]:x.st):null;return n?`<i style="color:${SC[(lv*2+i)%5]};--r:${(i*37+lv*17)%17-8}deg">${n}</i>`:'<i class="em"></i>'}).join('')).join('')}</div></div>`}
+/* ---------- 遊戲 ---------- */
+const KEY='culture-passport-1',PT=[7,7,6],BACK=[3,3,3],LV2=[['第一關　神祕美食','第二關　怎麼來臺灣','第三關　節慶和故事'],['第一關　這是什麼地方','第二關　有禮貌的客人','第三關　好好相處']],LV=LV2[0].slice();
+const QQ=a=>Q(a[0],a[1],a[2],a[3],a[4],a[5]?{fig:1}:{});
+function make(lv){const t=g.t;if(lv==0)return shuf(L1[t].map((p,k)=>[p,k])).map(([p,k])=>blank({kind:'clue',see:[],c:p.map((f,j)=>{const o=t?CTRY:shuf([f[1],...f[3]]);return{name:f[0],o,a:o.indexOf(f[1]),cl:f[2],e:t?f[4]:f[4],i:t?f[3]:k*2+j}})}));
+ if(lv==1)return shuf(L2[t].map((p,k)=>[p,k])).map(([p,k])=>blank({kind:'sort',id:k,c:p.map(([w,a,e])=>({q:KQ[t],say:w,o:KIND[t],a,e,h:KH[t]}))}));
+ return L3[t].map(p=>blank({st:p[2],c:[QQ(p[0]),QQ(p[1])]}))}
+function fresh(t){g={t,lv:0,i:0,view:'intro',items:[[],[],[]]};g.items=[0,1,2].map(make);return g}
+const pic=c=>(c.say?`<div class="say">${c.say}</div>`:'')+(c.fig?fig():'');
+const clueB=(t,cl,see)=>`<div class="ev">${CLUE[t].map((n,i)=>see.includes(i)?`<div><b>${n}</b>${cl[i]}</div>`:`<button data-a="see" data-v="${i}">🔍 ${n}</button>`).join('')}</div>`;
+const TIP=['用手指拖一拖，逛逛美食街','用手指拖一拖，比一比三個地方'];
+function draw(jump=1){const t=g.t;scene(t);LV.splice(0,3,...LV2[t]);let L=[],f=-1;
+ if(g.view=='intro'){const T0=[['攤位上有神祕美食。打開線索，猜猜它來自哪裡！','文化會跟著人走，也會跟著公司和網路走。讀一讀故事，找出它是怎麼來到臺灣的。','認識各地的節慶，也想一想怎麼和不同文化的人相處。'],['打開線索，再看看 3D 的建築，猜猜這是什麼地方。','參觀時，哪些事可以做？哪些不行？哪些要先問？','班上和社區裡，有不同信仰的朋友。遇到這些事，你會怎麼做？']][t][g.lv];panel('',`<h2 style="font-size:1.7rem">${LV[g.lv]}</h2><p>${T0}</p><div class="note">${MI[t].go}</div>${g.lv?stamps():'<p>答完一題，就能在護照上蓋一個章。</p>'}<button class="go" data-a="play">開始</button>`,TIP[t])}
+ else if(g.view=='end')return end();
+ else{const x=it(),v=x.s=='fix'||(x.s=='done'&&x.wrong)?1:0,c=x.c[v],p=x.c[0];
+  if(x.kind=='clue'){const rd=x.see.length>=2,done=x.s=='done',ans=q=>q.o[q.a];if(!t){f=c.i;L=[[c.i,done?`${c.name}・${ans(c)}`:'？']]}else if(done){f=c.i;L=[[c.i,ans(c)]]}
+   panel(head(),(x.s=='fix'?`<div class="note no"><b>答案是「${ans(p)}」${t?'':`的${p.name}`}。</b>${p.e}</div><h2>訂正題：再猜一個</h2>`:x.s=='ask'?`<h2>${t?'這是什麼地方？':'這道美食來自哪裡？'}</h2>`:'')+clueB(t,c.cl,done?[0,1,2]:x.see)+(done?`<div class="note ok"><b>${t?ans(c):`${c.name}，來自${ans(c)}`}。${x.wrong?'訂正成功！':'答對了！'}</b>${c.e}</div>`+nextB():`<p>${rd?'你的答案是：':'至少打開兩個線索，才能回答。'}</p><div class="${t?'three':'two'}">${c.o.map((n,i)=>`<button data-a="${x.s=='fix'?'fix':'ans'}" data-v="${i}" ${rd?'':'disabled'}>${n}</button>`).join('')}</div>${x.s=='ask'?hintB(x,t?'三個線索都打開，再和 3D 的建築比一比。':'三個線索都打開，「認識那裡」最有幫助。'):x.wrong>1?'<div class="note">再想想：把三個線索都看完。</div>':''}`),t?TIP[1]:'看看攤位上的食物')}
+  else panel(head(),mcView(x,pic),TIP[t])}
+ label(t,L);f<0?fcs!=t+'all'&&(go(...VIEW[t]),fcs=t+'all'):fcs!=t+'-'+f&&(focus(t,f),fcs=t+'-'+f);save();if(jump)up()}
+let fcs='';
+Object.assign(A,{see(v){if(free){free.see.push(v);return draw2(0)}it().see.push(v);draw(0)},ans(v){const x=it();if(v==x.c[0].a)win(x);else{lose(x);if(x.see)x.see=[]}draw()},
+ free(){free=free||{t:0,k:0,see:[]};draw2()},place(v){free={t:v,k:0,see:[]};draw2()},more(v){free.k=v;free.see=[];draw2(0)},pk(v){g.pk=v;draw(0)},hw(v){g.hw=v;draw(0)}});
+function draw2(jump=1){g=null;const{t,k,see}=free;scene(t);const W=[['屋頂翹翹的，有龍的裝飾。','有神像、香爐和供桌。','拿香拜拜、擲筊、求籤。'],['屋頂尖尖的，有十字架。','有長椅、講臺和聖經。','星期日唱詩歌和禱告。'],['有圓圓的屋頂和高高的塔。','鋪著地毯，沒有神像。','脫鞋、洗手和腳，再禮拜。']],f=t?[CTRY[k],'',W[k]]:FL[k],all=see.length>2;focus(t,k);fcs='';label(t,[[k,t?f[0]:all?`${f[0]}・${f[1]}`:'？']]);
+ panel('',`<h2 style="font-size:1.6rem">自由逛逛</h2><p>適合投影：點 3D 的${t?'建築':'攤位'}，全班一起找線索。</p><div class="two">${MI.map((x,i)=>`<button data-a="place" data-v="${i}" aria-pressed="${i==t}">${x.n}</button>`).join('')}</div>${t?`<h2>${f[0]}</h2>`:`<h2>第 ${k+1} 攤：神祕美食</h2>`}${clueB(t,f[2],see)}${all&&!t?`<div class="note ok"><b>${f[0]}，來自${f[1]}。</b>${f[4]}</div>`:''}<button class="go" data-a="more" data-v="${(k+1)%(t?3:10)}">${t?'下一個地方':'下一攤'}</button>`,t?'點一點，認識三個地方':'點一點攤位，換下一道美食');if(jump)up()}
+tapRoot=town;tapFn=i=>{if(free&&!g){free.k=i;free.see=[];draw2(0)}};
+function end(){const n=total(),t=g.t,k=n>=90?'世界小公民':n>=70?'文化探險家':'文化新朋友';scene(t);label(t,t?[0,1,2].map(i=>[i,CTRY[i]]):[]);if(fcs!=t+'all'){go(...VIEW[t]);fcs=t+'all'}save();const ok=g.pk!=null&&g.hw!=null;
+ panel('',`<h2 style="font-size:1.6rem">我的文化護照</h2><div class="num">${n}<small style="font-size:1.2rem"> 分</small></div><h2>${k}</h2>${stamps()}<p><b>想一想 1：你最想多認識哪一個？</b></p><div class="three">${PICK[t].map((x,i)=>`<button data-a="pk" data-v="${i}" aria-pressed="${g.pk===i}">${x}</button>`).join('')}</div><p><b>想一想 2：你想用什麼方法認識它？</b></p><div class="list">${HOW.map((x,i)=>`<button data-a="hw" data-v="${i}" aria-pressed="${g.hw===i}">${x}</button>`).join('')}</div>${ok?`<div class="note ok">我想多認識<b>${PICK[t][g.pk]}</b>，我要<b>${HOW[g.hw]}</b>。說說看，你想知道什麼？</div>`:''}<div class="note"><b>兩個任務比一比</b><br>美食節慶街：文化會傳來傳去，也會慢慢改變。<br>參觀小客人：先認識、有禮貌、不知道就問。</div><div class="list"><button class="go" data-a="new" data-v="${1-t}">換「${MI[1-t].n}」</button><button data-a="new" data-v="${t}">再玩一次「${MI[t].n}」</button><button data-a="free">自由逛逛</button></div>`,TIP[t])}
+function start(){g=null;free=null;const s=load0(),d=finished();scene(0);label(0,[]);go(...VIEW[0]);fcs='';
+ panel('',`<h2 style="font-size:1.7rem">不出國，也能看世界！</h2><p>帶著護照，在臺灣的街道上找一找世界文化。選一個任務：</p><div class="pick">${MI.map((m,i)=>`<button data-a="new" data-v="${i}"><b>${m.n}</b>${m.go}${d[i]!=null?`<br>最高 ${d[i]} 分`:''}</button>`).join('')}</div>${s?`<button class="go" data-a="resume">繼續上次的「${MI[s.t].n}」</button>`:''}<button data-a="free" style="width:100%;margin-top:.5rem">自由逛逛（全班一起找線索）</button><p>一個任務大約 15～20 分鐘，滿分 100 分。答錯了可以訂正。</p>`,TIP[0])}
+window.T={MI,fresh,make,L1,L2,L3,FIG,KIND};
+launch();
+
+</script>
+<script src="/count.js"></script>
+</body></html>
