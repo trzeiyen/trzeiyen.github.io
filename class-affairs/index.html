@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我們班的大小事</title>
+<meta name="claude:search" content="國小三年級社會科 3D 互動遊戲，主題是班級自治，全部有注音。學生依照事情選幹部，練習開班會、提案和投票，再選班規看一個星期的變化。有下課搶球和同樂會兩個任務，滿分 100。Interactive 3D classroom self-government game with zhuyin for grade 3 social studies.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1f3329;--sky:#e6f0e6;--panel:#fffdf4;--line:#cfd9c6;--red:#c8402a;--leaf:#2e6b45;--pale:#e4ecd9}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{font-size:clamp(17px,1.4vw,28px)}
+body{margin:0;background:var(--sky);color:var(--ink);font:1rem/1.6 "Noto Sans TC",sans-serif;overflow-x:clip}
+h1,h2,.k{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;font-weight:700;margin:0;line-height:1.25}
+button{font:inherit;color:inherit;font-weight:700;min-height:46px;border:0;border-radius:.6rem;background:var(--pale);cursor:pointer;touch-action:manipulation;padding:.35rem .7rem}
+button:disabled{opacity:.4;cursor:default}
+.go{background:var(--leaf);color:#fff;width:100%;font-size:1.1rem;padding:.6rem}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,36vw,720px);height:100vh;height:100dvh}
+#stage{position:relative}#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#msg{position:absolute;inset:auto 16px 45%;text-align:center;font-weight:700}
+#bar{position:absolute;z-index:1;inset:.8rem 1rem auto;display:flex;justify-content:space-between;align-items:center;gap:.6rem;pointer-events:none}
+#bar h1{font-size:1.6rem;background:#ffffffb8;border-radius:.7rem;padding:.1rem .7rem}#bar button{pointer-events:auto;background:#ffffffc0;font-size:.9rem;white-space:nowrap}
+#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:.5rem;width:max-content;max-width:94%;background:#ffffffc8;border-radius:1rem;padding:.1rem .9rem;text-align:center;font-size:.875rem;pointer-events:none}#tip:empty{display:none}
+aside{background:var(--panel);padding:1rem 1.1rem 1.4rem;overflow-y:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.4rem}.top b{white-space:nowrap}
+.pips{display:flex;gap:.25rem}.pips i{width:.7rem;height:.7rem;border-radius:50%;background:#dfe5d4}.pips .y{background:var(--leaf)}.pips .n{background:#e2a23b}.pips .now{outline:2px solid var(--ink);outline-offset:1px}
+h2{font-size:1.35rem;margin:.35rem 0}p{margin:.4rem 0}
+.list{display:grid;gap:.45rem;margin:.6rem 0}.list button{text-align:start;padding:.45rem .8rem}.list small{display:block;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:.6rem 0}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.6rem 0}
+[aria-pressed=true]{background:var(--ink);color:#fff}
+.hint{background:none;text-decoration:underline;padding:.2rem 0;font-weight:400}
+.note{background:#fdf0c4;border-radius:.6rem;padding:.55rem .8rem;margin:.5rem 0}.ok{background:#dcefd8}.no{background:#fbe3d6}
+.say{background:#fff;border:2px solid var(--ink);border-radius:1rem 1rem 1rem .2rem;padding:.5rem .9rem;font-size:1.06rem;margin:.4rem 0}
+.num{font-size:4rem;line-height:1;font-weight:700;color:var(--red)}
+.steps{padding-inline-start:1.3rem;margin:.5rem 0 1rem}
+.pick{display:grid;gap:.6rem;margin:.8rem 0}.pick button{padding:.7rem .9rem;text-align:start;font-weight:400;font-size:.95rem;line-height:1.45}.pick b{display:block;font-family:"LXGW WenKai TC",sans-serif;font-size:1.3rem}
+footer{font-size:.8125rem;margin-top:1rem;border-top:1px solid var(--line);padding-top:.5rem}a{color:inherit}
+@media(max-width:900px){html{font-size:clamp(16px,2.3vw,20px)}main{display:block;height:auto}#stage{height:38vh;height:38svh;min-height:240px;position:sticky;top:0;z-index:2;background:var(--sky)}aside{overflow:visible;min-height:62svh}#bar{inset:.4rem .7rem auto}#bar h1{font-size:1.3rem}}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red);touch-action:pan-y}
+.yr{display:flex;justify-content:space-between;font-weight:700;margin-top:.4rem}
+.ch{background:#eef2e2;border-radius:.6rem;padding:.3rem .5rem .1rem;margin:.4rem 0}.ch b{font-size:.95rem}.ch svg{display:block;width:100%}
+.act{display:grid;gap:.45rem;margin:.6rem 0}.act button{text-align:start;font-weight:400;font-size:.92rem;line-height:1.45;padding:.45rem .8rem}.act b{font-size:1.05rem;display:block}.act span{display:block}
+.nowb{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;text-align:center;margin:.3rem 0}.nowb div{background:var(--pale);border-radius:.5rem;font-size:.85rem;padding:.25rem .1rem;line-height:1.4}.nowb b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}@font-face{font-family:SZ;src:url(zhuyin.woff2) format("woff2");font-display:swap}
+.zy h1,.zy #top,.zy #q,.zy #q button,.zy #bar button,.zy #tip,.zy h2,.zy .pick b,.zy .act b{font-family:SZ,"Noto Sans TC",sans-serif}
+.zy #q,.zy #top{font-size:1.15rem;line-height:1.75}.zy h2{font-size:1.45rem;line-height:1.6}.zy .pick button,.zy .act button{font-size:1.08rem;line-height:1.7}.zy h1{line-height:1.5}.zy .top b{font-size:1rem}.zy .top{flex-wrap:wrap}.zy .top .pips{order:3;width:100%}
+#bar span{display:flex;gap:.4rem}#zy,#zy[aria-pressed=true]{background:#1f3329!important;color:#fff}#zy[aria-pressed=false]{background:#ffffffc0!important;color:var(--ink)}
+.nowb{grid-template-columns:1fr 1fr}.zy .nowb div{font-size:1rem}table{width:100%;border-collapse:collapse;background:#eef2e2;border-radius:.6rem;margin:.4rem 0}td{padding:.3rem .5rem;white-space:nowrap}.tl{white-space:normal;width:55%}.tl i{display:inline-block;width:.42rem;height:1rem;background:#2b6c9e;border-radius:.1rem;margin:0 .1rem .1rem 0}.tl i:nth-child(5n){margin-inline-end:.45rem}
+.od{margin:.2rem 0;padding-inline-start:1.6rem}@media(max-width:560px){#bar h1,.zy #bar h1{font-size:.86rem;padding:.1rem .4rem}#bar button{padding:.2rem .45rem;font-size:.75rem;min-height:40px}#tip{font-size:.72rem}}
+</style></head><body>
+<main><div id="stage"><div id="bar"><h1>我們班的大小事</h1><span><button id="zy" aria-pressed="true">注音</button><button id="home" hidden>回首頁</button></span></div>
+<div id="msg" role="status">載入中…</div><div id="tip"></div></div>
+<aside><div id="top"></div><div id="q" aria-live="polite"></div>
+<footer>由 Zeiyen 老師製作・<a href="../island/">⛵ 時光社會島</a>｜三年級社會「班級自治」，各版本通用<br>人物和數字都是虛構的。注音字型為注音粉圓（<a href="https://github.com/ButTaiwan/bpmfvs">ButTaiwan/bpmfvs</a>、justfont）。 3D 模型改自 <a href="https://kenney.nl">Kenney</a>（CC0），使用 three.js。</footer></aside></main>
+<script>setTimeout(()=>{if(!window.ready)msg.textContent='還沒載入完成，請檢查網路後重新整理。'},15000)</script>
+<script src="kit.js"></script>
+<script type="module">
+import * as THREE from './lib/three.module.js';
+import {OrbitControls} from './lib/OrbitControls.js';
+const $=i=>document.getElementById(i),rint=n=>Math.random()*n|0,one=a=>a[rint(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rint(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---------- 3D 共用 ---------- */
+let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('msg').textContent='這台裝置無法顯示 3D 畫面，請換瀏覽器試試。';window.ready=1;throw e}
+R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;$('stage').prepend(R.domElement);
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.5,200),oc=new OrbitControls(cam,R.domElement);oc.enablePan=false;oc.maxPolarAngle=1.4;
+S.add(new THREE.HemisphereLight(0xffffff,0x9a8a60,1.9));const sun=new THREE.DirectionalLight(0xfff1d0,2.4);sun.position.set(-10,18,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,far:50});S.add(sun);
+const VC=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9}),bin=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),G3={};
+for(const k in KIT){const[p,n,q,x,sc]=KIT[k],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(bin(p,Int16Array),v=>v/2000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(bin(n,Int8Array),v=>v/127),3));const u=bin(q,Uint8Array),o=new Float32Array(u.length),C=new THREE.Color();for(let j=0;j<u.length;j+=3)C.setRGB(u[j]/255,u[j+1]/255,u[j+2]/255,THREE.SRGBColorSpace).toArray(o,j);g.setAttribute('color',new THREE.BufferAttribute(o,3));g.setIndex(new THREE.BufferAttribute(bin(x,Uint16Array),1));G3[k]=g}
+// 把很多形狀合成一個，畫面才會順：[形狀或模型代號, 顏色(null=用模型自己的), 位置, 縮放, 旋轉]
+function mk(L){const P=[],N=[],C=[];for(let[g,c,p=[0,0,0],s=[1,1,1],r=[0,0,0]]of L){if(typeof g=='string')g=G3[g];if(typeof s=='number')s=[s,s,s];g=g.index?g.toNonIndexed():g.clone();g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p),new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)),new THREE.Vector3(...s)));const n=g.attributes.position.count,q=c==null?null:new THREE.Color(c),A=(D,a)=>{for(let i=0;i<a.length;i++)D.push(a[i])};A(P,g.attributes.position.array);A(N,g.attributes.normal.array);if(q)for(let i=0;i<n;i++)C.push(q.r,q.g,q.b);else A(C,g.attributes.color.array)}const g=new THREE.BufferGeometry();[['position',P],['normal',N],['color',C]].forEach(([k,a])=>g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(a),3)));return g}
+const move=(L,x,y,z)=>L.map(([g,c,p=[0,0,0],s,r])=>[g,c,[p[0]+x,p[1]+y,p[2]+z],s,r]);
+const bx=()=>new THREE.BoxGeometry(1,1,1),cy=(a=.5,b=.5,h=1,n=18)=>new THREE.CylinderGeometry(a,b,h,n),sp=()=>new THREE.SphereGeometry(.5,18,12),cn=(n=4)=>new THREE.ConeGeometry(.7071,1,n);
+const B=(c,x,y,z,w,h,d,ry=0)=>[bx(),c,[x,y,z],[w,h,d],[0,ry,0]]; // 方塊
+// 三角屋頂：寬 w、高 h、深 d，屋脊沿 x
+const RF=(c,x,y,z,w,h,d)=>{const s=new THREE.Shape();s.moveTo(-.5,0);s.lineTo(.5,0);s.lineTo(0,1);const g=new THREE.ExtrudeGeometry(s,{depth:1,bevelEnabled:false});g.translate(0,0,-.5);g.rotateY(Math.PI/2);return[g,c,[x,y,z],[w,h,d]]};
+const TR=(x,z,s=1,c=0x3f8a45)=>[[cy(.07,.1,.5,8),0x7d4a2c,[x,.25*s,z],s],[sp(),c,[x,.85*s,z],[.85*s,.9*s,.85*s]],[sp(),c+0x0a0d08,[x+.2*s,.68*s,z+.1*s],[.5*s,.5*s,.5*s]]];
+const add=(p,L,x=0,y=0,z=0,r=0)=>{const o=new THREE.Mesh(Array.isArray(L)?mk(L):L,VC);o.castShadow=o.receiveShadow=true;o.position.set(x,y,z);o.rotation.y=r;p.add(o);return o};
+function sign(t,o={}){const c=document.createElement('canvas'),x=c.getContext('2d'),F='700 44px "Noto Sans TC",sans-serif';x.font=F;const w=Math.ceil(x.measureText(t).width)+44;c.width=w;c.height=76;x.fillStyle=o.bg||'#fffdf4';x.strokeStyle='#1f3329';x.lineWidth=5;x.beginPath();x.roundRect(3,3,w-6,70,18);x.fill();x.stroke();x.fillStyle=o.fg||'#1f3329';x.font=F;x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,41);const m=new THREE.CanvasTexture(c);m.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:m,depthTest:false}));s.renderOrder=9;const k=(o.s||.6)/76;s.scale.set(w*k,76*k,1);return s}
+const kidL=(shirt,hair=0x3b2a20)=>[[new THREE.ConeGeometry(.19,.5,14),shirt,[0,.25,0]],[sp(),0xf1c9a0,[0,.58,0],.3],[new THREE.SphereGeometry(.16,16,8,0,7,0,1.45),hair,[0,.6,0]],[sp(),0x222222,[-.05,.58,.14],[.03,.035,.02]],[sp(),0x222222,[.05,.58,.14],[.03,.035,.02]]];
+const clear=p=>{while(p.children.length){const o=p.children[0];p.remove(o);if(o.geometry&&!o.isSprite)o.geometry.dispose();if(o.isSprite){o.material.map.dispose();o.material.dispose()}}};
+let fit=1.35,baseFov=30;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;R.setSize(w,h,false);cam.aspect=w/h;const a=w/h;cam.fov=Math.min(75,a<fit?2*Math.atan(Math.tan(baseFov*Math.PI/360)*fit/a)*180/Math.PI:baseFov);if(h<430)cam.setViewOffset(w,h,0,-22,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
+let last=0,tick=()=>{};function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;tick(dt,t);R.render(S,cam);requestAnimationFrame(loop)}
+let dn=null,tapFn=null,tapRoot=null;const rc=new THREE.Raycaster();R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);R.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>8||!tapFn||!tapRoot)return;const b=R.domElement.getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);for(const h of rc.intersectObjects(tapRoot.children,true)){let o=h.object;while(o&&o.userData.i==null)o=o.parent;if(o){tapFn(o.userData.i);return}}});
+/* ---------- 問答共用 ---------- */
+let g=null,free=null;const HC=2;
+const blank=x=>({s:'ask',hint:0,got:0,wrong:0,...x});
+const Q=(q,right,wrong,e,h,x={})=>{const o=shuf([right,...wrong]);return{q,o,a:o.indexOf(right),e,h,...x}}; // 選項打散
+const QN=(q,right,cand,u,e,h,x={})=>{const s=new Set([right]);for(const c of shuf(cand))if(s.size<4&&c>0)s.add(c);let k=1;const st=Math.abs(cand[0]-right)||1;while(s.size<4)s.add(right+st*(++k));const o=[...s].sort((a,b)=>a-b);return{q,o:o.map(v=>v.toLocaleString('en-US')+u),a:o.indexOf(right),e,h,...x}};
+const quo=s=>s[0]=='「'?s:`「${s}」`;const it=()=>g.items[g.lv][g.i],total=()=>g.items.flat().reduce((a,x)=>a+x.got,0);
+const head=()=>`<div class="top"><b>${LV[g.lv]}</b><div class="pips">${g.items[g.lv].map((q,i)=>`<i class="${q.s=='done'?(q.wrong?'n':'y'):''} ${i==g.i?'now':''}"></i>`).join('')}</div><b>${total()} 分</b></div>`;
+const btns=(a,ops,c='list')=>`<div class="${c}">${ops.map(([v,t])=>`<button data-a="${a}" data-v="${v}">${t}</button>`).join('')}</div>`;
+const hintB=(x,h)=>x.hint?`<div class="note">提示：${h}</div>`:`<button class="hint" data-a="hint">看提示（少 ${HC} 分）</button>`;
+const nextB=()=>`<button class="go" data-a="next">${g.i<g.items[g.lv].length-1?'下一題':g.lv<2?'下一關':'看結果'}</button>`;
+const full=()=>{const p=PT[g.lv];return Array.isArray(p)?p[g.i]:p};
+function mcView(x,pic=()=>''){const c=x.c[0],f=x.c[1],w=c.o.every(t=>t.length<=9)?'two':'list';
+ if(x.s=='ask')return pic(c)+`<h2>${c.q}</h2>`+btns('ans',c.o.map((t,i)=>[i,t]),w)+hintB(x,c.h);
+ if(x.s=='fix')return`<div class="note no"><b>答案是${quo(c.o[c.a])}。</b>${c.e}</div>`+pic(f)+`<h2>訂正題：${f.q}</h2>${x.wrong>1?`<div class="note">再想想：${f.h}</div>`:''}`+btns('fix',f.o.map((t,i)=>[i,t]),f.o.every(t=>t.length<=9)?'two':'list');
+ return pic(x.wrong?f:c)+`<div class="note ok"><b>${x.wrong?'訂正成功！':'答對了！'}</b>${x.wrong?f.e:c.e}</div>`+nextB()}
+const win=x=>{x.got=full()-(x.hint?HC:0);x.s='done'},lose=x=>{x.wrong=1;x.s='fix'},mend=x=>{x.got=BACK[g.lv];x.s='done'};
+function panel(t,q,tip=''){$('top').innerHTML=Z(t);$('q').innerHTML=Z(q);$('tip').innerHTML=Z(tip);chrome();$('home').hidden=!g&&!free}
+const save=()=>{try{g?localStorage.setItem(KEY,JSON.stringify(g)):localStorage.removeItem(KEY)}catch(e){}},load0=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return d&&d.items?d:null}catch(e){return null}};
+const finished=()=>{try{return JSON.parse(localStorage.getItem(KEY+'-done'))||{}}catch(e){return{}}},finish=(t,s)=>{try{const d=finished();d[t]=Math.max(d[t]||0,s);localStorage.setItem(KEY+'-done',JSON.stringify(d))}catch(e){}};
+const A={ans(v){const x=it();v==x.c[0].a?win(x):lose(x);draw()},fix(v){const x=it();v==x.c[1].a?mend(x):x.wrong++;draw()},hint(){it().hint=1;draw(0)},
+ next(){if(g.i<g.items[g.lv].length-1)g.i++;else if(g.lv<2){g.lv++;g.i=0;g.view='intro'}else{g.view='end';finish(g.t,total())}draw()},play(){g.view='play';if(!g.items[g.lv].length)g.items[g.lv]=make(g.lv);draw()},
+ new(v){free=null;g=fresh(v);draw()},resume(){g=load0();draw()},start(){start()},ra(v){g.ra=v;draw(0)},rb(v){g.rb=v;draw(0)}};
+document.querySelector('aside').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v==null?undefined:+b.dataset.v,b.dataset.k)});
+$('home').onclick=()=>{save();start()};
+const up=()=>{const a=document.querySelector('aside');a.scrollTop=0;if(innerWidth<=900&&scrollY>0)scrollTo(0,0)};
+function boot(d){new ResizeObserver(size).observe($('stage'));size();start();if(d&&d.g){g=d.g;draw()}$('msg').remove();window.ready=1;window.peek=()=>g;requestAnimationFrame(loop)}
+function launch(){const hot=window.claude?.hot;hot?.snapshot?.(()=>({g}));document.fonts?.load('700 44px "Noto Sans TC"','小鎮').catch(()=>{}).then(()=>refreshSigns());hot?.ready?hot.ready(boot):boot(hot?.data)}
+
+const hill=(x,z,r,h,c)=>[new THREE.SphereGeometry(1,20,10,0,7,0,1.57),c,[x,-.05,z],[r,h,r]],pine=(x,y,z,k=1)=>[[cy(.06,.08,.35,6),0x7d4a2c,[x,y+.15,z]],[cn(8),0x2f7a4a,[x,y+.65*k,z],[.62*k,.9*k,.62*k]],[cn(8),0x3b8c57,[x,y+1.05*k,z],[.46*k,.7*k,.46*k]]];
+const farmH=(x,z,w=1.7)=>[B(0xc9b98f,x,.04,z,w+.5,.08,1.7),B(0xf1e6cf,x,.42,z-.3,w,.7,.8),RF(0xa8452f,x,.77,z-.3,w+.25,.42,1.05),B(0xf1e6cf,x-w/2+.2,.33,z+.35,.45,.5,.75),B(0xf1e6cf,x+w/2-.2,.33,z+.35,.45,.5,.75),[bx(),0xa8452f,[x-w/2+.2,.62,z+.35],[.55,.1,.85]],[bx(),0xa8452f,[x+w/2-.2,.62,z+.35],[.55,.1,.85]],B(0x7d4a2c,x,.32,z+.11,.3,.5,.03)];
+const cow=(x,z)=>[B(0xffffff,x,.32,z,.5,.28,.26),B(0x333333,x+.08,.36,z,.2,.22,.27),B(0xffffff,x+.32,.44,z,.18,.2,.2),...[[-.18,-.08],[.18,-.08],[-.18,.08],[.18,.08]].map(([a,b])=>B(0x444444,x+a,.1,z+b,.06,.2,.06))];
+const win3=(x,y,z,n,dx=.4)=>[...Array(n).keys()].map(i=>B(0x9fd0e6,x+(i-(n-1)/2)*dx,y,z,.24,.24,.03));
+const people=(xs,c=[0xf2b530,0x57a9d8,0xe8553d])=>xs.flatMap(([x,z],i)=>move(kidL(c[i%3]),x,.08,z));
+const clearDeep=p=>{p.children.slice().forEach(o=>{clear(o);p.remove(o)})};
+/* ===== 注音修正：字型只會顯示預設讀音，這裡把多音字換成正確讀音 =====
+   數字是第幾個讀音（1 是預設，2 是第二個…）。新增文字後，記得檢查讀音。 */
+const FIX=/*FIX*/{"為什麼": [2, 1, 1], "為了": [2, 1], "東西": [1, 2], "班長": [1, 2], "股長": [1, 2], "長得": [2, 2], "互相": [1, 2], "重選": [2, 1], "好處": [1, 2], "玩得到": [1, 2, 1], "換得快": [1, 2, 1], "跑得慢": [1, 2, 1], "做得到": [1, 2, 1], "辦得更": [1, 2, 1], "桌子": [1, 2], "膽子": [1, 2], "教她": [2, 1], "音樂": [1, 2]}/*END*/;
+let zy=true;try{zy=localStorage.getItem('class-zy')!=='0'}catch(e){}
+const VS=n=>String.fromCodePoint(0xE01DF+n),RULE=Object.entries(FIX).map(([w,m])=>[w,[...w].map((c,i)=>m[i]>1?c+VS(m[i]):c).join('')]).sort((a,b)=>b[0].length-a[0].length);
+const Z=s=>{if(zy)for(const[a,b]of RULE)s=s.split(a).join(b);return s};
+function chrome(){document.body.classList.toggle('zy',zy);document.querySelector('h1').textContent=Z('我們班的大小事');$('home').textContent=Z('回首頁');$('zy').textContent=zy?Z('注音：開'):'注音：關';$('zy').setAttribute('aria-pressed',zy)}
+/* ===== 題庫：老師可以直接改這一段文字 ===== */
+const MI=[{n:'下課搶球',go:'下課時，大家都想玩球。<br>搶來搶去，常常吵架。',goal:'讓大家都玩得到球',ppl:'玩到球的人'},
+ {n:'同樂會做什麼',go:'班上要辦同樂會。<br>有人想表演，有人想玩遊戲。',goal:'讓大家都願意一起準備',ppl:'一起準備的人'}];
+const JOB=['班長','風紀股長','衛生股長','學藝股長','體育股長','總務股長'],WHO='要找誰幫忙？';
+// 第一關：幹部題 [事情, 第幾個幹部, 解析]；一般題 [問題, 正確答案, 其他選項, 解析, 提示]
+const L1=[[
+ [['下課前，要去借球。',4,'體育股長負責體育器材。'],['上體育課前，要帶大家做體操。',4,'體育股長帶大家做體操。']],
+ [['上課了，教室裡還是很吵。',1,'風紀股長提醒大家守秩序。'],['排隊時，有人推來推去。',1,'風紀股長提醒大家守秩序。']],
+ [['球場旁邊有很多垃圾。',2,'衛生股長安排大家打掃。'],['教室的垃圾桶滿了。',2,'衛生股長安排大家打掃。']],
+ [['班上要開會，需要一位主席。',0,'班長常常當班會的主席。'],['老師請人告訴大家一件事。',0,'班長幫老師把事情告訴大家。']],
+ [['選幹部時，要選什麼樣的人？','願意做事，也負責任',['常常送我糖果','長得最高最壯','跟我最要好'],'幹部要幫全班做事，要選負責任的人。','誰能把事情做好？'],['當上幹部以後，應該怎麼做？','認真做事，幫助大家',['只幫自己的好朋友','事情都叫別人做','想做的時候才做'],'幹部要幫助全班，不是只幫好朋友。','幹部是幫誰做事？']]
+],[
+ [['同樂會要用班費，也要記帳。',5,'總務股長負責管理班費。'],['買了彩帶，要把花的錢記下來。',5,'總務股長負責記帳。']],
+ [['同樂會要布置黑板，畫海報。',3,'學藝股長負責布置教室。'],['教室的公布欄，要換新的圖畫。',3,'學藝股長負責布置教室。']],
+ [['同樂會結束，地上都是彩帶。',2,'衛生股長安排大家打掃。'],['吃完點心，桌子髒髒的。',2,'衛生股長安排大家打掃。']],
+ [['表演時，有人一直大聲說話。',1,'風紀股長提醒大家守秩序。'],['玩遊戲時，有人不排隊。',1,'風紀股長提醒大家守秩序。']],
+ [['小安沒有選上幹部。他可以怎麼做？','繼續幫忙，支持新幹部',['生氣，不跟大家說話','要大家馬上重選一次','不聽新幹部說的話'],'沒有選上，也可以幫班上做事。','不是幹部，也能幫忙嗎？'],['小美選上了，可是她不會做。怎麼辦？','教她做，大家一起幫忙',['笑她什麼都不會','叫她自己想辦法','不理她，自己去玩'],'大家互相幫忙，事情就能做好。','如果是你，你希望別人怎麼做？']]
+]];
+// 第二關
+const ORD=[[['主席說出要討論的事','同學舉手，說出想法','大家想一想，哪個比較好','投票，再說出結果'],['說出想選誰當幹部','想當的人說說要做什麼','大家投票','算一算，誰的票最多']],
+ [['主席說：要辦同樂會了','同學說出想做的活動','比一比每個活動的好處','舉手投票，寫下結果'],['想好要買什麼','算一算班費夠不夠','派人去買東西','把花的錢記下來']]];
+const VOTE=[['輪流玩','抽籤玩','分組玩'],['玩遊戲','唱歌','演戲']];
+const L2=[[
+ [['哪一句話，是好的提案？','「我建議照號碼輪流玩。」',['「你們都很討厭！」','「我不要跟他玩。」','「球是我先看到的！」'],'提案要說出一個解決的方法。','哪一句話說出了方法？'],['哪一句話，可以幫大家解決問題？','「我們可以多借一顆球。」',['「都是你害的！」','「我才不管呢。」','「不玩就算了。」'],'說出方法，問題才能解決。','哪一句話說出了方法？']],
+ [['同學正在說話，我應該怎麼做？','安靜聽完，再舉手',['大聲說我的想法','跟旁邊的人聊天','走出教室去玩'],'先聽別人說完，是尊重別人。','你說話時，希望別人怎麼做？'],['我不同意小傑的想法，可以怎麼說？','「我有不同的想法。」',['「你好笨喔！」','「你不要說了！」','「沒有人想聽。」'],'可以不同意，但是要好好說。','哪一句話不會讓人難過？']],
+ [['投票後，我的想法沒有通過。怎麼辦？','照大家的決定做',['偷偷不照著做','罵沒有投給我的人','說這次投票不算'],'大家決定的事，要一起遵守。','投票是為了什麼？'],['投票時，應該怎麼做？','自己想好，再投票',['看好朋友投給誰','一個人投很多次','叫別人投給我'],'每個人一票，要自己決定。','這一票是誰的？']]
+],[
+ [['哪一句話，是好的提案？','「我建議先唱歌，再玩遊戲。」',['「我最討厭唱歌！」','「你們自己決定啦。」','「都要聽我的！」'],'提案要說出一個可以做的方法。','哪一句話說出了方法？'],['哪一個提案，班上做得到？','在教室裡玩猜謎',['請全校吃大餐','明天去國外玩','買一臺飛機'],'提案要想一想，時間和錢夠不夠。','哪一個不用花很多錢？']],
+ [['很多人想玩遊戲，幾個人想表演。怎麼做？','玩遊戲，也留時間表演',['想表演的人不能參加','叫想表演的人不要說話','同樂會不要辦了'],'照多數人的決定，也要照顧少數人。','怎麼做，大家都會開心？'],['小宇不敢上臺表演。怎麼做比較好？','請他幫忙放音樂',['一定要他上臺','不讓他參加','笑他膽子小'],'每個人可以用不同的方法參加。','他可以做什麼別的事？']],
+ [['投票時，兩個活動一樣多票。怎麼辦？','再討論，再投一次',['比誰的聲音大','兩個都不要做','讓最高的人決定'],'一樣多票時，可以再討論、再投票。','怎麼做才公平？'],['為什麼要用投票來決定？','每個人都能表示意見',['這樣比較好玩','可以不用聽別人說話','老師就不用上課'],'一人一票，大家都能表示意見。','投票時，誰可以投？']]
+]];
+// 第三關：四種班規。q=五天吵架次數的變化，p=五天人數的變化
+const ACT=[[
+ {k:'turn',n:'照號碼輪流玩',up:'每個人都玩得到',dn:'要等一等，才會輪到',q:[-2,-3,-4,-5,-5],p:[4,6,6,7,7]},
+ {k:'time',n:'玩五分鐘就換人',up:'換得快，更多人能玩',dn:'要有人幫忙看時間',q:[0,-1,-2,-3,-3],p:[6,8,8,9,9]},
+ {k:'two',n:'多借一顆球',up:'可以分成兩組玩',dn:'球場變擠，容易撞到',q:[-2,-2,-1,-1,0],p:[7,7,7,7,7]},
+ {k:'fast',n:'先搶到的人先玩',up:'不用排隊',dn:'跑得慢的人玩不到',q:[1,2,2,3,3],p:[-1,-2,-2,-3,-3]}],[
+ {k:'vote',n:'大家投票決定',up:'每個人都能表示意見',dn:'沒選上的人會有點難過',q:[0,-1,-2,-2,-2],p:[5,6,7,7,8]},
+ {k:'both',n:'兩種活動都做',up:'照顧到不同的想法',dn:'每個活動的時間變短',q:[-2,-2,-3,-3,-3],p:[3,5,5,6,6]},
+ {k:'job',n:'每人選一件事做',up:'每個人都能幫忙',dn:'分工作要花時間',q:[1,0,-1,-2,-3],p:[4,7,9,10,10]},
+ {k:'boss',n:'班長一個人決定',up:'馬上就能開始',dn:'沒有問大家的想法',q:[1,2,2,3,3],p:[1,-1,-2,-3,-3]}]];
+const BASE=[{q:[6,6,7,7,8],p:[8,8,8,7,7]},{q:[4,4,5,5,6],p:[7,7,6,6,6]}];
+const END=[[['班規不好用，怎麼辦？','開班會，一起改',['不要再管班規','叫老師罵大家','自己偷偷改掉'],'班規可以改，但是要大家一起討論。','誰可以決定班規？'],['為什麼大家要一起訂班規？','大家同意，才願意遵守',['這樣可以不用上課','班規越多越好玩','只有班長要遵守'],'自己同意的規則，會比較願意遵守。','你喜歡遵守哪一種規則？']],
+ [['同樂會結束後，還要做什麼？','說說哪裡可以更好',['說都是別人的錯','馬上回家，不用打掃','忘記花了多少錢'],'一起想一想，下次會辦得更好。','怎麼做，下次會更好？'],['為什麼要分工合作？','一起做，比較快完成',['可以讓別人做就好','只有幹部要做事','這樣就不用準備'],'每個人做一點，事情就能完成。','一個人做全部的事，會怎麼樣？']]];
+const THINK=[['你最想當哪一種幹部？',['班長','體育股長','學藝股長']],['開班會時，你最想學會什麼？',['好好說想法','聽別人說話','做出決定']]];
+/* ===== 題庫結束 ===== */
+const DAY=['星期一','星期二','星期三','星期四','星期五'],CO=['#c8402a','#2b6c9e'],LB=t=>['吵架的次數',MI[t].ppl],UN=[' 次',' 人'];
+function sim(t,P){const b=BASE[t];return DAY.map((_,d)=>[Math.max(0,b.q[d]+P.reduce((s,i)=>s+ACT[t][i].q[d],0)),Math.max(1,Math.min(28,b.p[d]+P.reduce((s,i)=>s+ACT[t][i].p[d],0)))])}
+/* ---------- 3D 教室 ---------- */
+const room=new THREE.Group(),props=new THREE.Group();S.add(room,props);cam.position.set(0,6.4,12.2);oc.target.set(0,1.5,.1);oc.minDistance=5;oc.maxDistance=20;oc.maxPolarAngle=1.5;fit=1.42;oc.update();
+{const L=[B(0xe2c08e,0,-.1,.8,15,.2,10),B(0xf7f0dc,0,2.6,-4,15,5.2,.2),B(0x9cc3a4,0,.4,-3.88,15,.8,.06),B(0xb78b4e,0,2.9,-3.86,7.400,3,.1),B(0xb78b4e,0,1.35,-3.7,7.400,.1,.3),B(0xffffff,-1,1.44,-3.7,.4,.06,.08),B(0xffd45a,-.4,1.44,-3.7,.3,.06,.08),B(0xb9d7c0,0,.01,1.6,5.2,.03,3.6)];
+ for(const x of[-5.8,5.8])L.push(B(0xffffff,x,3,-3.87,2.200,2.100,.08),B(0xa9dcee,x,3,-3.82,1.95,1.85,.04),B(0xffffff,x,3,-3.79,.08,1.9,.04),B(0xffffff,x,3,-3.79,1.95,.08,.04));
+ L.push(['bookcaseOpen',null,[-6.700,0,-2.600],1.3],['pottedPlant',null,[6.6,0,-3],1.6],['trashcan',null,[5.3,0,-3.3],1.1]);
+ for(let i=0;i<9;i++){const x=-4+i;L.push([cn(3),[0xe8553d,0xf2b530,0x57a9d8,0x7fbf57][i%4],[x,4.75,-3.8],[.38,.5,.06],[Math.PI,0,0]])}
+ L.push(B(0xb87f4a,0,.5,-2.5,1.3,1,.6),B(0xd9a066,0,1.03,-2.5,1.5,.08,.75));const o=add(room,L);o.receiveShadow=true}
+const cv=document.createElement('canvas');cv.width=1400;cv.height=540;const ctx=cv.getContext('2d'),tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;const bd=new THREE.Mesh(new THREE.PlaneGeometry(7,2.7),new THREE.MeshBasicMaterial({map:tx}));bd.position.set(0,2.9,-3.79);room.add(bd);
+let bArg=['',[]];
+function board(title,rows=[]){bArg=[title,rows];const F=n=>`${zy?400:700} ${n}px ${zy?'SZ,':''}"Noto Sans TC",sans-serif`;ctx.fillStyle='#2e4b3c';ctx.fillRect(0,0,1400,540);ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillStyle='#fff6d8';ctx.font=F(rows.length?84:120);ctx.fillText(Z(title),700,rows.length?84:270);ctx.fillStyle='#ffffff';ctx.font=F(rows.length>3?62:74);ctx.textAlign='left';rows.forEach((t,i)=>ctx.fillText(Z(t),150,208+i*(rows.length>3?92:106)));tx.needsUpdate=true}
+const kids=[];for(let i=0;i<14;i++){const s=i%2?1:-1,r=i/2|0,x=s*(3.05+(r%4)*1.02),z=r<4?-1.1+(r%4)*.15:1.35+((r-4)%4)*.2,q=new THREE.Group(),hair=i%3?0x3b2a20:0x5a3a22,c=[0xf2b530,0x2b6c9e,0xc8402a,0x3d8a55,0xa06ab4,0xe88a4a][i%6];add(q,[...kidL(c,hair),B(c,.17,.3,.03,.07,.24,.07)]);const arm=add(q,[[bx(),c,[.2,.62,.02],[.075,.42,.075],[0,0,-.25]],[sp(),0xf1c9a0,[.26,.86,.02],.1]]),mad=add(q,[[cn(8),0xc8402a,[0,1.05,0],[.2,.24,.2],[0,0,.4]],[cn(8),0xf2b530,[.12,1.1,0],[.14,.2,.14],[0,0,-.4]]]);q.position.set(x,0,r<4?z:z+.4);q.rotation.y=-s*.75;q.scale.setScalar(1.7);room.add(q);kids.push({q,arm,mad,i})}
+const host=add(room,kidL(0xffffff,0x3b2a20),0,.55,-3.05);host.scale.setScalar(1.7);
+function living(q,p){const a=Math.round(p/2);kids.forEach(k=>{k.arm.visible=(k.i*5)%14<a;k.mad.visible=(k.i*3)%14<q})}
+const ballL=(r=.42)=>[0,1,2,3,4,5].map(i=>[new THREE.SphereGeometry(r,6,14,i*Math.PI/3,Math.PI/3),[0xe8553d,0xffffff,0xf2b530,0xffffff,0x2f7fb5,0xffffff][i],[0,r,0]]);
+const PROP={turn:()=>[0,1,2].flatMap(i=>[B(0x8a6a45,(i-1)*.5,.3,0,.05,.6,.05),B([0xffe27a,0xbfe3ec,0xf7c6b8][i],(i-1)*.5,.7,0,.4,.4,.05)]),time:()=>[[cn(16),0x57a9d8,[0,.3,0],[.4,.45,.4]],[cn(16),0x57a9d8,[0,.68,0],[.4,.45,.4],[Math.PI,0,0]],[cy(.36,.36,.06),0x8a5a2c,[0,.06,0]],[cy(.36,.36,.06),0x8a5a2c,[0,.93,0]]],two:()=>ballL(.36),fast:()=>[-.2,.2].flatMap(x=>[B(0xffffff,x,.05,0,.24,.1,.6),B(0xc8402a,x,.18,-.04,.22,.18,.5),B(0xc8402a,x,.32,-.18,.2,.14,.22)]),
+ vote:()=>[B(0xe0962a,0,.4,0,.9,.8,.7),B(0x5b3a22,0,.81,0,.45,.02,.08),[bx(),0xffffff,[0,.95,0],[.3,.36,.02],[0,0,.15]]],both:()=>[[cy(.04,.04,.9,8),0x55606a,[-.3,.45,0]],[sp(),0x333f46,[-.3,.98,0],.24],...move([B(0xffffff,0,.25,0,.5,.5,.5),[sp(),0xc8402a,[0,.25,.25],.12],[sp(),0xc8402a,[-.12,.51,.1],.1],[sp(),0xc8402a,[.12,.51,-.1],.1]],.35,0,0)],job:()=>[B(0xb78b4e,0,.6,0,.9,1.1,.06),B(0xffffff,0,.58,.04,.76,.92,.02),...[0,1,2].flatMap(i=>[B(0x3d8a55,-.24,.86-i*.27,.06,.14,.14,.02),B(0x9aa3a8,.1,.86-i*.27,.06,.4,.06,.02)])],boss:()=>[[cy(.1,.38,.7,18),0xf2b530,[0,.6,.1],1,[Math.PI/2,0,0]],B(0x333f46,0,.35,-.1,.1,.4,.12)]};
+let pk='';function build(t,P){const k=t+':'+P;if(k===pk)return;pk=k;clear(props);if(t==0)add(props,ballL(.46),0,.02,1.2);else add(props,[B(0xffffff,0,.62,1.200,2.4,.08,1),...[-1.05,1.05].map(x=>B(0xb97f48,x,.3,1.2,.1,.6,.8)),['books',null,[.6,.66,1.3],1.4],B(0xe8553d,-.6,.82,1.2,.4,.32,.4),B(0xffe27a,-.6,.82,1.2,.08,.34,.42),[sp(),0xf08aa5,[0,.9,1.1],.4]]);P.forEach((p,i)=>{const o=add(props,PROP[ACT[t][p].k](),i%2?1.55:-1.55,.03,2.5+(i>1?-1.500:0));o.scale.setScalar(1.15)})}
+const refreshSigns=()=>{};document.fonts?.load('60px SZ','班級').then(()=>board(...bArg)).catch(()=>{});
+tick=(dt,t)=>{if(still)return;kids.forEach(k=>{k.arm.rotation.z=Math.sin(t/300+k.i)*.12;k.q.position.y=k.mad.visible?Math.abs(Math.sin(t/160+k.i))*.08:0})};
+/* ---------- 圖表 ---------- */
+function chart(t,D,j,at=-1,H=88){const v=D.map(d=>d[j]),mx=Math.max(...v,1);return`<div class="ch"><b style="color:${CO[j]}">${LB(t)[j]}</b>　（星期幾）<svg viewBox="0 0 300 ${H+42}" role="img" aria-label="${LB(t)[j]}長條圖">${v.map((x,i)=>{const h=x?Math.max(4,x/mx*H):1,X=10+i*58;return`<rect x="${X}" y="${H+18-h}" width="44" height="${h}" rx="3" fill="${CO[j]}" opacity="${at<0||at==i?1:.35}"/><text x="${X+22}" y="${H+12-h}" text-anchor="middle" font-size="15" font-weight="700" fill="#1f3329">${x}</text><text x="${X+22}" y="${H+36}" text-anchor="middle" font-size="17" fill="#1f3329">${DAY[i][2]}</text>`}).join('')}<path d="M4 ${H+18}H296" stroke="#1f3329" stroke-width="1.500"/></svg></div>`}
+const nowBox=(t,d)=>`<div class="nowb">${d.map((v,j)=>`<div>${LB(t)[j]}<b style="color:${CO[j]}">${v}${UN[j]}</b></div>`).join('')}</div>`;
+/* ---------- 遊戲 ---------- */
+const KEY='class-affairs-1',PT=[7,7,6],BACK=[3,3,3],LV=['第一關　誰來幫忙','第二關　開班會','第三關　班規上路'];
+const QQ=a=>Q(a[0],a[1],a[2],a[3],a[4]),JQ=([q,k,e])=>Q(q+'<br>'+WHO,JOB[k],shuf(JOB.filter((_,i)=>i!=k)).slice(0,3),e,'想一想，這件事和什麼有關？');
+const votes=t=>{let v;do{v=[5+rint(10),3+rint(8)];v.push(28-v[0]-v[1])}while(v[2]<3||v[2]>15||new Set(v).size<3||v.some(x=>x>16));return v};
+function make(lv){const t=g.t;if(lv==0)return L1[t].map(p=>blank({c:p.map(a=>typeof a[1]=='number'?JQ(a):QQ(a))}));
+ if(lv==1){const v=votes(t),w=votes(t),N=VOTE[t],mi=v.indexOf(Math.max(...v)),s=w.map((x,i)=>[x,i]).sort((a,b)=>b[0]-a[0]),d=s[0][0]-s[1][0];
+  return[{kind:'order',sel:[],c:ORD[t].map(a=>({st:a,mix:shuf([0,1,2,3])}))},...[0].map(i=>({c:L2[t][i].map(QQ)})),{c:[{...Q('哪一個提案的票最多？',N[mi],N.filter((_,i)=>i!=mi),`「${N[mi]}」有 ${v[mi]} 票，是最多的。`,'比一比，哪個數字最大？'),vt:v},QN(`「${N[s[0][1]]}」比「${N[s[1][1]]}」多幾票？`,d,[d+1,d+2,d+3],' 票',`${s[0][0]} 減 ${s[1][0]}，等於 ${d}。`,'用多的票，減少的票。',{vt:w})]},...[1,2].map(i=>({c:L2[t][i].map(QQ)}))].map(blank)}
+ const D=g.sim,N=LB(t),rd=(j,k)=>QN(`${DAY[k]}，${N[j]}是多少？`,D[k][j],[...D.map(d=>d[j]).filter(v=>v!=D[k][j]),D[k][j]+1,D[k][j]+2,D[k][j]+3],UN[j],`${DAY[k]}那一條，寫著 ${D[k][j]}。`,`先找到「${DAY[k]}」。`,{ch:[j]});
+ const cmp=j=>{const a=D[0][j],b=D[4][j],r=b>a?'變多了':b<a?'變少了':'一樣多';return Q(`從星期一到星期五，${N[j]}怎麼變？`,r,['變多了','變少了','一樣多'].filter(x=>x!=r),`星期一是 ${a}，星期五是 ${b}。`,'只看第一條和最後一條。',{ch:[j]})};
+ const p=shuf(g.picks),oth=(f,i)=>shuf(ACT[t].filter((_,k)=>k!=i)).slice(0,3).map(a=>a[f]),a0=ACT[t][p[0]],a1=ACT[t][p[1]];
+ return[[rd(0,4),rd(0,1)],[rd(1,2),rd(1,4)],[cmp(0),cmp(1)],[Q(`「${a0.n}」要注意什麼？`,a0.dn,oth('dn',p[0]),`${a0.up}。<br>但是${a0.dn}。`,'每種做法，都有要注意的地方。'),Q(`「${a1.n}」有什麼好處？`,a1.up,oth('up',p[1]),`${a1.up}，這是好處。`,'想一想，這個做法幫了誰？')],END[t].map(QQ)].map(c=>blank({c}))}
+function fresh(t){g={t,lv:0,i:0,view:'intro',items:[[],[],[]],picks:[],yr:0};g.items[0]=make(0);g.items[1]=make(1);return g}
+const pic=c=>(c.vt?`<table><tbody>${VOTE[g.t].map((n,i)=>`<tr><td>${n}</td><td class="tl">${'<i></i>'.repeat(c.vt[i])}</td><td><b>${c.vt[i]}</b> 票</td></tr>`).join('')}</tbody></table>`:'')+(c.ch?c.ch.map(j=>chart(g.t,g.sim,j)).join(''):'');
+const picker=(t,p,mx)=>`<div class="act">${ACT[t].map((a,i)=>`<button data-a="act" data-v="${i}" aria-pressed="${p.includes(i)}"><b>${a.n}</b><span>好處：${a.up}</span><span>注意：${a.dn}</span></button>`).join('')}</div>`;
+const slider=k=>`<div class="yr"><span>${DAY[k]}</span><span>拖一拖</span></div><input type="range" id="yr" min="0" max="4" step="1" value="${k}" aria-label="星期幾">`;
+const live=(t,D,k)=>nowBox(t,D[k])+chart(t,D,0,k,58)+chart(t,D,1,k,58);
+const TIP='舉手的人越多越好，生氣的人越少越好',head0=()=>`<div class="top"><b>${LV[2]}</b><b>${total()} 分</b></div>`;
+function draw(jump=1){const t=g.t;let st=[BASE[t].q[0],BASE[t].p[0]],ps=[],bt=MI[t].n,br=[];
+ if(g.view=='intro'){const T0=['班上有很多事要做。<br>想一想，要找誰幫忙？','大家的想法不一樣。<br>我們來開班會吧！',`我們要${MI[t].goal}。<br>選兩條班規，看看這個星期會怎麼樣。`][g.lv];bt=LV[g.lv].slice(4);panel('',`<h2>${LV[g.lv]}</h2><p>${T0}</p><div class="note">${MI[t].go}</div><button class="go" data-a="${g.lv==2?'plan':'play'}">開始</button>`,'用手指拖一拖，看看教室')}
+ else if(g.view=='plan'){ps=g.picks;bt='選兩條班規';br=ps.map((p,i)=>`${i+1}. ${ACT[t][p].n}`);const n=2-ps.length;panel(head0(),`<h2>選兩條班規</h2><p>選哪一條，都不算分數。</p>${picker(t,ps)}<button class="go" data-a="grow" ${n?'disabled':''}>${n?`還要選 ${n} 條`:'開始，看這個星期'}</button>`,TIP)}
+ else if(g.view=='grow'){ps=g.picks;st=g.sim[g.yr];bt=DAY[g.yr];br=ps.map((p,i)=>`${i+1}. ${ACT[t][p].n}`);panel(head0(),`${slider(g.yr)}<div id="live">${live(t,g.sim,g.yr)}</div>${g.seen?'<button class="go" data-a="play">看懂了，回答問題</button>':'<p>拖到「星期五」，就可以回答問題。</p>'}<button class="hint" data-a="plan">重選班規</button>`,TIP)}
+ else if(g.view=='end')return end();
+ else{const x=it(),v=x.s=='fix'||(x.s=='done'&&x.wrong)?1:0,c=x.c[v];if(g.lv==2){ps=g.picks;st=g.sim[4];br=ps.map((p,i)=>`${i+1}. ${ACT[t][p].n}`)}
+  if(x.kind=='order'){const list=a=>`<ol class="od">${a.map(k=>`<li>${k}</li>`).join('')}</ol>`;bt='做事的順序';br=x.s=='done'?c.st.map((s,i)=>`${i+1}. ${s}`):x.sel.map((k,i)=>`${i+1}. ${c.st[k]}`);
+   panel(head(),(x.s=='fix'?`<div class="note no"><b>正確的順序是：</b>${list(x.c[0].st)}</div>${x.wrong>1?'<div class="note">再想想：最先要做什麼？</div>':''}`:'')+(x.s=='done'?`<div class="note ok"><b>${x.wrong?'訂正成功！':'答對了！'}</b>${list(c.st)}</div>`+nextB():`<h2>${v?'訂正題：':''}照順序點一點</h2><div class="list">${c.mix.map(k=>`<button data-a="seq" data-v="${k}" aria-pressed="${x.sel.includes(k)}">${x.sel.includes(k)?x.sel.indexOf(k)+1+'. ':''}${c.st[k]}</button>`).join('')}</div><button class="go" data-a="order" ${x.sel.length<4?'disabled':''}>排好了</button>`+(x.s=='ask'?hintB(x,'先說要做什麼，最後才有結果。'):'')),'黑板會寫出你排的順序')}
+  else{if(c.vt){bt='投票結果';br=VOTE[t].map((n,i)=>`${n}　${c.vt[i]} 票`)}panel(head(),mcView(x,pic),g.lv==2?TIP:'用手指拖一拖，看看教室')}}
+ board(bt,br);living(...st);build(t,ps);save();if(jump)up()}
+document.querySelector('aside').addEventListener('input',e=>{if(e.target.id!='yr')return;const k=+e.target.value,o=g||free,t=o.t,D=o.sim;o.yr=k;e.target.previousElementSibling.firstChild.innerHTML=Z(DAY[k]);$('live').innerHTML=Z(live(t,D,k));living(...D[k]);board(DAY[k],o.picks.map((p,i)=>`${i+1}. ${ACT[t][p].n}`));if(g){save();if(k==4&&!g.seen){g.seen=1;draw(0)}}});
+Object.assign(A,{plan(){g.view='plan';g.items[2]=[];draw()},act(v){const o=g||free,p=o.picks;p.includes(v)?p.splice(p.indexOf(v),1):p.length<2&&p.push(v);g?draw(0):draw2(0)},grow(){g.view='grow';g.sim=sim(g.t,g.picks);g.yr=0;g.seen=0;draw()},
+ seq(v){const s=it().sel;s.includes(v)?s.splice(s.indexOf(v),1):s.push(v);draw(0)},order(){const x=it(),ok=x.sel.every((k,i)=>k===i);if(ok)x.s=='fix'?mend(x):win(x);else{x.wrong?x.wrong++:lose(x);x.sel=[]}draw()},
+ free(){free=free||{t:0,picks:[],yr:0};draw2()},place(v){free={t:v,picks:[],yr:0};draw2()}});
+function draw2(jump=1){g=null;const{t,picks}=free;free.sim=sim(t,picks);panel('',`<h2>自由試班規</h2><div class="two">${MI.map((m,i)=>`<button data-a="place" data-v="${i}" aria-pressed="${i===t}">${m.n}</button>`).join('')}</div>${slider(free.yr)}<div id="live">${live(t,free.sim,free.yr)}</div><p>可以不選，也可以選一條或兩條。</p>${picker(t,picks)}`,TIP);board(DAY[free.yr],picks.map((p,i)=>`${i+1}. ${ACT[t][p].n}`));living(...free.sim[free.yr]);build(t,picks);if(jump)up()}
+function end(){const n=total(),t=g.t,k=n>=90?'班級好主席':n>=70?'班級好幫手':'班級新朋友',z=g.sim[4];living(...z);build(t,g.picks);board(k,[`${n} 分`,...g.picks.map(p=>ACT[t][p].n)]);save();const N0=sim(t,[])[4];
+ const T=(i,v)=>`<p><b>想一想 ${i+1}：${THINK[i][0]}</b></p><div class="list">${THINK[i][1].map((x,j)=>`<button data-a="${i?'rb':'ra'}" data-v="${j}" aria-pressed="${v===j}">${x}</button>`).join('')}</div>`;
+ panel('',`<h2>班級報告</h2><div class="num">${n}<small style="font-size:1.2rem"> 分</small></div><h2>${k}</h2><p>這是星期五的結果：</p>${nowBox(t,z)}<div class="note">如果沒有訂班規，<br>星期五會吵架 ${N0[0]} 次，<br>${MI[t].ppl}只有 ${N0[1]} 人。</div><div class="note"><b>兩件事比一比</b><br>搶球：大家要遵守一樣的規則。<br>同樂會：也要照顧少數人的想法。</div>${T(0,g.ra)}${T(1,g.rb)}${g.ra!=null&&g.rb!=null?'<div class="note ok">說說看，你為什麼這樣選？</div>':''}<div class="list"><button class="go" data-a="new" data-v="${1-t}">換「${MI[1-t].n}」</button><button data-a="new" data-v="${t}">再玩一次「${MI[t].n}」</button><button data-a="free">自由試班規</button></div>`,TIP)}
+function start(){g=null;free=null;const s=load0(),d=finished();living(3,8);build(0,[]);board('我們班的大小事');
+ panel('',`<h2>班上有事，怎麼辦？</h2><p>選一件事，和大家一起想辦法。</p><div class="pick">${MI.map((m,i)=>`<button data-a="new" data-v="${i}"><b>${m.n}</b>${m.go}${d[i]!=null?`<br>最高 ${d[i]} 分`:''}</button>`).join('')}</div>${s?`<button class="go" data-a="resume">繼續上次的「${MI[s.t].n}」</button>`:''}<button data-a="free" style="width:100%;margin-top:.5rem">自由試班規</button><p>一次大約 15 到 20 分鐘。<br>答錯了，可以再試一題。</p>`,'用手指拖一拖，看看教室')}
+$('zy').onclick=()=>{zy=!zy;try{localStorage.setItem('class-zy',zy?'1':'0')}catch(e){}g?draw(0):free?draw2(0):start();board(...bArg)};
+window.T={sim,ACT,MI,fresh,make,DAY,L1,L2};
+launch();
+
+</script>
+<script src="/count.js"></script>
+</body></html>
