@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>訊息查證局</title>
+<meta name="claude:search" content="國小六年級社會科互動遊戲，主題是資訊科技與媒體識讀。學生找出訊息裡可疑的地方，查來源、日期、圖片和官方說法，再決定怎麼處理班級群組的謠言或可疑的私訊。滿分 100，另有全班討論模式。Interactive fact-checking and online safety game for grade 6 social studies.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1f3329;--sky:#dfeaea;--panel:#fffdf4;--line:#cfd9c6;--red:#c8402a;--leaf:#2e6b45;--pale:#e4ecd9}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{font-size:clamp(17px,1.4vw,28px)}
+body{margin:0;background:var(--sky);color:var(--ink);font:1rem/1.6 "Noto Sans TC",sans-serif;overflow-x:clip}
+h1,h2,.k{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;font-weight:700;margin:0;line-height:1.25}
+button{font:inherit;color:inherit;font-weight:700;min-height:46px;border:0;border-radius:.6rem;background:var(--pale);cursor:pointer;touch-action:manipulation;padding:.35rem .7rem}
+button:disabled{opacity:.4;cursor:default}
+.go{background:var(--leaf);color:#fff;width:100%;font-size:1.1rem;padding:.6rem}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,36vw,720px);height:100vh;height:100dvh}
+#stage{position:relative}#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#msg{position:absolute;inset:auto 16px 45%;text-align:center;font-weight:700}
+#bar{position:absolute;z-index:1;inset:.8rem 1rem auto;display:flex;justify-content:space-between;align-items:center;gap:.6rem;pointer-events:none}
+#bar h1{font-size:1.6rem;background:#ffffffb8;border-radius:.7rem;padding:.1rem .7rem}#bar button{pointer-events:auto;background:#ffffffc0;font-size:.9rem;white-space:nowrap}
+#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:.5rem;width:max-content;max-width:94%;background:#ffffffc8;border-radius:1rem;padding:.1rem .9rem;text-align:center;font-size:.875rem;pointer-events:none}#tip:empty{display:none}
+aside{background:var(--panel);padding:1rem 1.1rem 1.4rem;overflow-y:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.4rem}.top b{white-space:nowrap}
+.pips{display:flex;gap:.25rem}.pips i{width:.7rem;height:.7rem;border-radius:50%;background:#dfe5d4}.pips .y{background:var(--leaf)}.pips .n{background:#e2a23b}.pips .now{outline:2px solid var(--ink);outline-offset:1px}
+h2{font-size:1.35rem;margin:.35rem 0}p{margin:.4rem 0}
+.list{display:grid;gap:.45rem;margin:.6rem 0}.list button{text-align:start;padding:.45rem .8rem}.list small{display:block;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:.6rem 0}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.6rem 0}
+[aria-pressed=true]{background:var(--ink);color:#fff}
+.hint{background:none;text-decoration:underline;padding:.2rem 0;font-weight:400}
+.note{background:#fdf0c4;border-radius:.6rem;padding:.55rem .8rem;margin:.5rem 0}.ok{background:#dcefd8}.no{background:#fbe3d6}
+.say{background:#fff;border:2px solid var(--ink);border-radius:1rem 1rem 1rem .2rem;padding:.5rem .9rem;font-size:1.06rem;margin:.4rem 0}
+.num{font-size:4rem;line-height:1;font-weight:700;color:var(--red)}
+.steps{padding-inline-start:1.3rem;margin:.5rem 0 1rem}
+.pick{display:grid;gap:.6rem;margin:.8rem 0}.pick button{padding:.7rem .9rem;text-align:start;font-weight:400;font-size:.95rem;line-height:1.45}.pick b{display:block;font-family:"LXGW WenKai TC",sans-serif;font-size:1.3rem}
+footer{font-size:.8125rem;margin-top:1rem;border-top:1px solid var(--line);padding-top:.5rem}a{color:inherit}
+@media(max-width:900px){html{font-size:clamp(16px,2.3vw,20px)}main{display:block;height:auto}#stage{height:38vh;height:38svh;min-height:240px;position:sticky;top:0;z-index:2;background:var(--sky)}aside{overflow:visible;min-height:62svh}#bar{inset:.4rem .7rem auto}#bar h1{font-size:1.3rem}}
+.msg{background:#e3ecee;border-radius:.8rem;padding:.6rem;margin:.4rem 0 .6rem;display:grid;gap:.4rem}.msg>b{color:#2f6f7f}.msg button,.msg p{background:#fff;text-align:start;margin:0;border-radius:.2rem .8rem .8rem .8rem;padding:.5rem .8rem;font-weight:400;font-size:1.05rem}.msg p.bad{outline:3px solid var(--red);background:#fbe3d6;font-weight:700}
+.ev{display:grid;gap:.4rem;margin:.5rem 0}.ev button{text-align:start}.ev div{background:#eef2e2;border-inline-start:5px solid #2f6f7f;border-radius:.4rem;padding:.35rem .8rem;line-height:1.5}.ev div b{display:block;font-size:.88rem;color:#2f6f7f}
+.mt{font-weight:700;margin:.2rem 0 .5rem}.mt b{font-size:1.5rem;color:var(--red);font-variant-numeric:tabular-nums}.mt i{display:block;height:.7rem;background:#e6e8d8;border-radius:.4rem;overflow:hidden}.mt u{display:block;height:100%;background:var(--red);transition:width .5s}
+</style></head><body>
+<main><div id="stage"><div id="bar"><h1>訊息查證局</h1><button id="home" hidden>回首頁</button></div>
+<div id="msg" role="status">載入中…</div><div id="tip"></div></div>
+<aside><div id="top"></div><div id="q" aria-live="polite"></div>
+<footer>由 Zeiyen 老師製作・<a href="../island/">⛵ 時光社會島</a>｜六年級社會「資訊科技與生活」，各版本通用<br>訊息、人物、遊戲和店家都是虛構的。 3D 模型改自 <a href="https://kenney.nl">Kenney</a>（CC0），使用 three.js。</footer></aside></main>
+<script>setTimeout(()=>{if(!window.ready)msg.textContent='還沒載入完成，請檢查網路後重新整理。'},15000)</script>
+<script src="kit.js"></script>
+<script type="module">
+import * as THREE from './lib/three.module.js';
+import {OrbitControls} from './lib/OrbitControls.js';
+const $=i=>document.getElementById(i),rint=n=>Math.random()*n|0,one=a=>a[rint(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rint(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---------- 3D 共用 ---------- */
+let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('msg').textContent='這台裝置無法顯示 3D 畫面，請換瀏覽器試試。';window.ready=1;throw e}
+R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;$('stage').prepend(R.domElement);
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.5,200),oc=new OrbitControls(cam,R.domElement);oc.enablePan=false;oc.maxPolarAngle=1.4;
+S.add(new THREE.HemisphereLight(0xffffff,0x9a8a60,1.9));const sun=new THREE.DirectionalLight(0xfff1d0,2.4);sun.position.set(-10,18,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,far:50});S.add(sun);
+const VC=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9}),bin=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),G3={};
+for(const k in KIT){const[p,n,q,x,sc]=KIT[k],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(bin(p,Int16Array),v=>v/2000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(bin(n,Int8Array),v=>v/127),3));const u=bin(q,Uint8Array),o=new Float32Array(u.length),C=new THREE.Color();for(let j=0;j<u.length;j+=3)C.setRGB(u[j]/255,u[j+1]/255,u[j+2]/255,THREE.SRGBColorSpace).toArray(o,j);g.setAttribute('color',new THREE.BufferAttribute(o,3));g.setIndex(new THREE.BufferAttribute(bin(x,Uint16Array),1));G3[k]=g}
+// 把很多形狀合成一個，畫面才會順：[形狀或模型代號, 顏色(null=用模型自己的), 位置, 縮放, 旋轉]
+function mk(L){const P=[],N=[],C=[];for(let[g,c,p=[0,0,0],s=[1,1,1],r=[0,0,0]]of L){if(typeof g=='string')g=G3[g];if(typeof s=='number')s=[s,s,s];g=g.index?g.toNonIndexed():g.clone();g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p),new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)),new THREE.Vector3(...s)));const n=g.attributes.position.count,q=c==null?null:new THREE.Color(c),A=(D,a)=>{for(let i=0;i<a.length;i++)D.push(a[i])};A(P,g.attributes.position.array);A(N,g.attributes.normal.array);if(q)for(let i=0;i<n;i++)C.push(q.r,q.g,q.b);else A(C,g.attributes.color.array)}const g=new THREE.BufferGeometry();[['position',P],['normal',N],['color',C]].forEach(([k,a])=>g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(a),3)));return g}
+const move=(L,x,y,z)=>L.map(([g,c,p=[0,0,0],s,r])=>[g,c,[p[0]+x,p[1]+y,p[2]+z],s,r]);
+const bx=()=>new THREE.BoxGeometry(1,1,1),cy=(a=.5,b=.5,h=1,n=18)=>new THREE.CylinderGeometry(a,b,h,n),sp=()=>new THREE.SphereGeometry(.5,18,12),cn=(n=4)=>new THREE.ConeGeometry(.7071,1,n);
+const B=(c,x,y,z,w,h,d,ry=0)=>[bx(),c,[x,y,z],[w,h,d],[0,ry,0]]; // 方塊
+// 三角屋頂：寬 w、高 h、深 d，屋脊沿 x
+const RF=(c,x,y,z,w,h,d)=>{const s=new THREE.Shape();s.moveTo(-.5,0);s.lineTo(.5,0);s.lineTo(0,1);const g=new THREE.ExtrudeGeometry(s,{depth:1,bevelEnabled:false});g.translate(0,0,-.5);g.rotateY(Math.PI/2);return[g,c,[x,y,z],[w,h,d]]};
+const TR=(x,z,s=1,c=0x3f8a45)=>[[cy(.07,.1,.5,8),0x7d4a2c,[x,.25*s,z],s],[sp(),c,[x,.85*s,z],[.85*s,.9*s,.85*s]],[sp(),c+0x0a0d08,[x+.2*s,.68*s,z+.1*s],[.5*s,.5*s,.5*s]]];
+const add=(p,L,x=0,y=0,z=0,r=0)=>{const o=new THREE.Mesh(Array.isArray(L)?mk(L):L,VC);o.castShadow=o.receiveShadow=true;o.position.set(x,y,z);o.rotation.y=r;p.add(o);return o};
+function sign(t,o={}){const c=document.createElement('canvas'),x=c.getContext('2d'),F='700 44px "Noto Sans TC",sans-serif';x.font=F;const w=Math.ceil(x.measureText(t).width)+44;c.width=w;c.height=76;x.fillStyle=o.bg||'#fffdf4';x.strokeStyle='#1f3329';x.lineWidth=5;x.beginPath();x.roundRect(3,3,w-6,70,18);x.fill();x.stroke();x.fillStyle=o.fg||'#1f3329';x.font=F;x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,41);const m=new THREE.CanvasTexture(c);m.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:m,depthTest:false}));s.renderOrder=9;const k=(o.s||.6)/76;s.scale.set(w*k,76*k,1);return s}
+const kidL=(shirt,hair=0x3b2a20)=>[[new THREE.ConeGeometry(.19,.5,14),shirt,[0,.25,0]],[sp(),0xf1c9a0,[0,.58,0],.3],[new THREE.SphereGeometry(.16,16,8,0,7,0,1.45),hair,[0,.6,0]],[sp(),0x222222,[-.05,.58,.14],[.03,.035,.02]],[sp(),0x222222,[.05,.58,.14],[.03,.035,.02]]];
+const clear=p=>{while(p.children.length){const o=p.children[0];p.remove(o);if(o.geometry&&!o.isSprite)o.geometry.dispose();if(o.isSprite){o.material.map.dispose();o.material.dispose()}}};
+let fit=1.35,baseFov=30;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;R.setSize(w,h,false);cam.aspect=w/h;const a=w/h;cam.fov=Math.min(75,a<fit?2*Math.atan(Math.tan(baseFov*Math.PI/360)*fit/a)*180/Math.PI:baseFov);if(h<430)cam.setViewOffset(w,h,0,-22,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
+let last=0,tick=()=>{};function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;tick(dt,t);R.render(S,cam);requestAnimationFrame(loop)}
+let dn=null,tapFn=null,tapRoot=null;const rc=new THREE.Raycaster();R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);R.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>8||!tapFn||!tapRoot)return;const b=R.domElement.getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);for(const h of rc.intersectObjects(tapRoot.children,true)){let o=h.object;while(o&&o.userData.i==null)o=o.parent;if(o){tapFn(o.userData.i);return}}});
+/* ---------- 問答共用 ---------- */
+let g=null,free=null;const HC=2;
+const blank=x=>({s:'ask',hint:0,got:0,wrong:0,...x});
+const Q=(q,right,wrong,e,h,x={})=>{const o=shuf([right,...wrong]);return{q,o,a:o.indexOf(right),e,h,...x}}; // 選項打散
+const QN=(q,right,cand,u,e,h,x={})=>{const s=new Set([right]);for(const c of shuf(cand))if(s.size<4&&c>0)s.add(c);let k=1;const st=Math.abs(cand[0]-right)||1;while(s.size<4)s.add(right+st*(++k));const o=[...s].sort((a,b)=>a-b);return{q,o:o.map(v=>v.toLocaleString('en-US')+u),a:o.indexOf(right),e,h,...x}};
+const quo=s=>s[0]=='「'?s:`「${s}」`;const it=()=>g.items[g.lv][g.i],total=()=>g.items.flat().reduce((a,x)=>a+x.got,0);
+const head=()=>`<div class="top"><b>${LV[g.lv]}</b><div class="pips">${g.items[g.lv].map((q,i)=>`<i class="${q.s=='done'?(q.wrong?'n':'y'):''} ${i==g.i?'now':''}"></i>`).join('')}</div><b>${total()} 分</b></div>`;
+const btns=(a,ops,c='list')=>`<div class="${c}">${ops.map(([v,t])=>`<button data-a="${a}" data-v="${v}">${t}</button>`).join('')}</div>`;
+const hintB=(x,h)=>x.hint?`<div class="note">提示：${h}</div>`:`<button class="hint" data-a="hint">看提示（少 ${HC} 分）</button>`;
+const nextB=()=>`<button class="go" data-a="next">${g.i<g.items[g.lv].length-1?'下一題':g.lv<2?'下一關':'看結果'}</button>`;
+const full=()=>{const p=PT[g.lv];return Array.isArray(p)?p[g.i]:p};
+function mcView(x,pic=()=>''){const c=x.c[0],f=x.c[1],w=c.o.every(t=>t.length<=9)?'two':'list';
+ if(x.s=='ask')return pic(c)+`<h2>${c.q}</h2>`+btns('ans',c.o.map((t,i)=>[i,t]),w)+hintB(x,c.h);
+ if(x.s=='fix')return`<div class="note no"><b>答案是${quo(c.o[c.a])}。</b>${c.e}</div>`+pic(f)+`<h2>訂正題：${f.q}</h2>${x.wrong>1?`<div class="note">再想想：${f.h}</div>`:''}`+btns('fix',f.o.map((t,i)=>[i,t]),f.o.every(t=>t.length<=9)?'two':'list');
+ return pic(x.wrong?f:c)+`<div class="note ok"><b>${x.wrong?'訂正成功！':'答對了！'}</b>${x.wrong?f.e:c.e}</div>`+nextB()}
+const win=x=>{x.got=full()-(x.hint?HC:0);x.s='done'},lose=x=>{x.wrong=1;x.s='fix'},mend=x=>{x.got=BACK[g.lv];x.s='done'};
+function panel(t,q,tip=''){$('top').innerHTML=t;$('q').innerHTML=q;$('tip').textContent=tip;$('home').hidden=!g&&!free}
+const save=()=>{try{g?localStorage.setItem(KEY,JSON.stringify(g)):localStorage.removeItem(KEY)}catch(e){}},load0=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return d&&d.items?d:null}catch(e){return null}};
+const finished=()=>{try{return JSON.parse(localStorage.getItem(KEY+'-done'))||{}}catch(e){return{}}},finish=(t,s)=>{try{const d=finished();d[t]=Math.max(d[t]||0,s);localStorage.setItem(KEY+'-done',JSON.stringify(d))}catch(e){}};
+const A={ans(v){const x=it();v==x.c[0].a?win(x):lose(x);draw()},fix(v){const x=it();v==x.c[1].a?mend(x):x.wrong++;draw()},hint(){it().hint=1;draw(0)},
+ next(){if(g.i<g.items[g.lv].length-1)g.i++;else if(g.lv<2){g.lv++;g.i=0;g.view='intro'}else{g.view='end';finish(g.t,total())}draw()},play(){g.view='play';if(!g.items[g.lv].length)g.items[g.lv]=make(g.lv);draw()},
+ new(v){free=null;g=fresh(v);draw()},resume(){g=load0();draw()},start(){start()},ra(v){g.ra=v;draw(0)},rb(v){g.rb=v;draw(0)}};
+document.querySelector('aside').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v==null?undefined:+b.dataset.v,b.dataset.k)});
+$('home').onclick=()=>{save();start()};
+const up=()=>{const a=document.querySelector('aside');a.scrollTop=0;if(innerWidth<=900&&scrollY>0)scrollTo(0,0)};
+function boot(d){new ResizeObserver(size).observe($('stage'));size();start();if(d&&d.g){g=d.g;draw()}$('msg').remove();window.ready=1;window.peek=()=>g;requestAnimationFrame(loop)}
+function launch(){const hot=window.claude?.hot;hot?.snapshot?.(()=>({g}));document.fonts?.load('700 44px "Noto Sans TC"','小鎮').catch(()=>{}).then(()=>refreshSigns());hot?.ready?hot.ready(boot):boot(hot?.data)}
+
+const hill=(x,z,r,h,c)=>[new THREE.SphereGeometry(1,20,10,0,7,0,1.57),c,[x,-.05,z],[r,h,r]],pine=(x,y,z,k=1)=>[[cy(.06,.08,.35,6),0x7d4a2c,[x,y+.15,z]],[cn(8),0x2f7a4a,[x,y+.65*k,z],[.62*k,.9*k,.62*k]],[cn(8),0x3b8c57,[x,y+1.05*k,z],[.46*k,.7*k,.46*k]]];
+const farmH=(x,z,w=1.7)=>[B(0xc9b98f,x,.04,z,w+.5,.08,1.7),B(0xf1e6cf,x,.42,z-.3,w,.7,.8),RF(0xa8452f,x,.77,z-.3,w+.25,.42,1.05),B(0xf1e6cf,x-w/2+.2,.33,z+.35,.45,.5,.75),B(0xf1e6cf,x+w/2-.2,.33,z+.35,.45,.5,.75),[bx(),0xa8452f,[x-w/2+.2,.62,z+.35],[.55,.1,.85]],[bx(),0xa8452f,[x+w/2-.2,.62,z+.35],[.55,.1,.85]],B(0x7d4a2c,x,.32,z+.11,.3,.5,.03)];
+const cow=(x,z)=>[B(0xffffff,x,.32,z,.5,.28,.26),B(0x333333,x+.08,.36,z,.2,.22,.27),B(0xffffff,x+.32,.44,z,.18,.2,.2),...[[-.18,-.08],[.18,-.08],[-.18,.08],[.18,.08]].map(([a,b])=>B(0x444444,x+a,.1,z+b,.06,.2,.06))];
+const win3=(x,y,z,n,dx=.4)=>[...Array(n).keys()].map(i=>B(0x9fd0e6,x+(i-(n-1)/2)*dx,y,z,.24,.24,.03));
+const people=(xs,c=[0xf2b530,0x57a9d8,0xe8553d])=>xs.flatMap(([x,z],i)=>move(kidL(c[i%3]),x,.08,z));
+const clearDeep=p=>{p.children.slice().forEach(o=>{clear(o);p.remove(o)})};
+/* ===== 題庫：老師可以直接改這一段文字 ===== */
+const MI=[{n:'班級群組的謠言',go:'班級群組裡有好多消息，有的真、有的假。先查清楚，再好好說明。',m:'擔心的同學',s:20,u:' 人'},
+ {n:'可疑的私訊',go:'有人傳來奇怪的私訊，想要密碼、個資或錢。保護自己，也保護同學。',m:'有危險的帳號',s:20,u:' 個'}];
+const OKT='沒有可疑的地方';
+// 第一關：[誰傳的, 四段文字, 可疑的是第幾段（0～3，4=沒有可疑）, 解析, 提示]。每一組有正題和訂正題
+const L1=[[
+ [['小傑',['同學們早安，','下星期二停課一天，','這是一位不知道名字的人說的，','記得帶作業回家。'],2,'沒有說清楚是誰說的，就是「沒有來源」，要先查證。','誰說的？找得到那個人嗎？'],['阿哲',['我忘記在哪裡看到的，','圖書館下個月要關門，','想借書的人可以先去借，','借書證記得帶。'],0,'忘記在哪裡看到，就沒有辦法確認來源。','哪一段讓你沒辦法確認消息？']],
+ [['小宇',['【停水通知】','公告日期：三年前的 5 月 8 日','學校附近明天停水，','請大家先裝好水。'],1,'公告是三年前的，是舊消息。看消息要先看日期。','找一找，日期對嗎？'],['小美',['運動會改到體育館舉行，','因為明天會下大雨，','（海報上寫著：去年的運動會）','請大家準時集合。'],2,'海報是去年的，不是今年的消息。','看看圖片上寫了什麼。']],
+ [['阿德',['有一種新的鉛筆很好寫，','文具店就買得到，','一枝大約 15 元，','不轉傳給 10 個人，就會倒楣！'],3,'用「倒楣」嚇人，要大家一直轉傳，是可疑消息常用的方法。','哪一段想讓你害怕？'],['小芳',['超級緊急！30 秒內一定要轉傳！','學校的花圃開花了，','有紅色和黃色的花，','下課可以去看看。'],0,'一直催你快點轉傳，不讓你有時間想，就很可疑。','哪一段一直在催你？']],
+ [['班長',['大家好，我是班長，','老師今天在課堂上說，','明天要帶剪刀和膠水，','不確定的人可以看聯絡簿。'],4,'說清楚是誰說的，也告訴大家可以到哪裡確認，沒有可疑的地方。','有沒有說是誰說的？可以到哪裡確認？'],['圖書館小義工',['圖書館今天貼出公告，','星期五中午有說故事活動，','地點在二樓閱讀區，','時間請看圖書館門口的海報。'],4,'有來源、有日期，也可以自己去確認，沒有可疑的地方。','每一段都可以去確認嗎？']],
+ [['小安',['吃香蕉可以補充體力，','吃一根，考試就能考 100 分！','香蕉皮記得丟進垃圾桶，','運動後吃也很方便。'],1,'說得太誇張，沒有證據，就要懷疑。','哪一段聽起來太神奇了？'],['阿華',['每天喝水對身體很好，','運動後要補充水分，','喝一杯水，近視馬上就好了！','水壺也要常常清洗。'],2,'「馬上就好」太誇張了。身體的問題要問醫生。','哪一段聽起來不可能？']]
+],[
+ [['星星遊戲客服',['你好，感謝你玩我們的遊戲，','新的關卡這星期開放，','請把你的密碼傳給我們檢查，','祝你玩得開心！'],2,'密碼不能交給任何人，就算對方說自己是客服也一樣。','哪一段在要你的重要資料？'],['星星遊戲客服',['恭喜你升到第 20 級！','請回傳手機收到的驗證碼，','新的地圖也開放了，','記得讓眼睛休息。'],1,'驗證碼就像鑰匙，給了別人，帳號就可能被搶走。','哪一段在要你的重要資料？']],
+ [['快樂問卷',['我們在做有趣的問卷，','你最喜歡什麼顏色？','你最喜歡哪一種動物？','請寫下你的全名、住址和電話。'],3,'全名、住址和電話都是個人資料，不能隨便給別人。','哪一段問到你是誰、住哪裡？'],['新朋友',['想認識新朋友嗎？','先拍你的學生證給我看，','我喜歡打羽球，','你喜歡什麼運動？'],1,'學生證上有名字、學校和照片，不能傳給陌生人。','學生證上面寫了什麼？']],
+ [['超級好禮店',['今天是我們的週年慶，','點這個網址，馬上送 10,000 點！','謝謝大家的支持，','我們會繼續努力。'],1,'太好的事情要小心，陌生的網址也不要點。','哪一段的好處大得不合理？'],['超級好禮店',['先付 100 元，就送你平板！','活動辦到星期日，','本店賣文具和禮物，','歡迎來逛逛。'],0,'領獎還要先付錢，是常見的騙人方法。','真的送禮物，需要先付錢嗎？']],
+ [['媽媽',['今天下班會晚一點，','晚餐在冰箱裡，','記得先寫功課，','有事就打電話給我。'],4,'是認識的人，沒有要密碼、個資或錢，也可以打電話確認。','有沒有要密碼、個資或錢？'],['同學小美',['明天的自然課要帶放大鏡，','我剛剛看了聯絡簿，','你也可以再看一次，','明天學校見！'],4,'是認識的人，也告訴你可以到哪裡確認，沒有可疑的地方。','她說的事，你可以自己確認嗎？']],
+ [['畫畫好朋友',['你的畫好棒！','我也喜歡畫海洋動物，','不要告訴爸媽我們在聊天，','你平常用什麼筆畫畫？'],2,'要你瞞著大人的人很可疑，要馬上告訴爸媽或老師。','為什麼他不想讓大人知道？'],['貓咪迷',['這是我們的祕密，不能告訴老師，','我養了一隻貓，','牠喜歡晒太陽，','你有養寵物嗎？'],0,'要你保守祕密、不能告訴老師，就要提高警覺，馬上找大人。','哪一段要你瞞著大人？']]
+]];
+// 第二關：[誰傳的, 訊息, 四種查證結果, 答案 0真 1假 2還不能確定, 解析]
+const EV=[['查來源','查日期','查圖片','查官方說法'],['看帳號','看網址','問本人','查官方公告']],JD=[['真的','假的','還不能確定'],['可以相信','是騙人的','還不能確定']];
+const L2=[[
+ [['小宇','明天全市停課！',['訊息上沒有寫是誰發布的。','照片是去年颱風時拍的。','圖片上的日期被剪掉了。','市政府網站寫著：明天正常上班、上課。'],1,'官方說法和訊息不一樣，照片也是舊的。'],['阿德','學校泳池裡有鱷魚！',['他說是聽朋友的朋友說的。','沒有寫是哪一天的事。','用圖片搜尋，找到的是國外動物園的照片。','學校公告：泳池正常開放。'],1,'照片是別的地方拍的，學校也說沒有這件事。']],
+ [['小美','這個星期六，圖書館開放到晚上 9 點。',['是圖書館的官方帳號發布的。','今天早上發布的。','海報上的電話，和圖書館網站寫的一樣。','圖書館網站也有一樣的公告。'],0,'來源清楚，官方網站也有一樣的公告。'],['班長','明天上午 9 點，學校要做防災演練。',['是學務處請班長轉告的。','今天下午發布的。','沒有附圖片。','學校行事曆上也寫著明天防災演練。'],0,'來源清楚，學校行事曆也寫得一樣。']],
+ [['小安','聽說營養午餐下個月要換廠商。',['他說是在走廊上聽到的。','沒有寫日期。','沒有附圖片。','學校還沒有公布這件事。'],2,'沒有證據說是真的，也沒有證據說是假的。先不要轉傳，等學校公布。'],['阿華','聽說校外教學要去動物園。',['他說是自己猜的。','沒有寫日期。','沒有附圖片。','老師說，下星期才會公布地點。'],2,'地點還沒公布，現在沒有人知道對不對，等公布再說。']],
+ [['小芳','學校附近有一隻受傷的大冠鷲，已經送去治療。',['是市政府動物保護單位發布的。','昨天下午發布的。','照片裡有學校附近的路牌。','市政府網站有一樣的消息。'],0,'聽起來很特別，但是查證後是真的。不能因為奇怪，就說是假的。'],['小傑','今天晚上可以看到很多流星。',['是天文館發布的。','今天早上發布的。','圖片上寫著觀賞的時間和方向。','天文館網站也有一樣的說明。'],0,'來源是專門研究天文的單位，網站也有說明，是真的。']],
+ [['阿哲','運動會取消了！',['是隔壁學校的學生傳來的。','今天發布的。','公告上的校名是隔壁學校。','我們學校的網站寫著：運動會照常舉行。'],1,'公告說的是隔壁學校，不是我們學校。要看清楚是在說誰。'],['小宇','學校前面的路今天不能走！',['是住在別的縣市的網友傳的。','今天發布的。','照片裡的路牌是別的縣市的路。','區公所網站寫著：學校前面的路正常通車。'],1,'路名很像，但是在別的縣市。要看清楚是在說哪裡。']]
+],[
+ [['表哥','我的手機壞了，快幫我買 1,000 元的點數卡。',['是新的帳號，沒有以前的聊天紀錄。','沒有附網址。','打電話給表哥，他說沒有傳這個訊息。','165 提醒：假冒親友是常見的詐騙。'],1,'表哥本人說沒有傳，這是假冒親友的詐騙。'],['老師','我是老師，快把全班的電話傳給我。',['大頭貼是老師，但是帳號和以前不一樣。','沒有附網址。','到辦公室問老師，她說沒有傳這個訊息。','學校提醒：不要用私訊傳同學的個人資料。'],1,'老師本人說沒有傳，有人假冒老師。']],
+ [['圖書館','你借的書後天到期，記得還書。',['是圖書館的官方帳號，以前也傳過通知。','沒有要你點網址。','問圖書館櫃檯，書真的後天到期。','圖書館網站說，會用這個帳號提醒還書。'],0,'帳號是真的，內容也和圖書館說的一樣。'],['社團老師','星期三的社團改到音樂教室上課。',['是社團老師平常用的帳號。','沒有要你點網址。','下課時問老師，老師說真的改了。','社團公告也寫著：改到音樂教室。'],0,'帳號是真的，老師本人和公告也都說一樣的事。']],
+ [['小安','我是你轉學的同學小安，加我好友吧！',['是新的帳號，沒有照片。','沒有附網址。','還聯絡不到小安，沒有人知道他的新帳號。','平臺提醒：先確認身分，再決定要不要加好友。'],2,'現在還不知道是不是小安。先不要加好友，請家長幫忙確認。'],['阿哲','我是隔壁班的阿哲，我撿到你的水壺。',['沒看過這個帳號。','沒有附網址。','阿哲今天請假，還沒問到他。','學校的失物招領處今天還沒開門。'],2,'還沒問到本人，不能確定。明天到學校再問一次。']],
+ [['星星遊戲客服','你的帳號有問題，馬上登入確認！',['名字和官方很像，但是多了一個字母。','和官方網站的網址不一樣。','用官方網站上的電話問客服，他們說沒有傳。','官方公告：我們不會傳私訊請你登入。'],1,'帳號和網址都是模仿的，登入就會被偷走密碼。'],['快快送貨','包裹送不到，點網址填寫資料。',['是沒看過的號碼。','網址是一串奇怪的英文和數字。','問爸爸媽媽，家裡沒有人買東西。','送貨公司公告：最近有人假冒我們傳訊息。'],1,'家裡沒有買東西，網址也很奇怪，是騙人的。']],
+ [['爸爸','我換手機號碼了，今天晚上會去接你。',['是沒看過的新號碼。','沒有附網址。','打到爸爸的公司，爸爸說他真的換號碼了。','沒有相關的公告。'],0,'新號碼一開始很可疑，但是用原本的方法聯絡本人，確認是真的。'],['導師','明天有戶外活動，請穿運動服。',['是導師平常用的帳號。','沒有附網址。','打電話問導師，她說沒有錯。','班級公告也寫著：明天穿運動服。'],0,'帳號、本人和公告都一樣，可以相信。']]
+]];
+// 第三關：照順序發生的故事，每一步是 [正題, 訂正題]
+const L3=[[
+ [['群組裡有人說：「今天的午餐壞掉了，吃了會生病！」你的第一步是什麼？','先不要轉傳，去找來源和證據',['馬上傳給別班，提醒大家','把全班的午餐都倒掉','在群組裡罵傳訊息的人'],'還沒查證就轉傳，會讓更多人害怕。','現在知道是真的還是假的嗎？'],['朋友傳來一張嚇人的照片，要你分享。第一步是什麼？','先查照片是在哪裡、何時拍的',['趕快分享，讓大家都看到','加上更嚇人的文字再分享','問朋友還有沒有更多照片'],'照片可能是舊的，或在別的地方拍的，要先查清楚。','照片一定是現在、在這裡拍的嗎？']],
+ [['你問了營養師，今天的午餐檢查合格。接下來怎麼做最好？','把營養師的說明傳到群組',['什麼都不說，等大家忘記','告訴大家，都是小傑在騙人','再編一個更好笑的消息'],'把正確的消息和來源告訴大家，大家就會安心。','大家現在最需要知道什麼？'],['你查到一個消息是假的。怎麼說，大家比較會相信？','說明在哪裡查到，附上來源',['只寫「假的啦」三個字','用很多驚嘆號和表情符號','說「相信我就對了」'],'附上來源，大家就可以自己確認。','大家要怎麼自己確認？']],
+ [['傳錯消息的小傑很難過。你可以怎麼說？','「謝謝你關心大家，下次先查證」',['「你害大家緊張，退出群組吧」','「你以後都不要再說話了」','「我要把這件事告訴全校」'],'小傑不是故意的。好好說明，他下次就知道怎麼做。','如果是你傳錯，你希望別人怎麼說？'],['你自己不小心傳了錯誤的消息，應該怎麼做？','承認錯誤，再傳出正確的消息',['偷偷刪掉，假裝沒有發生','說是別人拿你的手機傳的','再傳別的消息，蓋過去'],'勇敢承認，並且更正，大家才不會繼續傳錯的消息。','看過錯誤消息的人，要怎麼知道正確的？']],
+ [['有人把小傑的照片做成取笑他的圖，傳到群組。你應該怎麼做？','不轉傳，並且告訴老師',['存下來，再傳給別班看','按讚，因為圖很好笑','也做一張他的圖回傳'],'轉傳或按讚都會傷害同學，要找大人幫忙。','小傑看到會有什麼感覺？'],['有人在群組裡一直取笑一位同學。你應該怎麼做？','不跟著取笑，並找老師幫忙',['跟著一起說，才有朋友','在旁邊看，等他們說完','把對話傳到別的群組'],'不參加、不轉傳，並請大人幫忙，才能保護同學。','哪一個做法能真的幫到他？']],
+ [['班級群組想訂一條規則。哪一條最能減少謠言？','不確定的消息，先查證再傳',['每個人每天要傳 10 則消息','只有班長可以看群組消息','最早傳出消息的人就贏了'],'先查證再傳，謠言就不會一直傳下去。','謠言是在哪一個步驟傳開的？'],['為什麼謠言常常傳得很快？','內容很驚人，大家急著分享',['謠言都有寫清楚的來源','大家都先查證才分享','只有大人才會傳謠言'],'看到驚人的消息，更要先停下來想一想。','看到驚人的消息，你會想做什麼？']]
+],[
+ [['「星星遊戲客服」傳來網址，說點進去就送 10,000 點。你應該怎麼做？','不點網址，先查證帳號',['先點進去，看一看就好','傳給同學，大家一起點','用媽媽的手機點點看'],'陌生的網址可能會偷走資料，先不要點。','點了以後，可能會發生什麼事？'],['網路上的陌生人說要寄禮物，請你給他住址。你應該怎麼做？','不給住址，並且告訴大人',['給他隔壁鄰居的住址','給他學校的地址就好','先給住址，再問他是誰'],'住址是個人資料，給了陌生人可能會有危險。','陌生人知道你住哪裡，好嗎？']],
+ [['對方說：「三分鐘內不給驗證碼，帳號就會消失！」你應該怎麼做？','不給，驗證碼不能告訴別人',['趕快傳，不然來不及了','先傳前面三個數字就好','請同學幫你傳過去'],'對方故意催你，讓你沒時間想。驗證碼不能給別人。','他為什麼要這麼急？'],['對方說：「把密碼給我，我幫你升級。」你應該怎麼做？','不給，也不繼續跟他聊',['給他，等升級後再改密碼','給他一半的密碼就好','拿好朋友的密碼給他'],'密碼給了別人，帳號就可能被搶走。','他拿到密碼以後可以做什麼？']],
+ [['同學小美已經把密碼傳出去了。最先要幫她做什麼？','馬上告訴大人，並更改密碼',['叫她不要說，免得被罵','等一個星期，看看會怎麼樣','請對方把密碼忘記'],'越早更改密碼、請大人幫忙，越能減少損失。','現在誰知道小美的密碼？'],['要設定新的密碼，哪一種比較安全？','混合英文、數字和符號',['用自己的生日當密碼','用 12345678 當密碼','每個網站都用同一組密碼'],'165 建議密碼至少 8 個字，並混合英文大小寫、數字和符號。','哪一種最難被別人猜到？']],
+ [['小美想請大人幫忙檢舉對方。要先做什麼？','把對話截圖，留下證據',['把對話紀錄全部刪掉','假裝沒有看過這個訊息','傳訊息去罵對方'],'截圖可以留下證據，大人和警察才能幫忙。','別人要怎麼知道發生了什麼事？'],['大人想確認一件事是不是詐騙，可以打哪一支電話？','165 反詐騙諮詢專線',['119 火災和救護專線','對方訊息裡寫的電話','遊戲裡朋友的電話'],'165 是警政署的反詐騙諮詢專線。不要打對方給的電話。','哪一支電話是警察負責的？']],
+ [['你想提醒其他同學。怎麼做最好？','說明騙人的方法，請大家小心',['公布小美的名字，讓大家知道','把網址傳給大家，試試看','什麼都不說，因為很丟臉'],'說方法就好，不要說出小美的名字，這樣也能保護她。','提醒大家，需要說出小美是誰嗎？'],['小美覺得很丟臉，不敢告訴大人。你可以怎麼說？','「不是你的錯，我陪你去找老師」',['「你怎麼會相信這種訊息」','「不要說，過幾天就好了」','「我要告訴全班，你被騙了」'],'騙人的人才有錯。陪她找大人，事情才能解決。','她現在最需要什麼？']]
+]];
+const THINK=[['看到驚人的消息，你下次會先做什麼？',['查來源','看日期','問大人']],['哪一種東西，你最不會給陌生人？',['密碼','住址','照片']]];
+/* ===== 題庫結束 ===== */
+/* ---------- 3D 查證局 ---------- */
+const room=new THREE.Group(),folk=new THREE.Group();S.add(room,folk);cam.position.set(0,4.300,12.4);oc.target.set(0,2.05,-.3);oc.minDistance=5;oc.maxDistance=20;oc.maxPolarAngle=1.5;fit=1.05;oc.update();
+{const L=[B(0xdcc7a0,0,-.1,.8,15,.2,9.6),B(0xe9f0ee,0,3.1,-4,15,6.2,.2),B(0x2f6f7f,0,.35,-3.88,15,.7,.06),B(0x9fb7b5,0,-.01,1.6,9,.03,4.4)];
+ for(const x of[-6.2,6.2])L.push(['bookcaseOpen',null,[x-.65,0,-3.8],1.7]);L.push(['pottedPlant',null,[-4.600,0,-3.5],1.5],['pottedPlant',null,[4.200,0,-3.5],1.5]);
+ // 線索板
+ L.push(B(0xb78b4e,-4.4,3.3,-3.85,3.3,2.2,.1),B(0xf3e3c0,-4.4,3.3,-3.79,3.1,2,.05));for(const[x,y,c,w]of[[-5.4,3.8,0xffffff,.7],[-4.4,3.95,0xffe27a,.6],[-3.5,3.6,0xffffff,.7],[-5.1,2.8,0xbfe3ec,.6],[-4,2.750,0xffffff,.8]])L.push(B(c,x,y,-3.74,w,.5,.03),[sp(),0xc8402a,[x,y+.2,-3.7],.1]);
+ for(const[a,b]of[[[-5.4,4],[-4.4,4.15]],[[-4.4,4.15],[-3.5,3.8]],[[-5.1,3],[-4,2.95]],[[-3.5,3.8],[-4,2.95]]]){const dx=b[0]-a[0],dy=b[1]-a[1];L.push([bx(),0xc8402a,[(a[0]+b[0])/2,(a[1]+b[1])/2,-3.68],[Math.hypot(dx,dy),.025,.02],[0,0,Math.atan2(dy,dx)]])}
+ // 放大鏡
+ L.push([new THREE.TorusGeometry(.75,.12,10,30),0x2f6f7f,[4.6,3.6,-3.6]],[cy(.7,.7,.04,30),0xcdeaf2,[4.6,3.6,-3.65],1,[Math.PI/2,0,0]],[bx(),0x8a5a2c,[5.45,2.6,-3.6],[.22,1.3,.2],[0,0,.7]]);
+ // 手機架
+ L.push(B(0x20343a,0,2.75,-1.500,3.5,5.2,.22),B(0x8d9ea0,0,.12,-1.500,2.200,.24,1.2));const o=add(room,L);o.receiveShadow=true}
+const cv=document.createElement('canvas');cv.width=640;cv.height=960;const ctx=cv.getContext('2d'),tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;const scr=new THREE.Mesh(new THREE.PlaneGeometry(3.2,4.800),new THREE.MeshBasicMaterial({map:tx}));scr.position.set(0,2.750,-1.37);room.add(scr);
+const F=(n,w=700)=>`${w} ${n}px "Noto Sans TC",sans-serif`;
+function wrap(t,w){const o=[];let l='';for(const c of t){if(ctx.measureText(l+c).width>w&&!/[，。！？」、：]/.test(c)){o.push(l);l=c}else l+=c}o.push(l);return o}
+let phoneArg=null;
+// 把目前的訊息畫在大手機上：hl=要標出來的段落，st=蓋章文字
+function phone(who,segs,hl=-1,st='',good=1,ev=[]){phoneArg=[who,segs,hl,st,good,ev];ctx.fillStyle='#e6eef0';ctx.fillRect(0,0,640,960);ctx.fillStyle='#2f6f7f';ctx.fillRect(0,0,640,104);ctx.fillStyle='#fff';ctx.font=F(46);ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(who,118,56);ctx.fillStyle='#ffd45a';ctx.beginPath();ctx.arc(62,54,32,0,7);ctx.fill();ctx.fillStyle='#1f3329';ctx.font=F(36);ctx.textAlign='center';ctx.fillText(who[0],62,57);ctx.textAlign='left';
+ let y=150;const big=segs.length<2;ctx.font=F(big?52:44);for(let i=0;i<segs.length;i++){const L=wrap(segs[i],500),lh=big?72:60,h=L.length*lh+34;ctx.fillStyle=i===hl?'#ffd9cc':'#fff';ctx.beginPath();ctx.roundRect(36,y,568,h,26);ctx.fill();if(i===hl){ctx.strokeStyle='#c8402a';ctx.lineWidth=7;ctx.stroke()}ctx.fillStyle='#1f3329';L.forEach((t,k)=>ctx.fillText(t,66,y+17+lh/2+k*lh));y+=h+20}
+ ctx.font=F(33);for(const e of ev){const L=wrap(e,520),h=L.length*44+22;ctx.fillStyle='#fdf0c4';ctx.beginPath();ctx.roundRect(36,y,568,h,16);ctx.fill();ctx.fillStyle='#1f3329';L.forEach((t,k)=>ctx.fillText(t,58,y+33+k*44));y+=h+12}
+ if(st){ctx.save();ctx.translate(320,858);ctx.rotate(-.12);ctx.strokeStyle=ctx.fillStyle=good==2?'#a86b00':good?'#2e6b45':'#c8402a';ctx.lineWidth=10;ctx.font=F(st.length>4?64:80);const w=ctx.measureText(st).width+70;ctx.beginPath();ctx.roundRect(-w/2,-66,w,132,20);ctx.stroke();ctx.textAlign='center';ctx.fillText(st,0,4);ctx.restore();ctx.textAlign='left'}tx.needsUpdate=true}
+const kids=[];for(let i=0;i<10;i++){const a=(i-4.5)/4.5,x=a*5.3,z=1.600+(1-Math.abs(a))*1.700+(i%2)*.5,o=add(folk,kidL([0x2b6c9e,0xc8402a,0xf2b530,0x3d8a55,0xa06ab4][i%5],i%3?0x3b2a20:0x5a3a22),x,0,z,Math.PI+a*.75);o.scale.setScalar(1.65);const m=add(folk,[[cy(.05,.09,.34,10),0xc8402a,[0,.2,0]],[sp(),0xc8402a,[0,-.05,0],.12]],x,1.65,z);m.userData.y=1.65;kids.push([o,m])}
+let mood=0;function feel(n){mood=n;const k=Math.round(n/2);kids.forEach(([,m],i)=>m.visible=(i*3)%10<k)}
+tick=(dt,t)=>{if(still)return;kids.forEach(([o,m],i)=>{m.position.y=m.userData.y+Math.sin(t/200+i)*.05;o.position.y=m.visible?Math.abs(Math.sin(t/260+i))*.05:0})};
+const refreshSigns=()=>{if(phoneArg)phone(...phoneArg)};
+/* ---------- 遊戲 ---------- */
+const KEY='fact-check-1',PT=[7,7,6],BACK=[3,3,3],LV=['第一關　哪裡怪怪的','第二關　動手查證','第三關　怎麼處理'];
+const QQ=a=>Q(a[0],a[1],a[2],a[3],a[4]);
+function make(lv){const t=g.t;if(lv==0)return shuf(L1[t]).map(p=>blank({kind:'spot',c:p.map(([w,s,a,e,h])=>({who:w,segs:s,a,e,h}))}));if(lv==1)return shuf(L2[t]).map(p=>blank({kind:'check',see:[],c:p.map(([w,m,v,a,e])=>({who:w,msg:m,ev:v,a,e}))}));return L3[t].map(p=>blank({c:p.map(QQ)}))}
+function fresh(t){g={t,lv:0,i:0,view:'intro',items:[[],[],[]]};g.items=[0,1,2].map(make);return g}
+const meter=()=>{const L=g.items[2];let n=MI[g.t].s;L.forEach(x=>{if(x.s=='done')n-=x.wrong?3:4;if(x.s=='fix')n+=4});return Math.max(0,n)};
+const spotB=(c,a,p)=>`<div class="msg"><b>${c.who}</b>${c.segs.map((s,i)=>`<button data-a="${a}" data-v="${i}" class="${p===i?'bad':''}">${s}</button>`).join('')}</div><button data-a="${a}" data-v="4" style="width:100%">${OKT}</button>`;
+const spotN=c=>c.a>3?`「${OKT}」`:`「${c.segs[c.a].replace(/[，。]$/,'')}」`;
+const evB=(c,see)=>`<div class="ev">${EV[free?free.t:g.t].map((n,i)=>see.includes(i)?`<div><b>${n}</b>${c.ev[i]}</div>`:`<button data-a="see" data-v="${i}">🔍 ${n}</button>`).join('')}</div>`;
+const sayB=c=>`<div class="say"><b>${c.who}：</b>${c.msg}</div>`;
+function draw(jump=1){const t=g.t,tip='手機上會顯示正在查的訊息';feel(g.lv==2||g.view=='end'?meter():0);
+ if(g.view=='intro'){const T0=['讀訊息，點出最可疑的那一段。小心，有些訊息沒有問題！','先打開至少兩種查證結果，再決定要不要相信。',t?'同學小美遇到騙子了。你的每個決定，都會影響大家的安全。':'群組出現一個可怕的消息。你的每個決定，都會影響大家的心情。'][g.lv];phone(['查證局','查證局','查證局'][g.lv],[LV[g.lv].slice(4)]);panel('',`<h2 style="font-size:1.7rem">${LV[g.lv]}</h2><p>${T0}</p><div class="note">${MI[t].go}</div>${g.lv==2?bar():''}<button class="go" data-a="play">開始</button>`,g.lv==2?'頭上有驚嘆號的，是需要幫忙的同學':tip)}
+ else if(g.view=='end')return end();
+ else{const x=it(),v=x.s=='fix'||(x.s=='done'&&x.wrong)?1:0,c=x.c[v],f=x.c[0];let b;
+  if(x.kind=='spot'){phone(c.who,c.segs,x.s=='done'&&c.a<4?c.a:-1,x.s=='done'&&c.a>3?'沒問題':'');
+   b=x.s=='ask'?`<h2>哪一段最可疑？點出來。</h2>`+spotB(c,'ans')+hintB(x,c.h):x.s=='fix'?`<div class="note no"><b>答案是${spotN(f)}。</b>${f.e}</div><h2>訂正題：哪一段最可疑？</h2>${x.wrong>1?`<div class="note">再想想：${c.h}</div>`:''}`+spotB(c,'fix'):`<div class="msg"><b>${c.who}</b>${c.segs.map((s,i)=>`<p class="${i==c.a?'bad':''}">${s}</p>`).join('')}</div><div class="note ok"><b>${x.wrong?'訂正成功！':'眼力真好！'}</b>${c.e}</div>`+nextB()}
+  else if(x.kind=='check'){const ready=x.see.length>=2,N=JD[t];phone(c.who,[c.msg],-1,x.s=='done'?N[c.a]:'',[1,0,2][c.a],(x.s=='done'?[0,1,2,3]:x.see).map(i=>c.ev[i]));
+   b=(x.s=='fix'?`<div class="note no"><b>答案是「${N[f.a]}」。</b>${f.e}</div><h2>訂正題：再查一則</h2>`:x.s=='ask'?'<h2>查一查，這則訊息能相信嗎？</h2>':'')+sayB(c)+evB(c,x.s=='done'?[0,1,2,3]:x.see)+(x.s=='done'?`<div class="note ok"><b>「${N[c.a]}」，${x.wrong?'訂正成功！':'判斷正確！'}</b>${c.e}</div>`+nextB():`<p>${ready?'你的判斷是：':'至少打開兩種查證結果，才能判斷。'}</p><div class="three">${N.map((n,i)=>`<button data-a="${x.s=='fix'?'fix':'ans'}" data-v="${i}" ${ready?'':'disabled'}>${n}</button>`).join('')}</div>${x.s=='ask'?hintB(x,'四種查證結果都打開，比一比哪一種最可靠。'):x.wrong>1?'<div class="note">再想想：把四種查證結果都看完。</div>':''}`)}
+  else{phone('第 '+(g.i+1)+' 件事',[c.q]);b=bar()+mcView(x)}
+  panel(head(),b,x.kind?tip:'頭上有驚嘆號的，是需要幫忙的同學')}
+ save();if(jump)up()}
+const bar=()=>{const n=meter();return`<div class="mt">${MI[g.t].m} <b>${n}</b>${MI[g.t].u}<i><u style="width:${n/24*100}%"></u></i></div>`};
+Object.assign(A,{see(v){if(free){free.see.push(v);return draw2(0)}it().see.push(v);draw(0)},fix(v){const x=it();if(v==x.c[1].a)mend(x);else x.wrong++;draw()},ans(v){const x=it();if(v==x.c[0].a)win(x);else{lose(x);if(x.see)x.see=[]}draw()},
+ free(){free=free||{t:0,k:0,see:[],show:0};draw2()},place(v){free={t:v,k:0,see:[],show:0};draw2()},more(){free.k=(free.k+1)%10;free.see=[];free.show=0;draw2()},show(){free.show=1;free.see=[0,1,2,3];draw2(0)}});
+function draw2(jump=1){g=null;const f=free,[w,m,v,a,e]=L2[f.t][f.k%5][f.k/5|0],c={who:w,msg:m,ev:v,a,e};feel(0);phone(w,[m],-1,f.show?JD[f.t][a]:'',[1,0,2][a],f.see.map(i=>v[i]));panel('',`<h2 style="font-size:1.6rem">全班一起查</h2><p>適合投影討論：先猜一猜，再一張一張打開查證結果。</p><div class="two">${MI.map((x,i)=>`<button data-a="place" data-v="${i}" aria-pressed="${i==f.t}">${x.n}</button>`).join('')}</div>${sayB(c)}${evB(c,f.see)}${f.show?`<div class="note ok"><b>「${JD[f.t][a]}」</b>　${e}</div>`:'<button data-a="show" style="width:100%">公布答案</button>'}<button class="go" data-a="more" style="margin-top:.5rem">換一則（${f.k+1}／10）</button>`,'手機上會顯示正在查的訊息');if(jump)up()}
+function end(){const n=total(),t=g.t,k=n>=90?'查證局局長':n>=70?'查證高手':'查證新朋友',w=meter();feel(w);phone('查證局',['任務完成！','先停一停，','再查一查，','最後才分享。'],-1,n+' 分');save();
+ const T=(i,v)=>`<p><b>想一想 ${i+1}：${THINK[i][0]}</b></p><div class="three">${THINK[i][1].map((x,j)=>`<button data-a="${i?'rb':'ra'}" data-v="${j}" aria-pressed="${v===j}">${x}</button>`).join('')}</div>`;
+ panel('',`<h2 style="font-size:1.6rem">查證報告</h2><div class="num">${n}<small style="font-size:1.2rem"> 分</small></div><h2>${k}</h2><p>${MI[t].m}從 ${MI[t].s}${MI[t].u}變成 ${w}${MI[t].u}。</p><div class="note"><b>兩個任務比一比</b><br>謠言：先查清楚，再說明，不讓錯的消息傳下去。<br>可疑私訊：不給密碼和個資，馬上找大人。</div><div class="note">遇到詐騙，請大人撥打 <b>165</b> 反詐騙諮詢專線。</div>${T(0,g.ra)}${T(1,g.rb)}${g.ra!=null&&g.rb!=null?'<div class="note ok">說說看，為什麼這樣選？和同學分享你的理由。</div>':''}<div class="list"><button class="go" data-a="new" data-v="${1-t}">換「${MI[1-t].n}」</button><button data-a="new" data-v="${t}">再玩一次「${MI[t].n}」</button><button data-a="free">全班一起查</button></div>`)}
+function start(){g=null;free=null;const s=load0(),d=finished();feel(0);phone('查證局',['歡迎來到','訊息查證局！','看到訊息，','先別急著分享。']);
+ panel('',`<h2 style="font-size:1.7rem">這則訊息，能相信嗎？</h2><p>你是訊息查證局的新調查員。選一個任務：</p><div class="pick">${MI.map((m,i)=>`<button data-a="new" data-v="${i}"><b>${m.n}</b>${m.go}${d[i]!=null?`<br>最高 ${d[i]} 分`:''}</button>`).join('')}</div>${s?`<button class="go" data-a="resume">繼續上次的任務（${MI[s.t].n}）</button>`:''}<button data-a="free" style="width:100%;margin-top:.5rem">全班一起查（投影討論用）</button><p>一次大約 15～20 分鐘，滿分 100 分。答錯了可以訂正。</p>`,'用手指轉動，兩指可以放大')}
+window.T={MI,L1,L2,L3,fresh,make,meter};
+launch();
+
+</script>
+<script src="/count.js"></script>
+</body></html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地球降溫行動</title>
+<meta name="claude:search" content="國小六年級社會科 3D 互動遊戲，主題是氣候變遷與環境永續。學生選海邊村落、都市或農村，判讀氣溫與海平面圖表，分辨減緩和調適，再用有限的經費選做法，看 30 年後的碳排放和災害變化。滿分 100，另有自由調整。Interactive 3D climate mitigation and adaptation game for grade 6 social studies.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1f3329;--sky:#d3e9ee;--panel:#fffdf4;--line:#cfd9c6;--red:#c8402a;--leaf:#2e6b45;--pale:#e4ecd9}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{font-size:clamp(17px,1.4vw,28px)}
+body{margin:0;background:var(--sky);color:var(--ink);font:1rem/1.6 "Noto Sans TC",sans-serif;overflow-x:clip}
+h1,h2,.k{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;font-weight:700;margin:0;line-height:1.25}
+button{font:inherit;color:inherit;font-weight:700;min-height:46px;border:0;border-radius:.6rem;background:var(--pale);cursor:pointer;touch-action:manipulation;padding:.35rem .7rem}
+button:disabled{opacity:.4;cursor:default}
+.go{background:var(--leaf);color:#fff;width:100%;font-size:1.1rem;padding:.6rem}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,36vw,720px);height:100vh;height:100dvh}
+#stage{position:relative}#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#msg{position:absolute;inset:auto 16px 45%;text-align:center;font-weight:700}
+#bar{position:absolute;z-index:1;inset:.8rem 1rem auto;display:flex;justify-content:space-between;align-items:center;gap:.6rem;pointer-events:none}
+#bar h1{font-size:1.6rem;background:#ffffffb8;border-radius:.7rem;padding:.1rem .7rem}#bar button{pointer-events:auto;background:#ffffffc0;font-size:.9rem;white-space:nowrap}
+#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:.5rem;width:max-content;max-width:94%;background:#ffffffc8;border-radius:1rem;padding:.1rem .9rem;text-align:center;font-size:.875rem;pointer-events:none}#tip:empty{display:none}
+aside{background:var(--panel);padding:1rem 1.1rem 1.4rem;overflow-y:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.4rem}.top b{white-space:nowrap}
+.pips{display:flex;gap:.25rem}.pips i{width:.7rem;height:.7rem;border-radius:50%;background:#dfe5d4}.pips .y{background:var(--leaf)}.pips .n{background:#e2a23b}.pips .now{outline:2px solid var(--ink);outline-offset:1px}
+h2{font-size:1.35rem;margin:.35rem 0}p{margin:.4rem 0}
+.list{display:grid;gap:.45rem;margin:.6rem 0}.list button{text-align:start;padding:.45rem .8rem}.list small{display:block;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:.6rem 0}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.6rem 0}
+[aria-pressed=true]{background:var(--ink);color:#fff}
+.hint{background:none;text-decoration:underline;padding:.2rem 0;font-weight:400}
+.note{background:#fdf0c4;border-radius:.6rem;padding:.55rem .8rem;margin:.5rem 0}.ok{background:#dcefd8}.no{background:#fbe3d6}
+.say{background:#fff;border:2px solid var(--ink);border-radius:1rem 1rem 1rem .2rem;padding:.5rem .9rem;font-size:1.06rem;margin:.4rem 0}
+.num{font-size:4rem;line-height:1;font-weight:700;color:var(--red)}
+.steps{padding-inline-start:1.3rem;margin:.5rem 0 1rem}
+.pick{display:grid;gap:.6rem;margin:.8rem 0}.pick button{padding:.7rem .9rem;text-align:start;font-weight:400;font-size:.95rem;line-height:1.45}.pick b{display:block;font-family:"LXGW WenKai TC",sans-serif;font-size:1.3rem}
+footer{font-size:.8125rem;margin-top:1rem;border-top:1px solid var(--line);padding-top:.5rem}a{color:inherit}
+@media(max-width:900px){html{font-size:clamp(16px,2.3vw,20px)}main{display:block;height:auto}#stage{height:38vh;height:38svh;min-height:240px;position:sticky;top:0;z-index:2;background:var(--sky)}aside{overflow:visible;min-height:62svh}#bar{inset:.4rem .7rem auto}#bar h1{font-size:1.3rem}}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red);touch-action:pan-y}
+.yr{display:flex;justify-content:space-between;font-weight:700;margin-top:.4rem}
+.ch{background:#eef2e2;border-radius:.6rem;padding:.3rem .5rem .1rem;margin:.4rem 0}.ch b{font-size:.95rem}.ch svg{display:block;width:100%}
+.act{display:grid;gap:.45rem;margin:.6rem 0}.act button{text-align:start;font-weight:400;font-size:.92rem;line-height:1.45;padding:.45rem .8rem}.act b{font-size:1.05rem;display:block}.act span{display:block}
+.nowb{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;text-align:center;margin:.3rem 0}.nowb div{background:var(--pale);border-radius:.5rem;font-size:.85rem;padding:.25rem .1rem;line-height:1.4}.nowb b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}.ch small{display:block;font-size:.72rem;line-height:1.4;padding-bottom:.25rem}.nowb{grid-template-columns:repeat(2,1fr)}.fine{font-size:.8rem;margin:.2rem 0}
+.act em{font-style:normal;color:#b07a00;margin-inline-start:.4rem;letter-spacing:.05em}.act [aria-pressed=true] em{color:#ffe27a}.act p{margin:.2rem 0 0}.purse{position:sticky;top:-1rem;background:var(--panel);padding:.3rem 0;font-weight:700;z-index:1}.purse b{color:#b07a00;letter-spacing:.08em;font-size:1.2rem}.purse i{color:#d9d6c6;font-style:normal}@media(max-width:900px){.purse{top:38svh}}
+</style></head><body>
+<main><div id="stage"><div id="bar"><h1>地球降溫行動</h1><button id="home" hidden>回首頁</button></div>
+<div id="msg" role="status">載入中…</div><div id="tip"></div></div>
+<aside><div id="top"></div><div id="q" aria-live="polite"></div>
+<footer>由 Zeiyen 老師製作・<a href="../island/">⛵ 時光社會島</a>｜六年級社會「氣候變遷與環境永續」，各版本通用<br>第一關的圖表數字來自中央氣象署和《國家氣候變遷科學報告 2024》；三個地方和第三關的數字是虛構的。 3D 模型改自 <a href="https://kenney.nl">Kenney</a>（CC0），使用 three.js。</footer></aside></main>
+<script>setTimeout(()=>{if(!window.ready)msg.textContent='還沒載入完成，請檢查網路後重新整理。'},15000)</script>
+<script src="kit.js"></script>
+<script type="module">
+import * as THREE from './lib/three.module.js';
+import {OrbitControls} from './lib/OrbitControls.js';
+const $=i=>document.getElementById(i),rint=n=>Math.random()*n|0,one=a=>a[rint(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rint(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---------- 3D 共用 ---------- */
+let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('msg').textContent='這台裝置無法顯示 3D 畫面，請換瀏覽器試試。';window.ready=1;throw e}
+R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;$('stage').prepend(R.domElement);
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.5,200),oc=new OrbitControls(cam,R.domElement);oc.enablePan=false;oc.maxPolarAngle=1.4;
+S.add(new THREE.HemisphereLight(0xffffff,0x9a8a60,1.9));const sun=new THREE.DirectionalLight(0xfff1d0,2.4);sun.position.set(-10,18,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,far:50});S.add(sun);
+const VC=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9}),bin=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),G3={};
+for(const k in KIT){const[p,n,q,x,sc]=KIT[k],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(bin(p,Int16Array),v=>v/2000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(bin(n,Int8Array),v=>v/127),3));const u=bin(q,Uint8Array),o=new Float32Array(u.length),C=new THREE.Color();for(let j=0;j<u.length;j+=3)C.setRGB(u[j]/255,u[j+1]/255,u[j+2]/255,THREE.SRGBColorSpace).toArray(o,j);g.setAttribute('color',new THREE.BufferAttribute(o,3));g.setIndex(new THREE.BufferAttribute(bin(x,Uint16Array),1));G3[k]=g}
+// 把很多形狀合成一個，畫面才會順：[形狀或模型代號, 顏色(null=用模型自己的), 位置, 縮放, 旋轉]
+function mk(L){const P=[],N=[],C=[];for(let[g,c,p=[0,0,0],s=[1,1,1],r=[0,0,0]]of L){if(typeof g=='string')g=G3[g];if(typeof s=='number')s=[s,s,s];g=g.index?g.toNonIndexed():g.clone();g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p),new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)),new THREE.Vector3(...s)));const n=g.attributes.position.count,q=c==null?null:new THREE.Color(c),A=(D,a)=>{for(let i=0;i<a.length;i++)D.push(a[i])};A(P,g.attributes.position.array);A(N,g.attributes.normal.array);if(q)for(let i=0;i<n;i++)C.push(q.r,q.g,q.b);else A(C,g.attributes.color.array)}const g=new THREE.BufferGeometry();[['position',P],['normal',N],['color',C]].forEach(([k,a])=>g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(a),3)));return g}
+const move=(L,x,y,z)=>L.map(([g,c,p=[0,0,0],s,r])=>[g,c,[p[0]+x,p[1]+y,p[2]+z],s,r]);
+const bx=()=>new THREE.BoxGeometry(1,1,1),cy=(a=.5,b=.5,h=1,n=18)=>new THREE.CylinderGeometry(a,b,h,n),sp=()=>new THREE.SphereGeometry(.5,18,12),cn=(n=4)=>new THREE.ConeGeometry(.7071,1,n);
+const B=(c,x,y,z,w,h,d,ry=0)=>[bx(),c,[x,y,z],[w,h,d],[0,ry,0]]; // 方塊
+// 三角屋頂：寬 w、高 h、深 d，屋脊沿 x
+const RF=(c,x,y,z,w,h,d)=>{const s=new THREE.Shape();s.moveTo(-.5,0);s.lineTo(.5,0);s.lineTo(0,1);const g=new THREE.ExtrudeGeometry(s,{depth:1,bevelEnabled:false});g.translate(0,0,-.5);g.rotateY(Math.PI/2);return[g,c,[x,y,z],[w,h,d]]};
+const TR=(x,z,s=1,c=0x3f8a45)=>[[cy(.07,.1,.5,8),0x7d4a2c,[x,.25*s,z],s],[sp(),c,[x,.85*s,z],[.85*s,.9*s,.85*s]],[sp(),c+0x0a0d08,[x+.2*s,.68*s,z+.1*s],[.5*s,.5*s,.5*s]]];
+const add=(p,L,x=0,y=0,z=0,r=0)=>{const o=new THREE.Mesh(Array.isArray(L)?mk(L):L,VC);o.castShadow=o.receiveShadow=true;o.position.set(x,y,z);o.rotation.y=r;p.add(o);return o};
+function sign(t,o={}){const c=document.createElement('canvas'),x=c.getContext('2d'),F='700 44px "Noto Sans TC",sans-serif';x.font=F;const w=Math.ceil(x.measureText(t).width)+44;c.width=w;c.height=76;x.fillStyle=o.bg||'#fffdf4';x.strokeStyle='#1f3329';x.lineWidth=5;x.beginPath();x.roundRect(3,3,w-6,70,18);x.fill();x.stroke();x.fillStyle=o.fg||'#1f3329';x.font=F;x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,41);const m=new THREE.CanvasTexture(c);m.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:m,depthTest:false}));s.renderOrder=9;const k=(o.s||.6)/76;s.scale.set(w*k,76*k,1);return s}
+const kidL=(shirt,hair=0x3b2a20)=>[[new THREE.ConeGeometry(.19,.5,14),shirt,[0,.25,0]],[sp(),0xf1c9a0,[0,.58,0],.3],[new THREE.SphereGeometry(.16,16,8,0,7,0,1.45),hair,[0,.6,0]],[sp(),0x222222,[-.05,.58,.14],[.03,.035,.02]],[sp(),0x222222,[.05,.58,.14],[.03,.035,.02]]];
+const clear=p=>{while(p.children.length){const o=p.children[0];p.remove(o);if(o.geometry&&!o.isSprite)o.geometry.dispose();if(o.isSprite){o.material.map.dispose();o.material.dispose()}}};
+let fit=1.35,baseFov=30;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;R.setSize(w,h,false);cam.aspect=w/h;const a=w/h;cam.fov=Math.min(75,a<fit?2*Math.atan(Math.tan(baseFov*Math.PI/360)*fit/a)*180/Math.PI:baseFov);if(h<430)cam.setViewOffset(w,h,0,-22,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
+let last=0,tick=()=>{};function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;tick(dt,t);R.render(S,cam);requestAnimationFrame(loop)}
+let dn=null,tapFn=null,tapRoot=null;const rc=new THREE.Raycaster();R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);R.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>8||!tapFn||!tapRoot)return;const b=R.domElement.getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);for(const h of rc.intersectObjects(tapRoot.children,true)){let o=h.object;while(o&&o.userData.i==null)o=o.parent;if(o){tapFn(o.userData.i);return}}});
+/* ---------- 問答共用 ---------- */
+let g=null,free=null;const HC=2;
+const blank=x=>({s:'ask',hint:0,got:0,wrong:0,...x});
+const Q=(q,right,wrong,e,h,x={})=>{const o=shuf([right,...wrong]);return{q,o,a:o.indexOf(right),e,h,...x}}; // 選項打散
+const QN=(q,right,cand,u,e,h,x={})=>{const s=new Set([right]);for(const c of shuf(cand))if(s.size<4&&c>0)s.add(c);let k=1;const st=Math.abs(cand[0]-right)||1;while(s.size<4)s.add(right+st*(++k));const o=[...s].sort((a,b)=>a-b);return{q,o:o.map(v=>v.toLocaleString('en-US')+u),a:o.indexOf(right),e,h,...x}};
+const quo=s=>s[0]=='「'?s:`「${s}」`;const it=()=>g.items[g.lv][g.i],total=()=>g.items.flat().reduce((a,x)=>a+x.got,0);
+const head=()=>`<div class="top"><b>${LV[g.lv]}</b><div class="pips">${g.items[g.lv].map((q,i)=>`<i class="${q.s=='done'?(q.wrong?'n':'y'):''} ${i==g.i?'now':''}"></i>`).join('')}</div><b>${total()} 分</b></div>`;
+const btns=(a,ops,c='list')=>`<div class="${c}">${ops.map(([v,t])=>`<button data-a="${a}" data-v="${v}">${t}</button>`).join('')}</div>`;
+const hintB=(x,h)=>x.hint?`<div class="note">提示：${h}</div>`:`<button class="hint" data-a="hint">看提示（少 ${HC} 分）</button>`;
+const nextB=()=>`<button class="go" data-a="next">${g.i<g.items[g.lv].length-1?'下一題':g.lv<2?'下一關':'看結果'}</button>`;
+const full=()=>{const p=PT[g.lv];return Array.isArray(p)?p[g.i]:p};
+function mcView(x,pic=()=>''){const c=x.c[0],f=x.c[1],w=c.o.every(t=>t.length<=9)?'two':'list';
+ if(x.s=='ask')return pic(c)+`<h2>${c.q}</h2>`+btns('ans',c.o.map((t,i)=>[i,t]),w)+hintB(x,c.h);
+ if(x.s=='fix')return`<div class="note no"><b>答案是${quo(c.o[c.a])}。</b>${c.e}</div>`+pic(f)+`<h2>訂正題：${f.q}</h2>${x.wrong>1?`<div class="note">再想想：${f.h}</div>`:''}`+btns('fix',f.o.map((t,i)=>[i,t]),f.o.every(t=>t.length<=9)?'two':'list');
+ return pic(x.wrong?f:c)+`<div class="note ok"><b>${x.wrong?'訂正成功！':'答對了！'}</b>${x.wrong?f.e:c.e}</div>`+nextB()}
+const win=x=>{x.got=full()-(x.hint?HC:0);x.s='done'},lose=x=>{x.wrong=1;x.s='fix'},mend=x=>{x.got=BACK[g.lv];x.s='done'};
+function panel(t,q,tip=''){$('top').innerHTML=t;$('q').innerHTML=q;$('tip').textContent=tip;$('home').hidden=!g&&!free}
+const save=()=>{try{g?localStorage.setItem(KEY,JSON.stringify(g)):localStorage.removeItem(KEY)}catch(e){}},load0=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return d&&d.items?d:null}catch(e){return null}};
+const finished=()=>{try{return JSON.parse(localStorage.getItem(KEY+'-done'))||{}}catch(e){return{}}},finish=(t,s)=>{try{const d=finished();d[t]=Math.max(d[t]||0,s);localStorage.setItem(KEY+'-done',JSON.stringify(d))}catch(e){}};
+const A={ans(v){const x=it();v==x.c[0].a?win(x):lose(x);draw()},fix(v){const x=it();v==x.c[1].a?mend(x):x.wrong++;draw()},hint(){it().hint=1;draw(0)},
+ next(){if(g.i<g.items[g.lv].length-1)g.i++;else if(g.lv<2){g.lv++;g.i=0;g.view='intro'}else{g.view='end';finish(g.t,total())}draw()},play(){g.view='play';if(!g.items[g.lv].length)g.items[g.lv]=make(g.lv);draw()},
+ new(v){free=null;g=fresh(v);draw()},resume(){g=load0();draw()},start(){start()},ra(v){g.ra=v;draw(0)},rb(v){g.rb=v;draw(0)}};
+document.querySelector('aside').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v==null?undefined:+b.dataset.v,b.dataset.k)});
+$('home').onclick=()=>{save();start()};
+const up=()=>{const a=document.querySelector('aside');a.scrollTop=0;if(innerWidth<=900&&scrollY>0)scrollTo(0,0)};
+function boot(d){new ResizeObserver(size).observe($('stage'));size();start();if(d&&d.g){g=d.g;draw()}$('msg').remove();window.ready=1;window.peek=()=>g;requestAnimationFrame(loop)}
+function launch(){const hot=window.claude?.hot;hot?.snapshot?.(()=>({g}));document.fonts?.load('700 44px "Noto Sans TC"','小鎮').catch(()=>{}).then(()=>refreshSigns());hot?.ready?hot.ready(boot):boot(hot?.data)}
+
+const hill=(x,z,r,h,c)=>[new THREE.SphereGeometry(1,20,10,0,7,0,1.57),c,[x,-.05,z],[r,h,r]],pine=(x,y,z,k=1)=>[[cy(.06,.08,.35,6),0x7d4a2c,[x,y+.15,z]],[cn(8),0x2f7a4a,[x,y+.65*k,z],[.62*k,.9*k,.62*k]],[cn(8),0x3b8c57,[x,y+1.05*k,z],[.46*k,.7*k,.46*k]]];
+const farmH=(x,z,w=1.7)=>[B(0xc9b98f,x,.04,z,w+.5,.08,1.7),B(0xf1e6cf,x,.42,z-.3,w,.7,.8),RF(0xa8452f,x,.77,z-.3,w+.25,.42,1.05),B(0xf1e6cf,x-w/2+.2,.33,z+.35,.45,.5,.75),B(0xf1e6cf,x+w/2-.2,.33,z+.35,.45,.5,.75),[bx(),0xa8452f,[x-w/2+.2,.62,z+.35],[.55,.1,.85]],[bx(),0xa8452f,[x+w/2-.2,.62,z+.35],[.55,.1,.85]],B(0x7d4a2c,x,.32,z+.11,.3,.5,.03)];
+const cow=(x,z)=>[B(0xffffff,x,.32,z,.5,.28,.26),B(0x333333,x+.08,.36,z,.2,.22,.27),B(0xffffff,x+.32,.44,z,.18,.2,.2),...[[-.18,-.08],[.18,-.08],[-.18,.08],[.18,.08]].map(([a,b])=>B(0x444444,x+a,.1,z+b,.06,.2,.06))];
+const win3=(x,y,z,n,dx=.4)=>[...Array(n).keys()].map(i=>B(0x9fd0e6,x+(i-(n-1)/2)*dx,y,z,.24,.24,.03));
+const people=(xs,c=[0xf2b530,0x57a9d8,0xe8553d])=>xs.flatMap(([x,z],i)=>move(kidL(c[i%3]),x,.08,z));
+const clearDeep=p=>{p.children.slice().forEach(o=>{clear(o);p.remove(o)})};
+/* ===== 題庫：老師可以直接改這一段文字 ===== */
+const MI=[{n:'海邊村落',go:'海平面慢慢上升，大浪和大雨一來，靠海的房子就會淹水。',goal:'讓淹水的房子變少，也減少碳排放',bad:'淹水的房子',u:' 戶',s:[40,15]},
+ {n:'都市',go:'夏天越來越熱，水泥和柏油又會吸熱，中暑就醫的人變多了。',goal:'讓中暑的人變少，也減少碳排放',bad:'中暑就醫的人',u:' 人',s:[60,18]},
+ {n:'農村',go:'該下雨的時候不下雨，稻田缺水，稻米的收成越來越少。',goal:'讓稻米的損失變少，也減少碳排放',bad:'損失的稻米',u:' 公噸',s:[50,16]}];
+const SRC1='資料來源：中央氣象署（11 個平地氣象站平均）',SRC2='資料來源：《國家氣候變遷科學報告 2024》（國科會、環境部）';
+// 圖表：[標題, 單位, 橫軸, 數值, 顏色, 出處]
+const FIG={temp:['臺灣的年平均氣溫','℃',['1991～2020','2022','2023','2024','2025'],[23.9,24.1,24.3,24.6,24.2],'#c8402a',SRC1+'。「1991～2020」是 30 年的平均。'],
+ hot:['全球升溫後，臺灣每年「高於 36℃」的日子會多幾天（推估）','天',['升 1.5℃','升 2℃','升 3℃','升 4℃'],[5.4,10.6,28,54.5],'#e0862a',SRC2],
+ sea:['全球升溫後，臺灣周圍的海平面會上升多少（推估）','公分',['升 1.5℃','升 2℃'],[20,34.5],'#2b6c9e',SRC2],
+ rate:['海平面每年上升多少（1993～2015 年）','毫米',['臺灣周圍','全球平均'],[2.2,3.2],'#2b6c9e',SRC2],
+ rice:['臺灣的農作物產量會減少多少（推估）','%',['稻米 世紀中','稻米 世紀末','玉米 世紀中','玉米 世紀末'],[13,18,10,17],'#8a7a1f',SRC2]};
+// 第一關：[正題, 訂正題]，題目是 [問題, 正確答案, 其他選項, 解析, 提示, 圖表]
+const L1=[[
+ [['看圖表，全球升溫 2℃ 時，臺灣周圍的海平面大約會上升多少？','34.5 公分',['20 公分','2 公分','54.5 公分'],'「升 2℃」那一條是 34.5 公分。','找到「升 2℃」那一條，看上面的數字。','sea'],['看圖表，全球升溫 1.5℃ 時，臺灣周圍的海平面大約會上升多少？','20 公分',['34.5 公分','1.5 公分','10.5 公分'],'「升 1.5℃」那一條是 20 公分。','找到「升 1.5℃」那一條。','sea']],
+ [['看圖表，哪一句話是正確的？','兩個地方的海平面都在上升',['只有臺灣周圍在上升','臺灣周圍上升得比全球快','海平面沒有任何改變'],'臺灣周圍每年上升 2.2 毫米，全球平均是 3.2 毫米，都在上升。','兩條長條的數字都大於 0。','rate'],['臺灣周圍的海平面每年上升 2.2 毫米，10 年大約上升多少？','22 毫米',['2.2 毫米','12.2 毫米','220 毫米'],'2.2 乘以 10，等於 22 毫米，大約是 2 公分。','每年都上升一樣多，10 年要乘以 10。','rate']],
+ [['地球變暖，海平面為什麼會上升？','冰河融化，海水受熱膨脹',['魚變多，把海水擠高','下雨變少，海水變鹹','船變多，把海水推高'],'陸地上的冰融化流進海裡，海水變暖後體積也會變大。','想一想，冰和水遇到熱會怎麼樣？'],['哪一種冰融化後，會讓海平面上升比較多？','陸地上的冰河',['冰箱裡的冰塊','漂在海上的浮冰','飲料杯裡的冰塊'],'陸地上的冰融化後，水會流進海裡，海水就變多了。漂在海上的冰本來就在海裡，影響很小。','哪一種冰本來不在海裡？']],
+ [['下面哪一個是地球變暖的主要「原因」？','燃燒大量的煤炭和石油',['海邊的房子常常淹水','夏天變得越來越長','珊瑚因為太熱而白化'],'燒煤炭、石油和天然氣會排出二氧化碳，讓地球留住更多熱。其他三個是影響。','原因在前面發生，影響在後面出現。'],['下面哪一個是地球變暖帶來的「影響」？','海邊低窪的地方更容易淹水',['發電廠燃燒大量的煤炭','很多汽車在路上排出廢氣','把整片森林砍掉蓋工廠'],'淹水變多是影響。其他三個會增加二氧化碳，是原因。','哪一個是變暖以後才發生的？']],
+ [['海平面上升，海水流進地下水，對海邊居民有什麼影響？','地下水變鹹，不能灌溉',['地下水變甜，更好喝','水井裡會長出珊瑚','農田的收成會變多'],'海水滲進地下，水會變鹹，農作物不能用。','海水是什麼味道？'],['下面哪一種地方，最先受到海平面上升的影響？','低窪的沿海地區',['高山上的村落','離海很遠的盆地','山腰上的茶園'],'越低、離海越近的地方，越容易受影響。','海水會先流到哪裡？']]
+],[
+ [['看圖表，哪一年的平均氣溫最高？','2024 年',['2022 年','2023 年','2025 年'],'2024 年是 24.6℃，是圖表中最高的。','比一比，哪一條最長？','temp'],['看圖表，2024 年比「1991～2020」的平均高了幾度？','0.7℃',['0.2℃','24.6℃','1.7℃'],'24.6 減 23.9，等於 0.7。','用 2024 年的數字，減掉第一條的數字。','temp']],
+ [['看圖表，全球升溫越多，臺灣很熱的日子會怎麼樣？','越來越多',['越來越少','都沒有改變','先變多再變少'],'從 5.4 天增加到 54.5 天，越來越多。','從左邊看到右邊，長條怎麼變？','hot'],['看圖表，升溫 4℃ 比升溫 2℃，每年多了幾天「高於 36℃」的日子？','43.9 天',['10.6 天','54.5 天','65.1 天'],'54.5 減 10.6，等於 43.9 天。','用「升 4℃」的數字，減掉「升 2℃」的數字。','hot']],
+ [['夏天時，都市常常比旁邊的郊區熱，主要是為什麼？','水泥和柏油吸熱，綠地又少',['都市離太陽比較近','都市的雨下得比較多','都市的人都住在高樓'],'水泥和柏油會吸熱，樹木少就不容易降溫，這叫做熱島效應。','想一想，中午的馬路和草地，哪一個比較燙？'],['下面哪一個做法，最能幫都市的街道降溫？','種樹，增加綠地',['把草地改成停車場','多鋪黑色的柏油路','讓更多汽車開進市區'],'樹木可以遮陰，也能帶走熱氣。','哪一個做法會增加樹蔭？']],
+ [['下面哪一個是地球變暖的主要「原因」？','汽機車和工廠燃燒燃料',['中暑就醫的人越來越多','冬天的天數越來越短','都市的夜晚也變得很熱'],'燒燃料會排出二氧化碳，讓地球留住更多熱。其他三個是影響。','原因在前面發生，影響在後面出現。'],['下面哪一個是地球變暖帶來的「影響」？','熱到不能在戶外上體育課',['用煤炭發電','每個人都自己開車上班','丟掉很多吃不完的食物'],'天氣太熱是影響。其他三個會增加溫室氣體，是原因。','哪一個是變熱以後才發生的？']],
+ [['天氣很熱時，下面哪一種人最需要特別注意？','長輩、幼兒和戶外工作的人',['整天在冷氣房上班的大人','住在涼爽高山上的居民','傍晚才出門散步的大人'],'長輩和幼兒比較不會調節體溫，戶外工作的人曬太陽的時間長。','誰的身體比較怕熱？誰一直在太陽下？'],['有人在太陽下頭暈、皮膚很燙，應該先怎麼做？','移到陰涼處降溫，並找大人幫忙',['請他繼續運動，流汗降溫','讓他坐在原地，等他自己好','幫他多穿外套，避免感冒'],'先離開高溫的地方、幫身體降溫，並趕快找大人；情況嚴重要打 119。','要讓他變涼，還是變熱？']]
+],[
+ [['看圖表，到了世紀末，稻米的產量大約會減少多少？','18%',['13%','10%','17%'],'「稻米 世紀末」那一條是 18%。','先找「稻米」，再找「世紀末」。','rice'],['看圖表，到了世紀末，玉米的產量大約會減少多少？','17%',['10%','18%','13%'],'「玉米 世紀末」那一條是 17%。','先找「玉米」，再找「世紀末」。','rice']],
+ [['看圖表，哪一句話是正確的？','兩種作物到世紀末都減少更多',['只有玉米會減少','稻米的產量會增加','到世紀末就恢復正常'],'稻米從 13% 變成 18%，玉米從 10% 變成 17%，都減少更多。','同一種作物，比一比前後兩條。','rice'],['看圖表，稻米從世紀中到世紀末，又多減少了幾 %？','5%',['13%','18%','31%'],'18 減 13，等於 5。','用世紀末的數字，減掉世紀中的數字。','rice']],
+ [['科學報告推估，未來的臺灣「乾的時候更乾，溼的時候更溼」。農民會遇到什麼困難？','缺水和淹水都可能更嚴重',['每個月的雨都一樣多','再也不需要灌溉','水庫一年四季都是滿的'],'乾季雨更少，溼季雨更大，農民要面對缺水，也要面對淹水。','更乾會怎麼樣？更溼會怎麼樣？'],['乾季的雨越來越少，水庫的水會怎麼樣？','水量減少，可能要限制用水',['水量變多，會滿出來','水會變成海水','水量不會受到影響'],'雨下得少，水庫就存不到水，農業和生活用水都會受影響。','水庫的水從哪裡來？']],
+ [['下面哪一個會排放「溫室氣體」，讓地球變暖？','很多牛打嗝，排出甲烷',['稻米的收成越來越少','果樹比以前提早開花','田裡的水很快就乾掉'],'甲烷也是溫室氣體。其他三個是影響。','哪一個是在排出氣體？'],['下面哪一個是地球變暖帶來的「影響」？','果樹開花的時間亂掉了',['用石油當燃料的農機','工廠製造大量化學肥料','燃燒稻草'],'氣溫改變，植物開花的時間也會改變。其他三個會排放溫室氣體。','哪一個是變暖以後才發生的？']],
+ [['農村的收成變少，都市的人會受到什麼影響？','食物可能變貴，或買不到',['食物會變得更便宜','都市的雨會變多','完全不會受到影響'],'農村和都市互相依靠，收成少，食物的價錢就可能上漲。','都市的食物從哪裡來？'],['為什麼氣候變遷是全世界的問題？','空氣會流動，影響每個地方',['只有一個國家在排碳','只有海邊的國家會變熱','每個國家的天氣都一樣'],'溫室氣體會散布到整個地球，所以需要大家一起減少排放。','二氧化碳會停在一個國家裡嗎？']]
+]];
+// 第二關：0 減緩　1 調適　2 兩種都是　3 都不是。每題是 [做法, 種類, 解析]
+const KIND=['減緩','調適','兩種都是','都不是'];
+const L2=[[
+ [['用太陽能板發電，少用煤炭',0,'減少燒煤炭，就能減少二氧化碳，是減緩。'],['漁船改用比較省油的引擎',0,'少燒油就少排碳，是減緩。']],
+ [['把海堤加高，擋住更大的浪',1,'大浪和海平面上升已經發生，加高海堤是適應改變。'],['把容易淹水的房子墊高',1,'先做好準備，減少淹水的損失，是調適。']],
+ [['在海邊種防風林，擋風又吸收二氧化碳',2,'吸收二氧化碳是減緩，擋風是調適，兩種都是。'],['保護紅樹林，讓它吸碳，也減弱風浪',2,'吸碳是減緩，減弱風浪是調適，兩種都是。']],
+ [['裝設淹水警報，提早通知居民離開',1,'讓居民提早準備，減少受傷，是調適。'],['畫出淹水地圖，知道哪裡比較危險',1,'先知道哪裡危險，就能早一點準備，是調適。']],
+ [['在海邊放很多煙火，吸引遊客',3,'放煙火沒有減碳，也沒有幫忙適應氣候變遷。'],['把海邊的房子都漆成藍色',3,'換顏色只是改變外觀，和減碳、適應都沒有關係。']]
+],[
+ [['多搭捷運和公車，少開汽車',0,'少燒汽油，就能減少二氧化碳，是減緩。'],['短程走路或騎自行車',0,'不用燒油，就不會排碳，是減緩。']],
+ [['天氣太熱時，開放圖書館讓長輩吹冷氣',1,'幫助怕熱的人度過高溫，是調適。'],['高溫的日子，把體育課改到清晨',1,'改變時間來避開高溫，是調適。']],
+ [['在屋頂種植物，讓房子變涼，也少開冷氣',2,'房子變涼是調適，少用電是減緩，兩種都是。'],['種很多行道樹，遮陰又吸收二氧化碳',2,'遮陰是調適，吸收二氧化碳是減緩，兩種都是。']],
+ [['把家裡的燈泡換成省電的',0,'少用電，發電時排的碳就變少，是減緩。'],['把食物吃完，減少廚餘',0,'種植、運送和處理食物都會排碳，不浪費就能減碳，是減緩。']],
+ [['在馬路旁邊多裝幾個廣告看板',3,'廣告看板沒有減碳，也沒有幫忙適應高溫。'],['每年都換一支新手機',3,'製造手機會排碳，常常換新的反而增加排放。']]
+],[
+ [['用豬糞產生的沼氣發電',0,'沼氣裡有甲烷，收集起來發電，可以減少溫室氣體，是減緩。'],['少用化學肥料，改用堆肥',0,'製造和使用化學肥料會排放溫室氣體，少用就是減緩。']],
+ [['蓋蓄水池，把雨季的水存起來',1,'先存水，乾季就有水可以用，是調適。'],['改種比較耐旱的作物',1,'選擇適合新環境的作物，是調適。']],
+ [['在田邊種樹，吸碳又替牛隻遮陰',2,'吸碳是減緩，遮陰是調適，兩種都是。'],['在田裡鋪稻草，土不容易乾，也不用燒稻草',2,'土壤保溼是調適，不燒稻草是減緩，兩種都是。']],
+ [['用滴灌的方法，一滴一滴慢慢澆水',1,'水不夠時，還是能照顧作物，是調適。'],['替農作物買天災保險',1,'先做準備，受災時損失比較小，是調適。']],
+ [['把稻田的田埂改成彎彎的形狀拍照',3,'只是為了好看，沒有減碳，也沒有幫忙適應。'],['把農舍的門換成紅色',3,'換顏色和減碳、適應都沒有關係。']]
+]];
+// 第三關：t=0 減緩　1 調適；co=經費；c=每 6 年的碳排放變化；a=減少的災害；slow=要比較久才有效果
+const ACT=[[
+ {k:'solar',n:'屋頂太陽能板',t:0,co:2,c:-10,a:0,up:'用陽光發電，減少碳排放',dn:'晚上和陰天發電比較少'},
+ {k:'ebus',n:'電動公車',t:0,co:2,c:-9,a:0,up:'少開汽機車，減少碳排放',dn:'要花錢買車，等車也要時間'},
+ {k:'save',n:'全村節電',t:0,co:1,c:-4,a:0,up:'花費少，馬上就能開始',dn:'需要每個人長期配合'},
+ {k:'wall',n:'加高海堤',t:1,co:3,c:1,a:46,up:'擋住大浪和海水',dn:'花費高，也會改變海岸'},
+ {k:'raise',n:'墊高房子',t:1,co:2,c:0,a:27,up:'就算淹水，家裡也比較安全',dn:'一間一間施工，要花很多時間'},
+ {k:'wood',n:'種防風林',t:1,co:1,c:-2,a:16,slow:1,up:'減弱風浪，也會吸收二氧化碳',dn:'要很多年才會長大'}],[
+ {k:'bldg',n:'節能建築',t:0,co:2,c:-10,a:0,up:'少用電，減少碳排放',dn:'改建舊大樓要花不少錢'},
+ {k:'mrt',n:'大眾運輸',t:0,co:2,c:-9,a:0,up:'少開車，減少碳排放',dn:'要蓋車站，施工時會塞車'},
+ {k:'waste',n:'減少廚餘',t:0,co:1,c:-4,a:0,up:'不浪費食物，花費也少',dn:'需要每個人長期配合'},
+ {k:'roof',n:'屋頂花園',t:1,co:3,c:-3,a:44,up:'房子變涼，也少開冷氣',dn:'花費高，還要常常照顧'},
+ {k:'cool',n:'涼爽休息站',t:1,co:1,c:1,a:17,up:'長輩和工人有地方避暑',dn:'只能照顧住在附近的人'},
+ {k:'tree',n:'行道樹',t:1,co:2,c:-2,a:30,slow:1,up:'街道有樹蔭，也會吸收二氧化碳',dn:'要很多年才會長大'}],[
+ {k:'gas',n:'沼氣發電',t:0,co:3,c:-14,a:0,up:'收集豬糞的甲烷來發電',dn:'設備很貴，要有人維護'},
+ {k:'solar',n:'屋頂太陽能板',t:0,co:2,c:-9,a:0,up:'用陽光發電，減少碳排放',dn:'晚上和陰天發電比較少'},
+ {k:'comp',n:'改用堆肥',t:0,co:1,c:-4,a:0,up:'少用化學肥料，減少排放',dn:'製作堆肥要花時間和力氣'},
+ {k:'pond',n:'蓄水池',t:1,co:2,c:1,a:28,up:'存下雨水，乾季也有水',dn:'要用掉一塊土地'},
+ {k:'drip',n:'滴灌設備',t:1,co:2,c:0,a:26,up:'省水，作物也長得好',dn:'管線容易塞住，要常檢查'},
+ {k:'crop',n:'耐旱作物',t:1,co:1,c:0,a:16,up:'雨少的時候也能收成',dn:'要重新學習怎麼種'}]];
+const MONEY=6;
+const THINK=[['你選做法時，最先考慮什麼？',['減少碳排放','減少災害','花的錢']],['你自己最願意做哪一件事？',['節約用電','少開車多走路','不浪費食物']]];
+/* ===== 題庫結束 ===== */
+const YR=['現在','6 年後','12 年後','18 年後','24 年後','30 年後'],CO=['#5b6670','#c8402a'],LB=t=>['碳排放',MI[t].bad],UN=t=>[' 百噸',MI[t].u];
+// 模擬：假設其他地方也一起行動。碳排放越多，災害增加得越快；調適可以馬上減少災害，但擋不住一直增加的災害
+function sim(t,picks){const P=picks.map(i=>ACT[t][i]),[d0,g0]=MI[t].s;let c=100,h=d0;const o=[[c,d0]];for(let k=1;k<=5;k++){c=Math.max(10,c+3+P.reduce((s,p)=>s+p.c,0));h+=g0*Math.pow(c/100,1.3);const a=P.reduce((s,p)=>s+p.a*Math.min(1,k/(p.slow?4:2)),0);o.push([c,Math.max(5,Math.round(h-a))])}return o}
+const cost=(t,p)=>p.reduce((s,i)=>s+ACT[t][i].co,0);
+/* ---------- 3D ---------- */
+const land=new THREE.Group(),spec=new THREE.Group(),life=new THREE.Group(),smoke=new THREE.Group();S.add(land,spec,life,smoke);
+cam.position.set(0,16,18.5);oc.target.set(0,.3,.7);oc.minDistance=7;oc.maxDistance=40;fit=1.3;oc.update();
+const SLOT=[[[-6,-1.1],[-2.4,-1.1],[1.3,-1.1],[5,-1.1]],[[-6,3.6],[-2,3.6],[2,3.6],[6,3.6]],[[-6,3.9],[-2,3.9],[2,3.9],[6,3.9]]],CH=[[[7.2,2.7,-4.5]],[[-7.4,3.2,-4.2],[7.4,3.2,-4.2]],[[7.6,2.6,-3]]];
+let where=-1,sea=null,plots=[],movers=[];const SM=new THREE.MeshStandardMaterial({color:0x6d747a,transparent:true,opacity:.62,roughness:1}),SG=new THREE.SphereGeometry(.42,12,8);
+const chim=(x,z,h=2.4)=>[[cy(.24,.32,h),0xb5674a,[x,h/2,z]],[cy(.26,.26,.22),0xf4efe2,[x,h-.25,z]]];
+function scene(t){if(where===t)return;where=t;clearDeep(land);clear(life);sea=null;plots=[];movers=[];const L=[];
+ if(t==0){L.push(B(0xd8c290,0,-.35,-2.8,18,.7,6.4),B(0x9ccb6a,0,.02,-4.3,18,.08,3.4),B(0xd8c290,0,-1.15,3.500,18,.1,8),[bx(),0xdfca9a,[0,-.62,1.5],[18,.12,3.4],[.32,0,0]]);
+  for(const[k,x,z]of[['building_type_a',-6.6,-3.9],['building_type_c',-4,-4],['building_type_h',-1.3,-3.8],['building_type_d',1.6,-4],['building_type_a',4.2,-3.8]])L.push([k,null,[x,.06,z],1.3]);
+  L.push(B(0xd9d2bd,7,.5,-4.5,2.6,.9,1.5),...chim(7.2,-4.5,2.6),B(0x9a9fa3,0,.04,-2.4,18,.05,.6));for(const[x,z]of[[-8.4,-3],[-2.7,-5.4],[3,-5.5],[-5.300,-5.600],[8.600,-5.700],[.2,-5.5]])L.push(...TR(x,z,.9));for(let i=0;i<5;i++)L.push(['rock_largeA',0x8f9694,[-8+i*.9,-.6,1.7+(i%2)*.4],.9,[0,i,0]]);add(land,L);
+  sea=new THREE.Mesh(bx(),new THREE.MeshStandardMaterial({color:0x3f9fcb,transparent:true,opacity:.82,roughness:.3}));sea.scale.set(18,.1,8);sea.position.set(0,-.75,4.200);land.add(sea);
+  for(const[x,z,r]of[[-3.5,4,.6],[3.6,5,2]])movers.push({o:add(land,G3.boat_fishing_small,x,-.7,z,r),bob:x})}
+ if(t==1){L.push(B(0x8d9499,0,-.3,1,18,.5,14),B(0x6d7478,0,-.03,1.2,18,.06,1.5));for(let x=-8;x<9;x+=1.3)L.push(B(0xffffff,x,.005,1.2,.6,.02,.07));
+  const K=[['building_skyscraper_a',-5,-4.4,1],['building_g',-2.900,-4.2,1.5],['building_skyscraper_c',-.6,-4.5,1],['building_a',1.500,-4.200,1.6],['building_skyscraper_a',3.700,-4.4,.95],['building_c',5.500,-4.1,1.5],['building_a',-4.6,-1.6,1.3],['building_c',-2.300,-1.5,1.4],['building_g',.2,-1.6,1.25],['building_a',2.600,-1.6,1.3],['building_c',4.900,-1.5,1.4]];
+  for(const[k,x,z,s]of K)L.push(B(0xd6d2c4,x,.02,z,1.8,.1,1.9),[k,null,[x,.07,z],s]);for(const x of[-7.4,7.4])L.push(B(0xd9d2bd,x,.6,-4,1.8,1.2,2),...chim(x,-4.2,3.1));L.push(B(0xc9c5b8,0,-.02,3.7,18,.08,2.6),B(0xc9c5b8,0,-.02,6.8,18,.08,2.2));for(let i=0;i<7;i++)L.push(...TR(-7.800+i*2.6,7,.6));add(land,L);
+  for(let i=0;i<10;i++){const e=i%2,c=[0xc8402a,0xf2b530,0x2b6c9e,0xf4f1e4][i%4],o=add(life,[B(c,0,.26,0,.9,.26,.42),B(0x9fd0e6,-.05,.5,0,.5,.24,.38),...[-.28,.28].flatMap(x=>[-.2,.2].map(z=>[cy(.11,.11,.08,12),0x222222,[x,.12,z],1,[Math.PI/2,0,0]]))],-8+i*1.7,0,1.2+(e?-.36:.36),e?Math.PI:0);movers.push({o,v:(e?-1:1)*1.5,r:9,car:i})}}
+ if(t==2){L.push(B(0x9a6a40,0,-.35,1,18,.5,14),B(0xa9cc74,0,-.06,1,18,.12,14));for(const[x,z,r,h]of[[-7,-6.4,3,2],[-2.5,-7,3.6,2.6],[2.5,-6.8,3.2,2.1],[7,-6.6,3.4,2.5]])L.push(hill(x,z,r,h,0x7fb069));L.push(...farmH(-5.6,-3.6),...farmH(-1.8,-3.7,1.5),B(0xb85a3a,2.5,.65,-3.7,2.3,1.2,1.2),RF(0x7a4030,2.5,1.25,-3.7,2.6,.6,1.5),B(0xf4efe2,2.5,.45,-3.08,.7,.8,.03),...cow(4.4,-2.9),B(0xd9d2bd,7.4,.5,-3,1.9,.9,1.1),...chim(7.6,-3,2.5),B(0x4fa3cf,0,.01,1.900,18,.05,.6),B(0xb98f5c,0,.02,-2.1,18,.05,.45));for(const[x,z]of[[-8.3,-2.8],[.3,-4.6],[5.200,-4.600],[-8.4,6.8],[-4,7],[0,6.8],[4,7],[8.300,6.8]])L.push(...TR(x,z,.85));add(land,L);
+  for(const x of[-6.6,-2.2,2.2,6.6])for(const z of[-.95,.7]){const o=new THREE.Group();o.position.set(x,0,z);land.add(o);plots.push(o)}}
+ liveKey=''}
+let liveKey='';
+// 碳排放：煙和車的多少；災害：海水高度、天空顏色、稻田乾掉
+function living(t,[c,d],picks){const key=[t,c,d,picks].join();if(key===liveKey)return;liveKey=key;clearSmoke();const n=Math.round(c/100*9),m0=CH[t];for(let i=0;i<n;i++){const[x,y,z]=m0[i%m0.length],o=new THREE.Mesh(SG,SM);o.userData.p=[x,y,z,i/n];smoke.add(o)}puff(0);
+ const mx=MI[t].s[0]+MI[t].s[1]*5.5,q=Math.min(1,d/mx),st=$('stage').style;
+ if(t==0){sea.position.y=-.75+q*.62;st.background=new THREE.Color(0xcfe6ee).lerp(new THREE.Color(0xa9b9c4),q).getStyle();movers.forEach(m=>m.y=sea.position.y+.03)}
+ if(t==1){st.background=new THREE.Color(0xd3e9ee).lerp(new THREE.Color(0xf0a266),q).getStyle();movers.forEach(m=>m.o.visible=m.car<Math.max(2,Math.round(c/10)))}
+ if(t==2){st.background=new THREE.Color(0xd3e9ee).lerp(new THREE.Color(0xf0dcae),q).getStyle();plots.forEach((o,i)=>{clear(o);const dry=i<Math.round(q*8),L=[B(dry?0xb59a6a:0x7a6238,0,.05,0,3.9,.1,1.45)];if(dry){for(let k=0;k<6;k++)L.push(B(0x8a6f45,(k-2.5)*.62,.105,(k%2-.5)*.4,.05,.01,.75),B(0x8a6f45,(k-2.5)*.6,.105,(k%3-1)*.35,.6,.01,.05));for(let k=0;k<5;k++)L.push([cn(5),0xb0a050,[(k-2)*.75,.17,(k%2-.5)*.8],[.1,.18,.1]])}else for(let k=0;k<6;k++)L.push(B(k%2?0x7fbf3f:0x92cc4c,0,.2,-.58+k*.23,3.7,.2,.12));add(o,L)})}}
+const clearSmoke=()=>{while(smoke.children.length)smoke.remove(smoke.children[0])};
+function puff(t){smoke.children.forEach(o=>{const[x,y,z,f]=o.userData.p,k=(t/6500+f)%1;o.position.set(x+k*1.8+Math.sin(k*7)*.15,y+k*2.6,z);o.scale.setScalar(.45+k*1.25)})}
+const base=c=>B(c,0,.05,0,2.1,.1,1.5),PV=(x,y,z,w=1)=>[[bx(),0x24476b,[x,y,z],[w,.05,.75],[.45,0,0]],[bx(),0xb9c6cf,[x,y+.028,z],[.03,.01,.75],[.45,0,0]],[bx(),0xb9c6cf,[x,y+.03,z],[w,.01,.03],[.45,0,0]]];
+const wheel=(xs,zs,r=.16)=>xs.flatMap(x=>zs.map(z=>[cy(r,r,.1,14),0x2b2b2b,[x,r+.05,z],1,[Math.PI/2,0,0]]));
+const SP={solar:()=>[base(0xd9d2bd),B(0xf1e6cf,0,.4,-.1,1.6,.6,.9),...PV(-.42,.95,0,.78),...PV(.42,.95,0,.78)],
+ ebus:()=>[base(0xb9bdb8),B(0x3d9a5f,0,.58,0,1.7,.65,.6),B(0x9fd0e6,0,.7,0,1.5,.26,.62),B(0xffe27a,0,.42,.31,.2,.2,.02),...wheel([-.55,.55],[-.28,.28])],
+ save:()=>[base(0xd9d2bd),B(0xf1e6cf,-.35,.45,-.15,1,.7,.8),RF(0x3d8a55,-.35,.8,-.15,1.25,.35,1),[sp(),0xffe27a,[.6,.75,.1],.45],B(0x9aa3a8,.6,.47,.1,.18,.16,.18)],
+ wall:()=>[B(0xaab0b0,0,.42,1.35,3.5,1,.5),B(0xc3c8c6,0,.95,1.35,3.5,.1,.62),...[-1.3,-.5,.3,1.1].map(x=>B(0x8d9496,x,.42,1.62,.07,.9,.05))],
+ raise:()=>[base(0xd8c290),...[-.6,.6].flatMap(x=>[-.4,.4].map(z=>B(0x8a6a45,x,.45,z,.12,.8,.12))),B(0xf1e6cf,0,1.1,0,1.5,.55,1),RF(0x2f6f95,0,1.38,0,1.8,.45,1.25),[bx(),0x8a6a45,[.95,.45,.35],[.5,.06,.35],[0,0,-.9]]],
+ wood:()=>[base(0x9ccb6a),...[-.75,-.25,.25,.75].flatMap((x,i)=>TR(x,(i%2-.5)*.5,.85,0x2f7a4a))],
+ bldg:()=>[base(0xc9c5b8),B(0xdfeee4,0,1.1,-.1,1.2,2,.9),...[.6,1.05,1.5,1.9].flatMap(y=>win3(0,y,.37,3,.36)),...PV(0,2.3,-.1,1),B(0x3d8a55,0,.2,.45,1.2,.15,.15)],
+ mrt:()=>[base(0xb9bdb8),...[-.75,.75].map(x=>B(0xb9b4a4,x,.5,-.1,.18,.9,.3)),B(0xcfd3d0,0,1,-.1,2.1,.14,.9),B(0x2f7fb5,0,1.35,-.1,1.8,.5,.5),B(0x9fd0e6,0,1.42,-.1,1.6,.2,.52)],
+ waste:()=>[base(0xd9d2bd),B(0x3d8a55,-.5,.45,0,.55,.7,.5),B(0x2e6b45,-.5,.83,0,.62,.08,.57),B(0xe0962a,.25,.45,0,.55,.7,.5),B(0xb5741c,.25,.83,0,.62,.08,.57),...people([[.8,.35]])],
+ roof:()=>[base(0xc9c5b8),B(0xe8dcc2,0,.85,-.1,1.6,1.5,1),...[.6,1.1].flatMap(y=>win3(0,y,.41,4,.36)),B(0x6fae58,0,1.65,-.1,1.7,.12,1.1),...move([...TR(-.5,-.1,.45),...TR(.1,-.3,.4),...TR(.55,.05,.45)],0,1.68,0)],
+ cool:()=>[base(0xc9c5b8),...[-.8,.8].flatMap(x=>[-.4,.4].map(z=>B(0x55606a,x,.55,z,.06,1,.06))),B(0x57a9d8,0,1.08,0,1.9,.08,1.1),B(0x7d4a2c,0,.3,-.25,1.2,.06,.3),...people([[-.4,.1],[.1,-.05],[.5,.15]])],
+ tree:()=>[base(0x9ccb6a),...TR(-.65,0,1.25),...TR(.65,0,1.25),...people([[0,.35]])],
+ gas:()=>[base(0xc9b98f),[sp(),0x5f8f6a,[-.35,.25,0],[1.1,1,1.1]],B(0xb9bdb8,.65,.45,0,.6,.7,.6),B(0xffe27a,.65,.55,.31,.2,.25,.02),[cy(.05,.05,.7,8),0xb9bdb8,[.2,.3,0],1,[0,0,Math.PI/2]],B(0xf3b3ad,-.2,.22,.62,.32,.2,.18),B(0xf3b3ad,.2,.22,.62,.32,.2,.18)],
+ comp:()=>[base(0xc9b98f),...[-.55,.25].flatMap(x=>[B(0x8a6a45,x,.35,-.1,.7,.5,.7),[sp(),0x4a3424,[x,.6,-.1],[.62,.3,.62]]]),[sp(),0x7fbf3f,[.25,.75,-.1],.12],...people([[.8,.4]])],
+ pond:()=>[base(0xb39a6a),B(0x8f9a93,0,.18,0,2,.22,1.4),B(0x4fb0d8,0,.27,0,1.75,.06,1.15)],
+ drip:()=>[base(0x7a6238),...[-.45,0,.45].flatMap(z=>[[cy(.03,.03,1.9,8),0x222222,[0,.16,z],1,[0,0,Math.PI/2]],...[-.7,-.25,.2,.65].map(x=>[sp(),0x63b03a,[x,.24,z],.24])]),[cy(.2,.2,.5),0x57a9d8,[.95,.35,-.5]]],
+ crop:()=>[base(0xb59a6a),...[-.7,-.25,.2,.65].flatMap(x=>[-.4,.05,.5].map(z=>[cn(6),0x9a8a2a,[x,.35,z],[.16,.5,.16]])),...[-.7,-.25,.2,.65].flatMap(x=>[-.4,.05,.5].map(z=>[sp(),0xe0962a,[x,.62,z],[.14,.24,.14]]))]};
+let specKey='';function build(t,picks,force){const key=t+':'+picks.join();if(key===specKey&&!force)return;specKey=key;clearDeep(spec);picks.forEach((p,i)=>{const a=ACT[t][p],[x,z]=SLOT[t][i],o=new THREE.Group();o.position.set(x,.03,z);add(o,SP[a.k]());const s=sign(a.n,{s:.6,bg:a.t?'#dbeefa':'#e2f3d8'});s.position.y=['bldg'].includes(a.k)?2.95:['roof','raise','tree'].includes(a.k)?2.5:1.85;o.add(s);spec.add(o)})}
+const refreshSigns=()=>{specKey='';if(g||free)g?draw(0):draw2(0)};
+tick=(dt,t)=>{if(still)return;puff(t);for(const m of movers){if(m.v){m.o.position.x+=dt*m.v;if(Math.abs(m.o.position.x)>m.r)m.o.position.x=-Math.sign(m.v)*m.r}if(m.bob!=null){m.o.position.y=m.y+Math.sin(t/700+m.bob)*.04;m.o.rotation.z=Math.sin(t/900+m.bob)*.03}}};
+/* ---------- 圖表 ---------- */
+function bars(title,unit,xs,v,col,o={}){const mx=Math.max(...v,.1),mn=o.cut||0,H=o.h||92,n=v.length,w=292/n,bw=Math.min(52,w-15);return`<div class="ch"><b style="color:${col}">${title}</b>（${unit}）<svg viewBox="0 0 300 ${H+34}" role="img" aria-label="${title}">${v.map((x,i)=>{const h=Math.max(2,(x-mn)/(mx-mn)*H),X=4+i*w+(w-bw)/2;return`<rect x="${X}" y="${H+16-h}" width="${bw}" height="${h}" rx="3" fill="${col}" opacity="${o.at==null||o.at==i?1:.35}"/><text x="${X+bw/2}" y="${H+11-h}" text-anchor="middle" font-size="12.500" font-weight="700" fill="#1f3329">${x}</text><text x="${X+bw/2}" y="${H+30}" text-anchor="middle" font-size="${n>5?10.5:11}" fill="#1f3329">${xs[i]}</text>`}).join('')}<path d="M4 ${H+16}H296" stroke="#1f3329" stroke-width="1.500"/></svg>${o.src?`<small>${o.src}</small>`:''}</div>`}
+const fig=k=>{const f=FIG[k];return bars(f[0],f[1],f[2],f[3],f[4],{cut:k=='temp'?23:0,src:f[5]+(k=='temp'?' 縱軸從 23℃ 開始。':'')})};
+const chart=(t,D,j,at,h=92)=>bars(LB(t)[j],UN(t)[j].trim(),YR,D.map(d=>d[j]),CO[j],{at,h});
+const nowBox=(t,d)=>`<div class="nowb">${d.map((v,j)=>`<div>${LB(t)[j]}<b style="color:${CO[j]}">${v}</b>${UN(t)[j].trim()}</div>`).join('')}</div>`;
+/* ---------- 遊戲 ---------- */
+const KEY='climate-action-1',PT=[7,7,6],BACK=[3,3,3],LV=['第一關　地球發燒了','第二關　分對工具箱','第三關　行動 30 年'];
+const QQ=a=>Q(a[0],a[1],a[2],a[3],a[4],{fig:a[5]});
+function make(lv){const t=g.t;if(lv==0)return L1[t].map(p=>blank({c:p.map(QQ)}));
+ if(lv==1)return shuf(L2[t]).map(p=>blank({c:p.map(([w,k,e])=>({q:'這個做法是減緩、調適，還是兩種都是？',say:w,o:KIND,a:k,e,h:'它有沒有減少溫室氣體？有沒有幫人適應已經發生的改變？'}))}));
+ const D=g.sim,z=D[5],s=D[0],N=LB(t),U=UN(t),up=j=>z[j]>s[j];
+ const rd=(j,k)=>QN(`看長條圖，${YR[k]}的「${N[j]}」是多少？`,D[k][j],[...D.map(d=>d[j]).filter(v=>v!=D[k][j]),D[k][j]+6,D[k][j]+11,D[k][j]+17],U[j],`「${YR[k]}」那一條是 ${D[k][j]}。`,`先找下面寫「${YR[k]}」的那一條。`,{ch:[j]});
+ const df=j=>{const d=Math.abs(z[j]-s[j]),u=U[j],r=z[j]==s[j]?'沒有改變':(up(j)?'增加 ':'減少 ')+d+u,k=d||8;return Q(`和現在比，30 年後的「${N[j]}」有什麼改變？`,r,[`增加 ${k}${u}`,`減少 ${k}${u}`,`增加 ${k+10}${u}`,`減少 ${k+10}${u}`].filter(x=>x!=r).slice(0,3),z[j]==s[j]?'兩次的數字一樣，沒有改變。':`${Math.max(z[j],s[j])} 減 ${Math.min(z[j],s[j])} 等於 ${d}，所以${up(j)?'增加':'減少'} ${d}${u}。`,'用大的數字減小的數字，再看是變多還是變少。',{ch:[j]})};
+ const p=shuf(g.picks),A0=ACT[t][p[0]],A1=ACT[t][p[1]],oth=(f,i)=>shuf(ACT[t].filter((_,k)=>k!=i)).slice(0,3).map(a=>a[f]);
+ const say=(j=0)=>{const a=['碳排放減少','碳排放沒有減少'],b=[`${N[1]}變少`,`${N[1]}沒有變少`],L=[0,1].flatMap(x=>[0,1].map(y=>`${a[x]}，${b[y]}`)),k=(z[0]<s[0]?0:2)+(z[1]<s[1]?0:1);return Q('把現在和 30 年後比一比，哪一句話符合圖表？',L[k],L.filter((_,i)=>i!=k),`碳排放從 ${s[0]} 變成 ${z[0]}，${N[1]}從 ${s[1]} 變成 ${z[1]}。`,'只看第一條和最後一條。',{ch:[0,1]})};
+ const M=g.picks.filter(i=>ACT[t][i].t==0).length,AD=g.picks.length-M;
+ const why=Q('如果只做「調適」，沒有做「減緩」，會怎麼樣？','碳排放沒有減少，災害會繼續增加',['碳排放會自己變成零','地球會馬上變涼','以後都不會再有災害'],'調適可以減少現在的災害，但是沒有減碳，地球還是會越來越熱。','調適有沒有減少二氧化碳？'),why2=Q('如果只做「減緩」，沒有做「調適」，會怎麼樣？','已經發生的災害，還是會影響居民',['所有的災害會馬上消失','碳排放會變得更多','居民不用再注意天氣'],'減碳的效果要很久才看得到，已經發生的改變，還是要先做準備。','減碳以後，地球會馬上變涼嗎？');
+ return[[rd(1,5),rd(0,3)],[df(0),df(1)],[say(),rd(1,2)],[Q(`你選了「${A0.n}」。這個做法要注意什麼？`,A0.dn,oth('dn',p[0]),`「${A0.n}」的好處是${A0.up}，但是${A0.dn}。`,'每種做法都有好處，也有要注意的地方。'),Q(`你也選了「${A1.n}」。這個做法有什麼好處？`,A1.up,oth('up',p[1]),`「${A1.n}」的好處是${A1.up}。`,'想一想，它減少了碳排放，還是減少了災害？')],AD>=M?[why,why2]:[why2,why]].map(c=>blank({c}))}
+function fresh(t){g={t,lv:0,i:0,view:'intro',items:[[],[],[]],picks:[],yr:0};g.items[0]=make(0);g.items[1]=make(1);return g}
+const pic=c=>(c.say?`<div class="say">${c.say}</div>`:'')+(c.fig?fig(c.fig):'')+(c.ch?c.ch.map(j=>chart(g.t,g.sim,j,null,c.ch.length==1?92:58)).join(''):'');
+const picker=(t,p)=>{const left=MONEY-cost(t,p);return`<div class="act">${[0,1].map(k=>`<p><b>${k?'調適：適應已經發生的改變（種樹也能吸收一些二氧化碳）':'減緩：減少溫室氣體'}</b></p>`+ACT[t].map((a,i)=>a.t!=k?'':`<button data-a="act" data-v="${i}" aria-pressed="${p.includes(i)}" ${!p.includes(i)&&(a.co>left||p.length>3)?'disabled':''}><b>${a.n}<em>${'●'.repeat(a.co)}</em></b><span>＋ ${a.up}</span><span>－ ${a.dn}</span></button>`).join('')).join('')}</div>`};
+const purse=(t,p)=>`<div class="purse">經費 <b>${'●'.repeat(MONEY-cost(t,p))}<i>${'●'.repeat(cost(t,p))}</i></b> 還有 ${MONEY-cost(t,p)} 個</div>`;
+const slider=k=>`<div class="yr"><span>${YR[k]}</span><span>拖一拖，看看變化</span></div><input type="range" id="yr" min="0" max="5" step="1" value="${k}" aria-label="年份">`;
+const TIP=['煙越多，碳排放越多；海水越高，淹水越嚴重','煙和車越多，碳排放越多；天空越紅，天氣越熱','煙越多，碳排放越多；乾掉的田越多，損失越大'];
+const live=(t,D,k)=>nowBox(t,D[k])+[0,1].map(j=>chart(t,D,j,k,70)).join('')+'<p class="fine">這是簡化的模擬，數字是虛構的，並假設其他地方也一起行動。</p>';
+const head0=()=>`<div class="top"><b>${LV[2]}</b><b>${total()} 分</b></div>`;
+function draw(jump=1){const t=g.t;scene(t);let st=MI[t].s&&[100,MI[t].s[0]],ps=[];
+ if(g.view=='intro'){const T0=['看圖表，想一想地球為什麼變熱，會帶來什麼影響。','<b>減緩</b>：減少溫室氣體，讓地球不要更熱。<br><b>調適</b>：適應已經發生的改變，減少損失。',`你的目標：${MI[t].goal}。用 6 個經費選做法，看看 30 年後的變化。`][g.lv];panel('',`<h2 style="font-size:1.7rem">${LV[g.lv]}</h2><p>${T0}</p><div class="note">${MI[t].go}</div>${g.lv==2?nowBox(t,st):''}<button class="go" data-a="${g.lv==2?'plan':'play'}">開始</button>`,TIP[t])}
+ else if(g.view=='plan'){ps=g.picks;const ok=g.picks.length>=2;panel(head0(),`<h2>用經費選做法</h2><p>至少選兩項。沒有標準答案，選哪一種都不計分。</p>${purse(t,g.picks)}${picker(t,g.picks)}<button class="go" data-a="grow" ${ok?'':'disabled'}>${ok?'開始，看 30 年的變化':'至少要選兩項'}</button>`,TIP[t])}
+ else if(g.view=='grow'){ps=g.picks;st=g.sim[g.yr];panel(head0(),`<h2>${g.picks.map(i=>ACT[t][i].n).join('、')}</h2>${slider(g.yr)}<div id="live">${live(t,g.sim,g.yr)}</div>${g.seen?'<button class="go" data-a="play">看懂了，回答問題</button>':'<p>拖到「30 年後」，就可以回答問題。</p>'}<button class="hint" data-a="plan">重選做法</button>`,TIP[t])}
+ else if(g.view=='end')return end();
+ else{const x=it();if(g.lv==2){ps=g.picks;st=g.sim[5]}panel(head(),mcView(x,pic),TIP[t])}
+ living(t,st,ps);build(t,ps);save();if(jump)up()}
+document.querySelector('aside').addEventListener('input',e=>{if(e.target.id!='yr')return;const k=+e.target.value,o=g||free,t=o.t;o.yr=k;const D=o.sim;e.target.previousElementSibling.firstChild.textContent=YR[k];$('live').innerHTML=live(t,D,k);living(t,D[k],o.picks);if(g){save();if(k==5&&!g.seen){g.seen=1;draw(0)}}});
+Object.assign(A,{plan(){g.view='plan';g.items[2]=[];draw()},act(v){const o=g||free,p=o.picks;if(p.includes(v))p.splice(p.indexOf(v),1);else if(p.length<4&&cost(o.t,p)+ACT[o.t][v].co<=MONEY)p.push(v);g?draw(0):draw2(0)},
+ grow(){g.view='grow';g.sim=sim(g.t,g.picks);g.yr=0;g.seen=0;draw()},free(){free=free||{t:0,picks:[],yr:0};draw2()},place(v){free={t:v,picks:[],yr:0};draw2()}});
+function draw2(jump=1){g=null;const{t,picks}=free;scene(t);free.sim=sim(t,picks);panel('',`<h2 style="font-size:1.6rem">自由調整</h2><div class="three">${MI.map((m,i)=>`<button data-a="place" data-v="${i}" aria-pressed="${i===t}">${m.n}</button>`).join('')}</div>${slider(free.yr)}<div id="live">${live(t,free.sim,free.yr)}</div><p><b>比一比：只做減緩、只做調適、兩種都做，結果有什麼不同？</b></p>${purse(t,picks)}${picker(t,picks)}`,TIP[t]);living(t,free.sim[free.yr],picks);build(t,picks);if(jump)up()}
+function end(){const n=total(),t=g.t,k=n>=90?'地球守護隊長':n>=70?'降溫小隊員':'環保新朋友',s=g.sim[0],z=g.sim[5],M=g.picks.filter(i=>ACT[t][i].t==0).length;scene(t);living(t,z,g.picks);build(t,g.picks);save();const w=j=>z[j]>s[j]?'變多了':z[j]<s[j]?'變少了':'沒有改變';
+ const T=(i,v)=>`<p><b>想一想 ${i+1}：${THINK[i][0]}</b></p><div class="three">${THINK[i][1].map((x,j)=>`<button data-a="${i?'rb':'ra'}" data-v="${j}" aria-pressed="${v===j}">${x}</button>`).join('')}</div>`;
+ panel('',`<h2 style="font-size:1.6rem">${MI[t].n}降溫報告</h2><div class="num">${n}<small style="font-size:1.2rem"> 分</small></div><h2>${k}</h2><p>你選了${g.picks.map(i=>`「${ACT[t][i].n}」`).join('')}。30 年後，碳排放${w(0)}，${MI[t].bad}${w(1)}。</p>${nowBox(t,z)}<div class="note">${!M?`你選的做法以調適為主。災害會先減少，但是碳排放${z[0]<s[0]?'只減少一點':'沒有減少'}，之後災害又會慢慢增加。`:M==g.picks.length?'你只選了減緩。碳排放減少了，但是已經發生的災害，還是會影響居民。':'你同時做了減緩和調適：一邊減碳，一邊做好準備。'}</div>${T(0,g.ra)}${T(1,g.rb)}${g.ra!=null&&g.rb!=null?'<div class="note ok">說說看，為什麼這樣選？和同學比一比，你們的結果哪裡不同。</div>':''}<div class="note"><b>三個地方比一比</b><br>海邊村落：怕海水和大浪。<br>都市：怕高溫。<br>農村：怕缺水。</div><div class="list">${[1,2].map(d=>(t+d)%3).map((v,i)=>`<button ${i?'':'class="go"'} data-a="new" data-v="${v}">換到${MI[v].n}</button>`).join('')}<button data-a="new" data-v="${t}">再玩一次${MI[t].n}</button><button data-a="free">自由調整</button></div>`,TIP[t])}
+function start(){g=null;free=null;const s=load0(),d=finished(),t=s?s.t:0;scene(t);living(t,[100,MI[t].s[0]],[]);build(t,[]);
+ panel('',`<h2 style="font-size:1.7rem">地球發燒了，怎麼辦？</h2><p>三個地方受到不同的影響。選一個地方，陪居民一起行動：</p><div class="pick">${MI.map((m,i)=>`<button data-a="new" data-v="${i}"><b>${m.n}</b>${m.go}${d[i]!=null?`<br>最高 ${d[i]} 分`:''}</button>`).join('')}</div>${s?`<button class="go" data-a="resume">繼續上次的${MI[s.t].n}</button>`:''}<button data-a="free" style="width:100%;margin-top:.5rem">自由調整（比較不同做法）</button><p>一個地方大約 15～20 分鐘，滿分 100 分。答錯了可以訂正。</p>`,TIP[t])}
+window.T={sim,cost,ACT,MI,fresh,make,L1,L2,FIG,MONEY};
+launch();
+
+</script>
+<script src="/count.js"></script>
+</body></html>
