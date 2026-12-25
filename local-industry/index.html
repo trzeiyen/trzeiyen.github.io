@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>家鄉產業變變變</title>
+<meta name="claude:search" content="國小四年級社會科 3D 互動遊戲，主題是家鄉的產業。學生選農村、漁港或山村，看環境判斷適合的產業，聽居民說話找出產業改變的原因，再選三項做法，看 10 年後的變化並判讀圖表。滿分 100，另有自由調整。Interactive 3D local-industry game for grade 4 social studies.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1f3329;--sky:#d3e9ee;--panel:#fffdf4;--line:#cfd9c6;--red:#c8402a;--leaf:#2e6b45;--pale:#e4ecd9}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{font-size:clamp(17px,1.4vw,28px)}
+body{margin:0;background:var(--sky);color:var(--ink);font:1rem/1.6 "Noto Sans TC",sans-serif;overflow-x:clip}
+h1,h2,.k{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;font-weight:700;margin:0;line-height:1.25}
+button{font:inherit;color:inherit;font-weight:700;min-height:46px;border:0;border-radius:.6rem;background:var(--pale);cursor:pointer;touch-action:manipulation;padding:.35rem .7rem}
+button:disabled{opacity:.4;cursor:default}
+.go{background:var(--leaf);color:#fff;width:100%;font-size:1.1rem;padding:.6rem}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,36vw,720px);height:100vh;height:100dvh}
+#stage{position:relative}#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#msg{position:absolute;inset:auto 16px 45%;text-align:center;font-weight:700}
+#bar{position:absolute;z-index:1;inset:.8rem 1rem auto;display:flex;justify-content:space-between;align-items:center;gap:.6rem;pointer-events:none}
+#bar h1{font-size:1.6rem;background:#ffffffb8;border-radius:.7rem;padding:.1rem .7rem}#bar button{pointer-events:auto;background:#ffffffc0;font-size:.9rem;white-space:nowrap}
+#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:.5rem;width:max-content;max-width:94%;background:#ffffffc8;border-radius:1rem;padding:.1rem .9rem;text-align:center;font-size:.875rem;pointer-events:none}#tip:empty{display:none}
+aside{background:var(--panel);padding:1rem 1.1rem 1.4rem;overflow-y:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.4rem}.top b{white-space:nowrap}
+.pips{display:flex;gap:.25rem}.pips i{width:.7rem;height:.7rem;border-radius:50%;background:#dfe5d4}.pips .y{background:var(--leaf)}.pips .n{background:#e2a23b}.pips .now{outline:2px solid var(--ink);outline-offset:1px}
+h2{font-size:1.35rem;margin:.35rem 0}p{margin:.4rem 0}
+.list{display:grid;gap:.45rem;margin:.6rem 0}.list button{text-align:start;padding:.45rem .8rem}.list small{display:block;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:.6rem 0}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.6rem 0}
+[aria-pressed=true]{background:var(--ink);color:#fff}
+.hint{background:none;text-decoration:underline;padding:.2rem 0;font-weight:400}
+.note{background:#fdf0c4;border-radius:.6rem;padding:.55rem .8rem;margin:.5rem 0}.ok{background:#dcefd8}.no{background:#fbe3d6}
+.say{background:#fff;border:2px solid var(--ink);border-radius:1rem 1rem 1rem .2rem;padding:.5rem .9rem;font-size:1.06rem;margin:.4rem 0}
+.num{font-size:4rem;line-height:1;font-weight:700;color:var(--red)}
+.steps{padding-inline-start:1.3rem;margin:.5rem 0 1rem}
+.pick{display:grid;gap:.6rem;margin:.8rem 0}.pick button{padding:.7rem .9rem;text-align:start;font-weight:400;font-size:.95rem;line-height:1.45}.pick b{display:block;font-family:"LXGW WenKai TC",sans-serif;font-size:1.3rem}
+footer{font-size:.8125rem;margin-top:1rem;border-top:1px solid var(--line);padding-top:.5rem}a{color:inherit}
+@media(max-width:900px){html{font-size:clamp(16px,2.3vw,20px)}main{display:block;height:auto}#stage{height:38vh;height:38svh;min-height:240px;position:sticky;top:0;z-index:2;background:var(--sky)}aside{overflow:visible;min-height:62svh}#bar{inset:.4rem .7rem auto}#bar h1{font-size:1.3rem}}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red);touch-action:pan-y}
+.yr{display:flex;justify-content:space-between;font-weight:700;margin-top:.4rem}
+.ch{background:#eef2e2;border-radius:.6rem;padding:.3rem .5rem .1rem;margin:.4rem 0}.ch b{font-size:.95rem}.ch svg{display:block;width:100%}
+.act{display:grid;gap:.45rem;margin:.6rem 0}.act button{text-align:start;font-weight:400;font-size:.92rem;line-height:1.45;padding:.45rem .8rem}.act b{font-size:1.05rem;display:block}.act span{display:block}
+.nowb{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;text-align:center;margin:.3rem 0}.nowb div{background:var(--pale);border-radius:.5rem;font-size:.85rem;padding:.25rem .1rem;line-height:1.4}.nowb b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}
+</style></head><body>
+<main><div id="stage"><div id="bar"><h1>家鄉產業變變變</h1><button id="home" hidden>回首頁</button></div>
+<div id="msg" role="status">載入中…</div><div id="tip"></div></div>
+<aside><div id="top"></div><div id="q" aria-live="polite"></div>
+<footer>由 Zeiyen 老師製作・<a href="../island/">⛵ 時光社會島</a>｜四年級社會「家鄉的產業」，各版本通用<br>三個地方、人物和數字都是虛構的。 3D 模型改自 <a href="https://kenney.nl">Kenney</a>（CC0），使用 three.js。</footer></aside></main>
+<script>setTimeout(()=>{if(!window.ready)msg.textContent='還沒載入完成，請檢查網路後重新整理。'},15000)</script>
+<script src="kit.js"></script>
+<script type="module">
+import * as THREE from './lib/three.module.js';
+import {OrbitControls} from './lib/OrbitControls.js';
+const $=i=>document.getElementById(i),rint=n=>Math.random()*n|0,one=a=>a[rint(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rint(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---------- 3D 共用 ---------- */
+let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('msg').textContent='這台裝置無法顯示 3D 畫面，請換瀏覽器試試。';window.ready=1;throw e}
+R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;$('stage').prepend(R.domElement);
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.5,200),oc=new OrbitControls(cam,R.domElement);oc.enablePan=false;oc.maxPolarAngle=1.4;
+S.add(new THREE.HemisphereLight(0xffffff,0x9a8a60,1.9));const sun=new THREE.DirectionalLight(0xfff1d0,2.4);sun.position.set(-10,18,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,far:50});S.add(sun);
+const VC=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9}),bin=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),G3={};
+for(const k in KIT){const[p,n,q,x,sc]=KIT[k],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(bin(p,Int16Array),v=>v/2000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(bin(n,Int8Array),v=>v/127),3));const u=bin(q,Uint8Array),o=new Float32Array(u.length),C=new THREE.Color();for(let j=0;j<u.length;j+=3)C.setRGB(u[j]/255,u[j+1]/255,u[j+2]/255,THREE.SRGBColorSpace).toArray(o,j);g.setAttribute('color',new THREE.BufferAttribute(o,3));g.setIndex(new THREE.BufferAttribute(bin(x,Uint16Array),1));G3[k]=g}
+// 把很多形狀合成一個，畫面才會順：[形狀或模型代號, 顏色(null=用模型自己的), 位置, 縮放, 旋轉]
+function mk(L){const P=[],N=[],C=[];for(let[g,c,p=[0,0,0],s=[1,1,1],r=[0,0,0]]of L){if(typeof g=='string')g=G3[g];if(typeof s=='number')s=[s,s,s];g=g.index?g.toNonIndexed():g.clone();g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p),new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)),new THREE.Vector3(...s)));const n=g.attributes.position.count,q=c==null?null:new THREE.Color(c),A=(D,a)=>{for(let i=0;i<a.length;i++)D.push(a[i])};A(P,g.attributes.position.array);A(N,g.attributes.normal.array);if(q)for(let i=0;i<n;i++)C.push(q.r,q.g,q.b);else A(C,g.attributes.color.array)}const g=new THREE.BufferGeometry();[['position',P],['normal',N],['color',C]].forEach(([k,a])=>g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(a),3)));return g}
+const move=(L,x,y,z)=>L.map(([g,c,p=[0,0,0],s,r])=>[g,c,[p[0]+x,p[1]+y,p[2]+z],s,r]);
+const bx=()=>new THREE.BoxGeometry(1,1,1),cy=(a=.5,b=.5,h=1,n=18)=>new THREE.CylinderGeometry(a,b,h,n),sp=()=>new THREE.SphereGeometry(.5,18,12),cn=(n=4)=>new THREE.ConeGeometry(.7071,1,n);
+const B=(c,x,y,z,w,h,d,ry=0)=>[bx(),c,[x,y,z],[w,h,d],[0,ry,0]]; // 方塊
+// 三角屋頂：寬 w、高 h、深 d，屋脊沿 x
+const RF=(c,x,y,z,w,h,d)=>{const s=new THREE.Shape();s.moveTo(-.5,0);s.lineTo(.5,0);s.lineTo(0,1);const g=new THREE.ExtrudeGeometry(s,{depth:1,bevelEnabled:false});g.translate(0,0,-.5);g.rotateY(Math.PI/2);return[g,c,[x,y,z],[w,h,d]]};
+const TR=(x,z,s=1,c=0x3f8a45)=>[[cy(.07,.1,.5,8),0x7d4a2c,[x,.25*s,z],s],[sp(),c,[x,.85*s,z],[.85*s,.9*s,.85*s]],[sp(),c+0x0a0d08,[x+.2*s,.68*s,z+.1*s],[.5*s,.5*s,.5*s]]];
+const add=(p,L,x=0,y=0,z=0,r=0)=>{const o=new THREE.Mesh(Array.isArray(L)?mk(L):L,VC);o.castShadow=o.receiveShadow=true;o.position.set(x,y,z);o.rotation.y=r;p.add(o);return o};
+function sign(t,o={}){const c=document.createElement('canvas'),x=c.getContext('2d'),F='700 44px "Noto Sans TC",sans-serif';x.font=F;const w=Math.ceil(x.measureText(t).width)+44;c.width=w;c.height=76;x.fillStyle=o.bg||'#fffdf4';x.strokeStyle='#1f3329';x.lineWidth=5;x.beginPath();x.roundRect(3,3,w-6,70,18);x.fill();x.stroke();x.fillStyle=o.fg||'#1f3329';x.font=F;x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,41);const m=new THREE.CanvasTexture(c);m.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:m,depthTest:false}));s.renderOrder=9;const k=(o.s||.6)/76;s.scale.set(w*k,76*k,1);return s}
+const kidL=(shirt,hair=0x3b2a20)=>[[new THREE.ConeGeometry(.19,.5,14),shirt,[0,.25,0]],[sp(),0xf1c9a0,[0,.58,0],.3],[new THREE.SphereGeometry(.16,16,8,0,7,0,1.45),hair,[0,.6,0]],[sp(),0x222222,[-.05,.58,.14],[.03,.035,.02]],[sp(),0x222222,[.05,.58,.14],[.03,.035,.02]]];
+const clear=p=>{while(p.children.length){const o=p.children[0];p.remove(o);if(o.geometry&&!o.isSprite)o.geometry.dispose();if(o.isSprite){o.material.map.dispose();o.material.dispose()}}};
+let fit=1.35,baseFov=30;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;R.setSize(w,h,false);cam.aspect=w/h;const a=w/h;cam.fov=Math.min(75,a<fit?2*Math.atan(Math.tan(baseFov*Math.PI/360)*fit/a)*180/Math.PI:baseFov);cam.updateProjectionMatrix()}
+let last=0,tick=()=>{};function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;tick(dt,t);R.render(S,cam);requestAnimationFrame(loop)}
+let dn=null,tapFn=null,tapRoot=null;const rc=new THREE.Raycaster();R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);R.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>8||!tapFn||!tapRoot)return;const b=R.domElement.getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);for(const h of rc.intersectObjects(tapRoot.children,true)){let o=h.object;while(o&&o.userData.i==null)o=o.parent;if(o){tapFn(o.userData.i);return}}});
+/* ---------- 問答共用 ---------- */
+let g=null,free=null;const HC=2;
+const blank=x=>({s:'ask',hint:0,got:0,wrong:0,...x});
+const Q=(q,right,wrong,e,h,x={})=>{const o=shuf([right,...wrong]);return{q,o,a:o.indexOf(right),e,h,...x}}; // 選項打散
+const QN=(q,right,cand,u,e,h,x={})=>{const s=new Set([right]);for(const c of shuf(cand))if(s.size<4&&c>0)s.add(c);let k=1;const st=Math.abs(cand[0]-right)||1;while(s.size<4)s.add(right+st*(++k));const o=[...s].sort((a,b)=>a-b);return{q,o:o.map(v=>v.toLocaleString('en-US')+u),a:o.indexOf(right),e,h,...x}};
+const it=()=>g.items[g.lv][g.i],total=()=>g.items.flat().reduce((a,x)=>a+x.got,0);
+const head=()=>`<div class="top"><b>${LV[g.lv]}</b><div class="pips">${g.items[g.lv].map((q,i)=>`<i class="${q.s=='done'?(q.wrong?'n':'y'):''} ${i==g.i?'now':''}"></i>`).join('')}</div><b>${total()} 分</b></div>`;
+const btns=(a,ops,c='list')=>`<div class="${c}">${ops.map(([v,t])=>`<button data-a="${a}" data-v="${v}">${t}</button>`).join('')}</div>`;
+const hintB=(x,h)=>x.hint?`<div class="note">提示：${h}</div>`:`<button class="hint" data-a="hint">看提示（少 ${HC} 分）</button>`;
+const nextB=()=>`<button class="go" data-a="next">${g.i<g.items[g.lv].length-1?'下一題':g.lv<2?'下一關':'看結果'}</button>`;
+const full=()=>{const p=PT[g.lv];return Array.isArray(p)?p[g.i]:p};
+function mcView(x,pic=()=>''){const c=x.c[0],f=x.c[1],w=c.o.every(t=>t.length<=9)?'two':'list';
+ if(x.s=='ask')return pic(c)+`<h2>${c.q}</h2>`+btns('ans',c.o.map((t,i)=>[i,t]),w)+hintB(x,c.h);
+ if(x.s=='fix')return`<div class="note no"><b>答案是「${c.o[c.a]}」。</b>${c.e}</div>`+pic(f)+`<h2>訂正題：${f.q}</h2>${x.wrong>1?`<div class="note">再想想：${f.h}</div>`:''}`+btns('fix',f.o.map((t,i)=>[i,t]),f.o.every(t=>t.length<=9)?'two':'list');
+ return pic(x.wrong?f:c)+`<div class="note ok"><b>${x.wrong?'訂正成功！':'答對了！'}</b>${x.wrong?f.e:c.e}</div>`+nextB()}
+const win=x=>{x.got=full()-(x.hint?HC:0);x.s='done'},lose=x=>{x.wrong=1;x.s='fix'},mend=x=>{x.got=BACK[g.lv];x.s='done'};
+function panel(t,q,tip=''){$('top').innerHTML=t;$('q').innerHTML=q;$('tip').textContent=tip;$('home').hidden=!g&&!free}
+const save=()=>{try{g?localStorage.setItem(KEY,JSON.stringify(g)):localStorage.removeItem(KEY)}catch(e){}},load0=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return d&&d.items?d:null}catch(e){return null}};
+const finished=()=>{try{return JSON.parse(localStorage.getItem(KEY+'-done'))||{}}catch(e){return{}}},finish=(t,s)=>{try{const d=finished();d[t]=Math.max(d[t]||0,s);localStorage.setItem(KEY+'-done',JSON.stringify(d))}catch(e){}};
+const A={ans(v){const x=it();v==x.c[0].a?win(x):lose(x);draw()},fix(v){const x=it();v==x.c[1].a?mend(x):x.wrong++;draw()},hint(){it().hint=1;draw(0)},
+ next(){if(g.i<g.items[g.lv].length-1)g.i++;else if(g.lv<2){g.lv++;g.i=0;g.view='intro'}else{g.view='end';finish(g.t,total())}draw()},play(){g.view='play';if(!g.items[g.lv].length)g.items[g.lv]=make(g.lv);draw()},
+ new(v){free=null;g=fresh(v);draw()},resume(){g=load0();draw()},start(){start()},ra(v){g.ra=v;draw(0)},rb(v){g.rb=v;draw(0)}};
+document.querySelector('aside').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v==null?undefined:+b.dataset.v,b.dataset.k)});
+$('home').onclick=()=>{save();start()};
+const up=()=>{const a=document.querySelector('aside');a.scrollTop=0;if(innerWidth<=900&&scrollY>0)scrollTo(0,0)};
+function boot(d){new ResizeObserver(size).observe($('stage'));size();start();if(d&&d.g){g=d.g;draw()}$('msg').remove();window.ready=1;window.peek=()=>g;requestAnimationFrame(loop)}
+function launch(){const hot=window.claude?.hot;hot?.snapshot?.(()=>({g}));document.fonts?.load('700 44px "Noto Sans TC"','小鎮').catch(()=>{}).then(()=>refreshSigns());hot?.ready?hot.ready(boot):boot(hot?.data)}
+
+/* ===== 題庫：老師可以直接改這一段文字 ===== */
+const MI=[{n:'農村',go:'年輕人都到都市去了，種田的人越來越少。想辦法把人留下來。',goal:'讓年輕人願意回來種田',env:'土地健康',ppl:'種田的人',start:[100,60,55]},
+ {n:'漁港',go:'魚越捕越少，漁船常常空著回來。捕魚和保護海洋，要怎麼選？',goal:'讓海裡的魚慢慢變多',env:'海裡的魚',ppl:'工作的人',start:[120,80,45]},
+ {n:'山村',go:'以前靠伐木，現在改走森林旅遊。可是遊客太多，山林也會受傷。',goal:'讓遊客來玩，山林也健康',env:'山林健康',ppl:'工作的人',start:[60,40,80]}];
+const IND=['農、林、漁、牧業','工業','服務業'];
+// 第一關：每一題是 [位置, 正題, 訂正題]，題目是 [問題, 正確答案, 其他選項, 解析, 提示]
+const L1=[[
+ ['field',['標著「？」的地方又平坦，又有河水可以灌溉，最適合做什麼？','種稻',['伐木','養殖海水魚','晒鹽'],'稻子需要很多水。平坦又能引水的地方，很適合種稻。','稻子、樹木和海水魚，各需要什麼環境？'],['小山坡的排水好，常常有霧氣，最適合種什麼？','茶樹',['水稻','海帶','菱角'],'茶樹喜歡排水好、常有霧氣的坡地。','哪一種作物不用泡在水裡？']],
+ ['barn',['雞舍和牛舍蓋在哪裡比較好？','離住家遠、通風好的地方',['緊鄰學校教室的地方','河流上游的岸邊','車站旁邊的大樓裡'],'通風好，動物比較健康；離住家遠，氣味比較不會影響居民。','想一想氣味、聲音和水源。'],['養牛的人收集了很多牛糞，怎麼處理比較好？','做成堆肥，給田地用',['直接倒進河裡','堆在馬路旁邊','丟到隔壁的空地'],'牛糞做成堆肥，可以讓土地更有養分。','哪一種做法不會汙染環境？']],
+ ['house',['農民種稻、養雞，這屬於哪一種產業？',IND[0],[IND[1],IND[2]],'直接從大自然取得，或種植、養殖得到產品，是農、林、漁、牧業。','產品是種出來、養出來的，還是工廠做的？'],['工廠把稻米做成米餅，這屬於哪一種產業？',IND[1],[IND[0],IND[2]],'把原料加工做成產品，是工業。','稻米在工廠裡變成別的東西了。']],
+ ['canal',['稻田旁邊的水圳，主要是做什麼用的？','把河水引到田裡',['讓漁船通行','養殖海水魚','堆放收割的稻子'],'水圳把河水送到每一塊田，讓稻子有水可以喝。','看看水圳連到哪裡。'],['乾旱時水不夠用，農民可以怎麼做？','輪流用水，改種省水的作物',['把河水全部留給自己','改種更需要水的作物','把水圳都填起來'],'大家輪流用水，再選省水的作物，就能一起度過乾旱。','哪一種做法對大家都公平？']],
+ ['field',['稻子收割後，農民種油菜花，再把它翻進土裡。這樣有什麼好處？','讓土地更有養分',['讓河水變得更多','讓稻子不怕颱風','讓田地變得更大'],'油菜花翻進土裡，可以當作肥料，這叫做綠肥。','翻進土裡的植物，會變成什麼？'],['同一塊地一直種同一種作物，可能會怎麼樣？','養分變少，容易有病蟲害',['土地變大，收成變得更多','土裡的水變多，不用澆水','作物越長越好，不用施肥'],'輪流種不同的作物，土地才能休息和恢復養分。','土地裡的養分會一直被用掉。']]
+],[
+ ['pier',['標著「？」的海灣風浪比較小，最適合做什麼？','蓋漁港，讓漁船停靠',['開墾稻田，種植水稻','設立林場，砍伐樹木','蓋牧場，養很多乳牛'],'海灣的風浪小，漁船可以安全停靠。','漁船停在哪裡比較安全？'],['漁港外面有長長的防波堤，主要是做什麼用的？','擋住大浪，保護漁船',['引河水灌溉田地','給火車載運木材','讓遊客種植海帶'],'防波堤擋住大浪，港口裡就比較平靜。','看看防波堤蓋在哪一邊。']],
+ ['pond',['標著「？」的海邊平地可以引海水進來，最適合做什麼？','挖魚塭，養魚和蝦',['開茶園，種茶樹','蓋牧場，養乳牛','種高麗菜'],'引海水進魚塭，可以養殖魚和蝦。','哪一種產業需要海水？'],['養殖漁業和出海捕魚，有什麼不同？','魚是人在水裡養大的',['不需要用到水','養的魚都不能吃','只有晚上才能工作'],'養殖漁業是在魚塭或海上養魚，不是到大海裡抓野生的魚。','想一想，魚塭裡的魚從哪裡來？']],
+ ['house',['工廠把魚做成魚丸和罐頭，這屬於哪一種產業？',IND[1],[IND[0],IND[2]],'把原料加工做成產品，是工業。','魚在工廠裡變成別的東西了。'],['漁民開船出海捕魚，這屬於哪一種產業？',IND[0],[IND[1],IND[2]],'直接從大自然取得產品，是農、林、漁、牧業。','魚是從大海裡直接得到的。']],
+ ['boat',['漁船捕到魚以後，為什麼要放很多冰塊？','讓魚保持新鮮',['讓魚繼續長大','讓漁船變得更輕','讓魚游得更快'],'冰塊可以降低溫度，魚比較不會壞掉。','想一想，家裡的魚放在哪裡？'],['漁船回港後，大部分的魚會先送到哪裡賣給魚販？','漁港的魚市場',['農會的米倉','山上的木材行','火車站的月臺'],'魚市場離漁港很近，魚販會在那裡買新鮮的魚。','哪一個地方離漁船最近？']],
+ ['boat',['颱風快要來了，漁民應該怎麼做？','讓漁船回港，把船綁好',['趁人少出海多捕魚','把船開到更遠的外海','把漁網都留在海裡'],'颱風會帶來大風大浪，漁船要先回到港口。','哪一種做法最安全？'],['漁民出海以前，最需要先看什麼？','海上的風浪預報',['山區的登山人數','稻田的水位','百貨公司的折扣'],'先看風浪預報，才知道能不能安全出海。','海上最危險的是什麼？']]
+],[
+ ['slope',['標著「？」的山坡很陡，下大雨時容易崩塌。怎麼做最好？','保留樹林，抓住泥土',['砍光樹木，蓋大旅館','挖平山坡，做停車場','清掉樹木，改種蔬菜'],'樹根可以抓住泥土，減少山坡崩塌。','什麼東西可以抓住泥土？'],['山上的樹林，對住在山下的人有什麼幫助？','減少土石流的危險',['讓高山變得更高','讓海水變得更淡','讓馬路變得更直'],'樹林能抓住泥土、留住雨水，山下的人比較安全。','下大雨時，泥土會往哪裡流？']],
+ ['farm',['標著「？」的緩坡涼爽，又常有霧氣，適合發展什麼？','種茶',['養殖海水魚','晒鹽','蓋漁港'],'茶樹喜歡涼爽、有霧氣、排水好的山坡。','哪一種產業不需要海水？'],['夏天時，有些蔬菜在山上長得比平地好，是為什麼？','山上的氣溫比較低',['山上離海比較近','山上的土地比較平','山上從來不會下雨'],'越往高處，氣溫越低，怕熱的蔬菜也能長得好。','夏天到山上，你會覺得怎麼樣？']],
+ ['house',['導覽員帶遊客認識森林，這屬於哪一種產業？',IND[2],[IND[0],IND[1]],'提供服務，幫助別人，是服務業。','導覽員賣的是東西，還是服務？'],['師傅在工廠把木頭做成很多桌椅，這屬於哪一種產業？',IND[1],[IND[0],IND[2]],'把原料加工做成產品，是工業。','木頭變成別的東西了。']],
+ ['rail',['以前伐木的時候，山上的鐵路主要用來運什麼？','木材',['海鮮','海鹽','汽車'],'以前山上砍下來的木材很重，要靠小火車運下山。','看看小火車後面載了什麼。'],['現在有些運木材的舊鐵路，變成了什麼？','載遊客的觀光火車',['運送海水的水管','停漁船的碼頭','灌溉稻田的水圳'],'舊鐵路整修以後，可以載遊客欣賞風景。','現在搭小火車的人是誰？']],
+ ['slope',['臺灣現在為什麼不再砍伐天然林？','保護山林和野生動物',['大家都不用木頭了','山上已經沒有樹了','樹木都不會長大了'],'天然林要很多年才能長成，也是野生動物的家。','山林是誰的家？'],['需要用木頭時，哪一種做法比較愛護山林？','用人工林疏伐的木材',['砍最老的大樹','把整座山的樹砍光','砍了樹以後不再種'],'疏伐是砍掉人工林裡太擠的樹，讓其他的樹長得更好。','哪一種做法，樹林還會繼續長大？']]
+]];
+// 第二關：每個原因有兩位居民說話
+const L2=[[
+ ['年輕人離開，人手不夠',['陳爺爺','孫子都到都市上班了。收割時找不到人幫忙，有幾塊田只好不種。'],['阿蘭姨','村裡種田的大多是長輩。我想退休，也沒有人接手。'],'年輕人到外地工作，種田的人就不夠了。'],
+ ['進口的農產品比較便宜',['黃先生','超市的進口大蒜一包 30 元，我種的要賣 50 元，客人都選便宜的。'],['果農阿明','很多水果從國外運來，價錢很低，我的水果越來越不好賣。'],'進口的農產品價錢低，本地的農產品就比較難賣。'],
+ ['天災造成損失',['李太太','上個月颱風一來，香蕉樹倒了一大片，今年沒有收入了。'],['王伯伯','連續下了十天大雨，菜都泡爛了，沒有東西可以賣。'],'颱風和大雨會讓農作物受損。'],
+ ['農藥和化肥用太多，土地變差',['阿土伯','以前田裡有青蛙和蚯蚓。噴了很多年農藥，現在土變硬，收成也變少。'],['林小姐','化學肥料越加越多，稻子還是長不好，土地好像累壞了。'],'農藥和化學肥料用太多，土地會越來越不健康。'],
+ ['賣東西的管道太少',['小芳','我種的番茄很甜，可是只有一位商人來買，他說多少錢就多少錢。'],['蔡先生','我們的芭樂很好吃，但是外地的人都不知道，採下來常常賣不完。'],'東西再好，沒有管道賣出去，收入還是會變少。']
+],[
+ ['魚捕得太多',['老船長','以前小魚會從網子的洞跑掉。現在連小魚都撈起來，魚越來越少。'],['阿海伯','船越來越大，一次撈好多魚。這幾年，出海一樣久，卻只捕到一半。'],'魚還來不及長大就被捕走，數量就會越來越少。'],
+ ['海洋垃圾變多',['潛水員小藍','海底有很多破漁網和塑膠袋，海龜和魚常常被纏住。'],['漁民阿德','我把網子撈起來，寶特瓶比魚還多。'],'海洋垃圾會傷害海裡的動物，也會影響漁民工作。'],
+ ['海水的溫度改變',['研究員','海水變暖了，有些魚游到比較冷的地方，漁民在老地方找不到牠們。'],['阿勇','以前冬天有很多烏魚。這幾年冬天的海水比較暖，烏魚來得又晚又少。'],'海水溫度改變，魚會游到別的地方去。'],
+ ['出海的花費變高',['陳船長','出海一趟的油錢，比十年前多很多。魚不夠多，還會賠錢。'],['李老闆','修船、買冰塊、加油，每一樣都漲價，賺的錢越來越少。'],'花費變高，賺到的錢就變少了。'],
+ ['年輕人不想出海',['阿娥姨','出海很辛苦，半夜就要出門。兒子說，他想留在市區上班。'],['林船長','我想把船交給年輕人，可是大家都怕辛苦，沒有人想接手。'],'出海辛苦，年輕人選擇別的工作，漁業就缺少人手。']
+],[
+ ['不再砍伐天然林',['林爺爺','我年輕時在林場工作。後來為了保護山林，不再砍天然林，林場就關了。'],['老司機','小火車以前天天運木材。停止伐木以後，就沒有木材可以運了。'],'為了保護山林，不再砍伐天然林，山村要找新的工作。'],
+ ['進口的木材比較便宜',['木材行老闆','外國的木材又多又便宜，大家都買進口的，我們的木材賣不出去。'],['家具師傅','客人說，國外運來的木頭便宜一半，請我改用那一種。'],'進口木材價錢低，本地的木材就比較難賣。'],
+ ['颱風大雨讓山路中斷',['民宿老闆娘','颱風把路沖斷了，遊客上不來，訂房全部取消。'],['菜農阿山','大雨讓山坡崩塌，貨車開不上來，高麗菜載不下去。'],'山路中斷，遊客和貨車都過不去。'],
+ ['遊客太多，環境受傷',['步道志工','連續假期來了好幾千人，步道踩壞了，垃圾也堆成小山。'],['阿美','遊客的車塞滿山路，還有人亂摘野花，動物都躲起來了。'],'遊客超過山林能負擔的數量，環境就會受傷。'],
+ ['工作太少，年輕人下山',['小傑的媽媽','村裡的工作不多，年輕人讀完書，就留在山下上班。'],['村長','平日村子裡只剩長輩和小孩。年輕人說，山下才找得到工作。'],'山上的工作少，年輕人就到山下工作。']
+]];
+// 第三關：每個地方六項做法。d=[前 4 年每兩年的收入變化, 之後的收入變化, 工作人數變化, 環境變化]
+const ACT=[[
+ {k:'eco',n:'友善耕作',up:'少用農藥，土地越來越健康',dn:'剛開始收成會變少',d:[-5,8,1,6]},
+ {k:'direct',n:'產地直送',up:'直接賣給客人，收入變多',dn:'要多花時間包裝和聯絡',d:[6,8,1,0]},
+ {k:'coop',n:'青農學堂',up:'教年輕人種田，願意回來的人變多',dn:'要先花錢請老師、整理田地',d:[-2,5,8,1]},
+ {k:'tour',n:'農事體驗',up:'遊客來插秧、買農產品',dn:'假日的車子和垃圾變多',d:[7,7,4,-3]},
+ {k:'machine',n:'共用農機',up:'大家合買機器，工作更快',dn:'需要的人手變少',d:[3,6,-2,0]},
+ {k:'chem',n:'多用化學肥料',up:'收成很快就變多',dn:'土地會越來越差',d:[12,2,0,-8]}],[
+ {k:'rest',n:'設定休漁期',up:'讓魚有時間長大、生寶寶',dn:'休息的時候沒有魚可以賣',d:[-8,10,0,8]},
+ {k:'small',n:'放走小魚',up:'小魚長大後，還會再生更多魚',dn:'每次帶回來的魚會變少',d:[-3,5,0,5]},
+ {k:'net',n:'換更大的漁網',up:'馬上捕到更多魚',dn:'魚來不及長大，會越來越少',d:[15,4,1,-10]},
+ {k:'clean',n:'清除海洋垃圾',up:'海洋變乾淨，魚比較健康',dn:'要花錢，也要很多人幫忙',d:[-2,3,2,5]},
+ {k:'market',n:'觀光魚市場',up:'遊客來吃海鮮，店家變多',dn:'車子和垃圾也會變多',d:[8,8,5,-2]},
+ {k:'cage',n:'海上養殖',up:'不用等野生的魚，收入穩定',dn:'飼料太多會弄髒海水',d:[6,6,3,-3]}],[
+ {k:'trail',n:'整修森林步道',up:'路好走，遊客變多',dn:'走的人多，植物會被踩壞',d:[6,7,3,-4]},
+ {k:'limit',n:'預約制',up:'控制人數，山林可以休息',dn:'遊客變少，剛開始收入會減少',d:[-2,5,1,6]},
+ {k:'guide',n:'培養導覽員',up:'村民有工作，遊客更愛護山林',dn:'要花時間和錢訓練',d:[-1,6,6,3]},
+ {k:'wood',n:'疏伐木工坊',up:'用人工林的木材做成紀念品',dn:'木材數量有限，不能做太多',d:[4,4,3,-1]},
+ {k:'lodge',n:'蓋大旅館',up:'很快就有很多收入',dn:'要砍樹，垃圾和汙水也變多',d:[16,6,5,-13]},
+ {k:'bus',n:'接駁車',up:'大家一起搭車，山路不塞車',dn:'要花錢買車、請司機',d:[-2,5,2,5]}]];
+const BASE=[[-4,-6,-1],[-3,-3,-5],[-2,-3,0]],HURT=[.8,1.1,.5]; // 什麼都不做時的變化；環境低於 45 分時，收入受到的影響
+const THINK=[['你選做法的時候，最重視什麼？',['增加收入','讓人留下來','保護環境']],['如果可以重來，你會怎麼做？',['選一樣的','換一項試試','全部換掉']]];
+/* ===== 題庫結束 ===== */
+const YR=['現在','2 年後','4 年後','6 年後','8 年後','10 年後'],UL=[[' 萬元',' 人',' 分'],[' 萬元',' 人',' 萬條'],[' 萬元',' 人',' 分']],LB=t=>['每月收入',MI[t].ppl,MI[t].env],CO=['#c8402a','#2b6c9e','#2e8b57'];
+function sim(t,picks){let[a,b,c]=MI[t].start;const out=[[a,b,c]],P=picks.map(i=>ACT[t][i].d),s=j=>P.reduce((x,p)=>x+p[j],0);for(let k=1;k<=5;k++){c=Math.max(5,Math.min(100,c+BASE[t][2]+s(3)));const o=a;a=Math.max(10,Math.round(a+BASE[t][0]+s(k<=2?0:1)-Math.max(0,45-c)*HURT[t]));b=Math.max(5,b+BASE[t][1]+s(2)+Math.max(-14,Math.min(4,Math.round((a-o)/2))));out.push([a,b,c])}return out}
+/* ---------- 3D ---------- */
+const land=new THREE.Group(),spec=new THREE.Group(),life=new THREE.Group(),mark=new THREE.Group(),folk=new THREE.Group();S.add(land,spec,life,mark,folk);
+cam.position.set(0,17,17.6);oc.target.set(0,.2,.9);oc.minDistance=7;oc.maxDistance=40;fit=1.3;oc.update();
+const hill=(x,z,r,h,c)=>[new THREE.SphereGeometry(1,20,10,0,7,0,1.57),c,[x,-.05,z],[r,h,r]],pine=(x,y,z,k=1)=>[[cy(.06,.08,.35,6),0x7d4a2c,[x,y+.15,z]],[cn(8),0x2f7a4a,[x,y+.65*k,z],[.62*k,.9*k,.62*k]],[cn(8),0x3b8c57,[x,y+1.05*k,z],[.46*k,.7*k,.46*k]]];
+const farmH=(x,z,w=1.7)=>[B(0xc9b98f,x,.04,z,w+.5,.08,1.7),B(0xf1e6cf,x,.42,z-.3,w,.7,.8),RF(0xa8452f,x,.77,z-.3,w+.25,.42,1.05),B(0xf1e6cf,x-w/2+.2,.33,z+.35,.45,.5,.75),B(0xf1e6cf,x+w/2-.2,.33,z+.35,.45,.5,.75),[bx(),0xa8452f,[x-w/2+.2,.62,z+.35],[.55,.1,.85]],[bx(),0xa8452f,[x+w/2-.2,.62,z+.35],[.55,.1,.85]],B(0x7d4a2c,x,.32,z+.11,.3,.5,.03)];
+const cow=(x,z)=>[B(0xffffff,x,.32,z,.5,.28,.26),B(0x333333,x+.08,.36,z,.2,.22,.27),B(0xffffff,x+.32,.44,z,.18,.2,.2),...[[-.18,-.08],[.18,-.08],[-.18,.08],[.18,.08]].map(([a,b])=>B(0x444444,x+a,.1,z+b,.06,.2,.06))];
+const win3=(x,y,z,n,dx=.4)=>[...Array(n).keys()].map(i=>B(0x9fd0e6,x+(i-(n-1)/2)*dx,y,z,.24,.24,.03));
+const SPOT=[{field:[-1.6,1.4,.7],barn:[6.1,1.9,-3],house:[-5.6,1.9,-3.4],canal:[-4.1,1,1.6]},{pier:[-1,1.4,1.4],pond:[6,1.1,-1.4],house:[-1.6,2.6,-3],boat:[-2.9,2.3,2.9]},{slope:[-3.6,4.2,-3.6],farm:[5.2,2,-1.5],house:[-.2,2.1,-.6],rail:[1.2,2,3.4]}];
+const SLOT=[[[-5.700,3.2],[1.9,3.4],[5.700,3.2]],[[-5.900,-.6],[-3.200,-.6],[2.9,-.6]],[[-5.900,2],[-3,2.1],[4.700,2]]];
+let where=-1,plots=[],swim=[],pines=[],movers=[];
+function scene(t){if(where===t)return;where=t;clear(land);clear(life);plots=[];swim=[];pines=[];movers=[];const L=[];
+ if(t==0){L.push(B(0x9a6a40,0,-.35,1.5,18,.5,15),B(0xa9cc74,0,-.06,1.5,18,.12,15),...[-7.500,-5,-2.500,0,2.500,5,7.500].flatMap((x,i)=>TR(x,7.6+(i%2)*.5,.75)));for(const[x,z,r,h]of[[-7,-6.4,3,2],[-2.5,-7,3.6,2.6],[2.5,-6.8,3.2,2.1],[7,-6.6,3.4,2.5]])L.push(hill(x,z,r,h,0x7fb069));
+  L.push(B(0x4fa3cf,0,.01,2,18,.05,.75),B(0x4fa3cf,-4.1,.01,-.2,.35,.05,4),B(0x4fa3cf,3.35,.01,-.2,.35,.05,4),B(0xb98f5c,0,.02,4.8,18,.05,.8),B(0xb98f5c,0,.02,-2.3,18,.05,.5));
+  L.push(...farmH(-5.6,-3.6),...farmH(-2.4,-3.6,1.4),...farmH(1.2,-3.7,1.6));
+  L.push(B(0xb85a3a,6.1,.65,-3.7,2.3,1.2,1.2),RF(0x7a4030,6.1,1.25,-3.7,2.6,.6,1.5),B(0xf4efe2,6.1,.45,-3.08,.7,.8,.03),...cow(5.100,-2.7),...cow(6.6,-2.65),...[-1,0,1].map(i=>B(0xe8dcc2,6.1+i*1.1,.25,-2.35,1,.06,.05)));
+  for(const[x,z,s]of[[-8,-2.8,1],[3.9,-3.5,1],[-8.2,.8,.9],[8.2,1,.9],[-4,-4.8,1.1],[3,-5,1],[8.3,-4,1.1]])L.push(...TR(x,z,s));L.push(...TR(-8.2,4,.8),...TR(8.2,4,.8));add(land,L);
+  for(const x of[-6.5,-1.9,1.1,5.700])for(const z of[-1.1,.7]){const w=x<-5||x>5?4:2.7,o=new THREE.Group();o.position.set(x+(x==-1.9?-.35:x==1.1?.45:x>5?.1:0),0,z);land.add(o);plots.push({o,w})}
+  const tr=add(land,[B(0xc8402a,0,.34,0,.7,.28,.34),B(0xe8e2d0,-.18,.62,0,.28,.35,.3),...[[-.22,.24],[.26,.15]].flatMap(([x,q])=>[-.2,.2].map(z=>[cy(q,q,.1,14),0x2b2b2b,[x,q,z],1,[Math.PI/2,0,0]]))],0,.03,4.8);movers.push({o:tr,v:.9,r:8})}
+ if(t==1){L.push(B(0xd8c290,0,-.3,-3.4,18,.6,5.2),B(0xa9cc74,0,.02,-4.6,18,.06,2.8),B(0x2f7fa8,0,-1.05,4.2,18,.1,10.6));
+  L.push(B(0xb9bdb8,-1,-.05,-.2,17.900,.35,1.6),B(0xb9bdb8,-4.8,-.05,2.1,.8,.35,3.4),B(0xb9bdb8,1.2,-.05,1.8,.8,.35,2.8),B(0xa9ada8,8,-.05,2.6,1,.5,6),B(0xa9ada8,5.9,-.05,5.3,5,.5,1));for(let i=0;i<9;i++)L.push(['rock_largeA',0x8f9694,[8.5,-.3,-.2+i*.75],.8,[0,i,0]]);for(let i=0;i<6;i++)L.push(['rock_largeC',0xa3a9a6,[3.8+i*.85,-.3,5.900],.8,[0,i*2,0]]);
+  L.push([cy(.32,.42,1.9),0xffffff,[3.9,1.1,5.3]],[cy(.36,.38,.35),0xc8402a,[3.9,1.1,5.3]],[cy(.28,.28,.35),0xffe27a,[3.9,2.2,5.3]],[cn(16),0xc8402a,[3.9,2.55,5.3],[.5,.4,.5]]);
+  L.push(B(0xe8eef0,-1.6,.8,-3.1,3.4,1.5,1.5),RF(0x2f6f95,-1.6,1.55,-3.1,3.7,.5,1.8),...win3(-1.6,.95,-2.33,6,.52),B(0x8a9aa2,-.4,2.2,-3.4,.3,.9,.3));
+  L.push(['building_type_a',null,[-6.9,.05,-3.5],1.2],['building_type_c',null,[-4.900,.05,-4.4],1.2],['building_type_h',null,[1.4,.05,-4.2],1.2]);
+  L.push(B(0xb39a6a,6,.03,-3.2,4.4,.1,3));for(const x of[4.95,7.05])for(const z of[-3.9,-2.5])L.push(B(0x58a9b8,x,.09,z,1.9,.03,1.2));L.push(B(0x2f7a8a,6,.3,-3.2,.35,.45,.35));
+  for(const[x,z]of[[-8.3,-4.8],[-3.2,-5.2],[3,-5.2],[-6.200,-5.4],[8.4,-5.4]])L.push(...TR(x,z,.9));add(land,L);
+  const w=new THREE.Mesh(bx(),new THREE.MeshStandardMaterial({color:0x4fb0d8,transparent:true,opacity:.55,roughness:.3}));w.scale.set(18,.08,10);w.position.set(0,-.3,4.2);w.receiveShadow=true;land.add(w);
+  for(const[x,z,r]of[[-2.900,2.900,.4],[-3.300,1.300,1.7],[-.4,1.7,-1.4]]){const o=add(land,G3.boat_fishing_small,x,-.32,z,r);movers.push({o,bob:x})}const s=add(land,G3.boat_fishing_small,-6,-.32,4.900,Math.PI/2);movers.push({o:s,v:.6,r:9.5,bob:1});
+  for(let i=0;i<22;i++){const o=add(life,[['fish_large',null,[0,0,0],1.7]],0,-.62,0);o.userData.p=[-7.500+(i*2.7)%11,1.7+(i*1.31)%6,.4+(i%5)*.14,i*1.9];o.castShadow=false;swim.push(o)}}
+ if(t==2){L.push(B(0x8a6a45,0,-.35,1.5,18,.5,15),B(0x9cc66d,0,-.06,1.5,18,.12,15),...[-7.800,-5.600,-3.200,3.400,5.600,7.800].flatMap((x,i)=>pine(x,0,7.4+(i%2)*.6,1.1)));const H=[[-6.600,-4.300,3.1,3.6,0x5f9a57],[-3,-5,3.8,4.6,0x548f52],[1.6,-5.4,3.4,3.9,0x5f9a57],[5.900,-4.7,3.7,4.200,0x548f52]];H.forEach(h=>L.push(hill(...h)));L.push(hill(5.2,-1.7,1.9,1,0x8fc063));
+  for(let r=0;r<4;r++)for(let i=0;i<7;i++){const x=5.2+(i-3)*.4,z=-.35-r*.5,d=Math.hypot(x-5.2,z+1.7)/1.9;if(d<.93)L.push([sp(),0x3f7f35,[x,Math.sqrt(1-d*d)-.02,z],[.36,.26,.3]])}
+  L.push(B(0xb98f5c,0,.02,.9,18,.05,.6),B(0x8b8f86,0,.03,3.4,18,.08,.9));for(let x=-8.7;x<9;x+=.42)L.push(B(0x6d4a2c,x,.09,3.4,.13,.05,.72));for(const z of[3.2,3.6])L.push(B(0x9aa3a8,0,.14,z,18,.05,.05));
+  for(let i=0;i<7;i++)L.push(B(0xcaa06a,-1.200+i*.12*(i%2?1:-1)-i*.12,.06+i*.13,.45-i*.42,.5,.06,.4));
+  const cab=(x,z,c)=>[B(0xa8733f,x,.42,z,1.3,.75,.95),RF(c,x,.8,z,1.6,.6,1.25),B(0x5b3a22,x,.32,z+.48,.28,.5,.03),B(0x9fd0e6,x-.38,.45,z+.48,.24,.24,.03),B(0x9fd0e6,x+.38,.45,z+.48,.24,.24,.03)];L.push(...cab(.5,-.7,0x7a4030),...cab(2.400,-.4,0x2f6f55),...cab(-7,-.2,0x7a4030));L.push(['log_stack',null,[7.600,0,1.9],1.3,[0,.4,0]],['log_stack',null,[8,0,.2],1,[0,1,0]]);add(land,L);
+  let n=0;for(let i=0;i<150&&n<44;i++){const[hx,hz,r,h]=H[i%4],a=(i*2.399)%6.283,q=.25+((i*.618)%1)*.7,x=hx+Math.cos(a)*r*q,z=hz+Math.sin(a)*r*q;if(x<-8.8||x>8.8||z<-5.8||z>1.5)continue;let y=0;for(const[a1,b1,c1,d1]of H){const d=Math.hypot(x-a1,z-b1)/c1;if(d<1)y=Math.max(y,Math.sqrt(1-d*d)*d1)}if(x<-.6&&x>-2.500&&z>-2.300)continue;const o=add(life,pine(0,0,0,1.05+(i%4)*.12),x,y-.1,z);pines.push(o);n++}
+  const tr=new THREE.Group();add(tr,G3.train_locomotive_a,0,0,0,Math.PI/2);add(tr,G3.train_carriage_lumber,-1.35,0,0,Math.PI/2);add(tr,G3.train_carriage_lumber,-2.600,0,0,Math.PI/2);tr.position.set(1.8,.14,3.4);land.add(tr)}
+ envKey=''}
+let envKey='';
+// 環境變化：田的顏色、海裡的魚、山上的樹；人數變化：站在前面的小人（一個代表 10 人）
+function living(t,b,c,people=true){const key=[t,b,c,people].join();if(key===envKey)return;envKey=key;
+ if(t==0)plots.forEach(({o,w},i)=>{clear(o);const g=c/100,on=i<Math.round(8*Math.min(1,b/70)),col=new THREE.Color(on?0xb7a24a:0x9a8a6a).lerp(new THREE.Color(on?0x63c03a:0x9fb070),on?Math.min(1,g*1.15):.2).getHex(),L=[B(on?0x7a6238:0x9a8560,0,.05,0,w,.1,1.5)];if(on)for(let k=0;k<6;k++)L.push(B(k%2?col:new THREE.Color(col).offsetHSL(0,0,.05).getHex(),0,.13+g*.05,-.6+k*.24,w-.2,.12+g*.14,.12));else for(let k=0;k<5;k++)L.push([cn(5),0xa9a068,[(k-2)*w/6,.17,(k%2-.5)*.8],[.12,.2,.12]]);add(o,L)});
+ if(t==1)swim.forEach((o,i)=>o.visible=i<Math.max(1,Math.round(c/100*22)));if(t==2)pines.forEach((o,i)=>o.visible=(i*7)%44<Math.max(4,Math.round(c/100*44)));
+ clear(folk);if(people){const n=Math.max(1,Math.round(b/10)),z=t==0?5.500:t==1?-1.300:5;for(let i=0;i<n&&i<14;i++){const o=add(folk,[...kidL([0x2b6c9e,0xc8402a,0xf2b530,0x3d8a55][i%4]),...(t==2?[]:[[cy(.02,.24,.12,14),0xe6cf8a,[0,.74,0]]])],-((Math.min(n,14)-1)/2)*.75+i*.75,.1,z+(i%2)*.25);o.scale.setScalar(1.15)}}}
+const people=(xs,c=[0xf2b530,0x57a9d8,0xe8553d])=>xs.flatMap(([x,z],i)=>move(kidL(c[i%3]),x,.08,z));
+const SP={eco:()=>[B(0x7fbf57,0,.05,0,2.1,.1,1.500),...[-.7,-.25,.2,.65].map(x=>B(0x5fae3c,x,.16,0,.2,.16,1.2)),[sp(),0xffffff,[.9,.3,.5],[.3,.22,.18]],[sp(),0xf2b530,[1.05,.4,.5],.08],[sp(),0xffffff,[.55,.3,.62],[.3,.22,.18]],B(0xb98f5c,-.95,.5,.6,.05,.9,.05),B(0xfff3d6,-.95,.85,.62,.5,.3,.04)],
+ direct:()=>[B(0xd9d2bd,0,.05,0,2.1,.1,1.5),B(0xffffff,-.2,.62,0,1.2,.75,.7),B(0x2e8b57,-.2,.62,.36,.8,.3,.02),B(0xdfe8ea,.62,.48,0,.4,.5,.68),...[-.5,.55].flatMap(x=>[-.32,.32].map(z=>[cy(.16,.16,.1,14),0x2b2b2b,[x,.2,z],1,[Math.PI/2,0,0]])),B(0xc99a63,.4,.25,.58,.35,.3,.3),B(0xc99a63,.8,.22,.6,.3,.25,.25)],
+ coop:()=>[B(0xd9d2bd,0,.05,0,2.1,.1,1.5),B(0xf6e3b4,0,.55,-.25,1.500,.9,.8),RF(0x3d8a55,0,1,-.25,1.8,.4,1.1),B(0x2e4b3c,0,.65,.17,.7,.4,.03),...people([[-.7,.5],[0,.55],[.7,.5]])],
+ tour:()=>[B(0x7a6238,0,.05,0,2.1,.1,1.5),...[-.5,0,.5].map(z=>B(0x8ed14c,0,.14,z,1.900,.1,.1)),...people([[-.7,.25],[-.1,-.25],[.6,.25]],[0xff8fae,0x57a9d8,0xffd84a])],
+ machine:()=>[B(0xc9b98f,0,.05,0,2.1,.1,1.5),B(0xe0962a,0,.6,0,1.100,.6,.7),B(0x333333,.3,1.05,0,.4,.35,.5),[cy(.22,.22,1),0xc8402a,[-.8,.3,0],1,[Math.PI/2,0,0]],B(0xc8402a,-.55,.4,0,.4,.1,.9),...[-.35,.35].flatMap(x=>[-.38,.38].map(z=>[cy(.24,.24,.14,14),0x2b2b2b,[x,.28,z],1,[Math.PI/2,0,0]]))],
+ chem:()=>[B(0xc9b98f,0,.05,0,2.1,.1,1.5),...[[-.6,0],[0,0],[.6,0],[-.3,.35],[.3,.35]].map(([x,z])=>B(0xf4f4ee,x,.25,z-.2,.5,.32,.32)),...[-.3,.3].map(x=>B(0xf4f4ee,x,.57,-.2,.5,.3,.32)),...[-.6,0,.6].map(x=>B(0xc8402a,x,.26,-.03,.3,.1,.02))],
+ rest:()=>[B(0xb9bdb8,0,.05,0,1.900,.1,1.4),['boat_row_small',null,[0,.15,.1],1.5,[0,1.2,0]],B(0x7d5a3c,-.8,.6,-.4,.06,1,.06),B(0xfff3d6,-.45,.95,-.38,.75,.4,.05),B(0xc8402a,-.45,.95,-.35,.5,.08,.02)],
+ small:()=>[B(0xb9bdb8,0,.05,0,1.900,.1,1.4),[cy(.45,.4,.5,20),0x57a9d8,[-.2,.35,.1]],[cy(.4,.4,.02,20),0x9adcf0,[-.2,.6,.1]],['fish_large',null,[-.35,.62,.1],.7],['fish_large',null,[-.05,.62,.2],.7,[0,1,0]],...people([[.65,.2]])],
+ net:()=>[B(0xb9bdb8,0,.05,0,1.900,.1,1.4),[new THREE.TorusGeometry(.5,.06,8,20),0xe0962a,[0,.75,0]],...[-.3,-.1,.1,.3].flatMap(d=>[B(0x2f8f7a,d,.75,0,.025,.85,.025),B(0x2f8f7a,0,.75+d,0,.85,.025,.025)]),B(0x7d5a3c,0,.2,0,.07,.4,.07)],
+ clean:()=>[B(0xb9bdb8,0,.05,0,1.900,.1,1.4),B(0x3d8a55,-.45,.45,-.1,.7,.7,.6),B(0x2e6b45,-.45,.83,-.1,.78,.08,.68),B(0xffffff,-.45,.5,.21,.3,.3,.02),['barrel',null,[.2,.1,-.3],.8],...people([[.35,.35],[.75,.1]])],
+ market:()=>[B(0xb9bdb8,0,.05,0,1.900,.1,1.4),['stall_red',null,[-.45,.1,-.1],.95],['stall_green',null,[.5,.1,-.1],.95],['fish_large',null,[-.45,.62,.15],.8],...people([[0,.55],[.7,.6]])],
+ cage:()=>[B(0xb9bdb8,0,.05,0,1.900,.1,1.4),...[-.42,.42].flatMap(x=>[[new THREE.TorusGeometry(.36,.06,8,20),0x333f46,[x,.25,.1],1,[Math.PI/2,0,0]],[cy(.34,.34,.06,20),0x4fb0d8,[x,.2,.1]],['fish_large',null,[x,.26,.1],.6]])],
+ trail:()=>[B(0x9cc66d,0,.05,0,2.1,.1,1.5),...[0,1,2,3,4].map(i=>B(0xcaa06a,-.7+i*.35,.14+i*.06,.4-i*.18,.4,.1,.45)),B(0x7d4a2c,-.85,.45,-.1,.06,.8,.06),[bx(),0xe8c98f,[-.65,.75,-.08],[.55,.22,.04],[0,0,.1]],...people([[.3,.55]])],
+ limit:()=>[B(0xd9d2bd,0,.05,0,2.1,.1,1.5),B(0xf6e3b4,-.5,.5,-.2,.7,.8,.6),B(0x2f6f55,-.5,.95,-.2,.9,.1,.8),B(0x9fd0e6,-.5,.6,.11,.4,.3,.02),B(0x333333,.1,.35,.2,.08,.6,.08),B(0xffffff,.6,.6,.2,1,.08,.08),B(0xc8402a,.45,.6,.2,.2,.082,.082),B(0xc8402a,.85,.6,.2,.2,.082,.082)],
+ guide:()=>[B(0x9cc66d,0,.05,0,2.1,.1,1.5),...people([[-.7,0]],[0x2f6f55]),[cn(3),0xffd84a,[-.42,.75,.05],[.2,.25,.05]],...people([[.1,.3],[.5,-.1],[.8,.4]]),B(0x7d4a2c,-.95,.5,-.4,.06,.9,.06),B(0xfff3d6,-.95,.85,-.37,.6,.4,.04)],
+ wood:()=>[B(0xc9b98f,0,.05,0,2.1,.1,1.5),B(0xa8733f,-.25,.5,-.25,1.2,.8,.7),RF(0x7a4030,-.25,.9,-.25,1.5,.4,1),['log_stack',null,[.75,.1,.1],.6,[0,.5,0]],B(0xcaa06a,-.2,.3,.45,.7,.06,.3),B(0x7d4a2c,-.45,.2,.45,.05,.2,.25),B(0x7d4a2c,.05,.2,.45,.05,.2,.25)],
+ lodge:()=>[B(0xd9d2bd,0,.05,0,2.1,.1,1.5),B(0xf0e0c8,0,1.300,-.2,1.8,2.4,.9),B(0xb23a2a,0,2.55,-.2,1.95,.14,1.05),...[.5,.95,1.4,1.85,2.25].flatMap(y=>win3(0,y,.26,5,.34)),B(0x5b3a22,0,.3,.27,.4,.45,.03)],
+ bus:()=>[B(0xb9bdb8,0,.05,0,2.1,.1,1.5),B(0x2f8f86,0,.55,0,1.6,.65,.6),B(0x9fd0e6,0,.68,0,1.4,.26,.62),B(0xffffff,0,.38,0,1.62,.08,.62),...[-.5,.5].flatMap(x=>[-.28,.28].map(z=>[cy(.16,.16,.1,14),0x2b2b2b,[x,.2,z],1,[Math.PI/2,0,0]])),B(0x55606a,-.95,.6,.55,.05,1,.05),B(0xf2b530,-.95,1.05,.55,.35,.3,.04)]};
+let specKey='';function build(t,picks,force){const key=t+':'+picks.join();if(key===specKey&&!force)return;specKey=key;clearDeep(spec);picks.forEach((p,i)=>{const a=ACT[t][p],[x,z]=SLOT[t][i],o=new THREE.Group();o.position.set(x,.03,z);add(o,SP[a.k]());const s=sign(a.n,{s:.62});s.position.y=a.k=='lodge'?3.2:1.85;o.add(s);spec.add(o)})}
+const clearDeep=p=>{p.children.slice().forEach(o=>{clear(o);p.remove(o)})};
+function ask3(t,k){clear(mark);if(!k)return;const s=sign('？',{s:1.1,bg:'#ffe27a'});s.position.set(...SPOT[t][k]);mark.add(s)}
+const refreshSigns=()=>{if(g||free){const t=g?g.t:free.t,p=g?(g.view=='grow'||g.view=='end'||g.i>=0&&g.lv==2?g.picks:[]):free.picks;build(t,p,1)}};
+tick=(dt,t)=>{if(still)return;for(const m of movers){if(m.v){m.o.position.x+=dt*m.v;if(m.o.position.x>m.r)m.o.position.x=-m.r}if(m.bob!=null){m.o.position.y=-.32+Math.sin(t/700+m.bob)*.04;m.o.rotation.z=Math.sin(t/900+m.bob)*.03}}
+ swim.forEach(o=>{const[x,z,v,f]=o.userData.p,a=t/1000*v+f;o.position.x=x+Math.sin(a)*1.300;o.position.z=z+Math.cos(a*.7)*.35;o.rotation.y=Math.cos(a)>0?0:Math.PI});
+ mark.children.forEach(o=>{o.position.y+=Math.sin(t/300)*.002})};
+/* ---------- 圖表 ---------- */
+function chart(t,D,j,at=-1,big=1){const UN=UL[t], v=D.map(d=>d[j]),mx=Math.max(...v,1),H=big?92:58,W=300;return`<div class="ch"><b style="color:${CO[j]}">${LB(t)[j]}</b>（${UN[j].trim()}）<svg viewBox="0 0 ${W} ${H+34}" role="img" aria-label="${LB(t)[j]}長條圖">${v.map((x,i)=>{const h=Math.max(2,x/mx*H),X=8+i*49;return`<rect x="${X}" y="${H+16-h}" width="34" height="${h}" rx="3" fill="${CO[j]}" opacity="${at<0||at==i?1:.35}"/><text x="${X+17}" y="${H+11-h}" text-anchor="middle" font-size="12.500" font-weight="700" fill="#1f3329">${x}</text><text x="${X+17}" y="${H+30}" text-anchor="middle" font-size="11.500" fill="#1f3329">${YR[i]}</text>`}).join('')}<path d="M4 ${H+16}H${W-6}" stroke="#1f3329" stroke-width="1.500"/></svg></div>`}
+const nowBox=(t,d)=>`<div class="nowb">${d.map((v,j)=>`<div>${LB(t)[j]}<b style="color:${CO[j]}">${v}</b>${UL[t][j].trim()}</div>`).join('')}</div>`;
+/* ---------- 遊戲 ---------- */
+const KEY='local-industry-1',PT=[7,7,6],BACK=[3,3,3],LV=['第一關　產業找家','第二關　產業怎麼了','第三關　振興行動'];
+const two=(a,b,f)=>({c:[f(a),f(b)]}),QQ=(a,x)=>Q(a[0],a[1],a[2],a[3],a[4],x);
+function make(lv){const t=g.t;if(lv==0)return shuf(L1[t]).map(([s,a,b])=>blank({c:[QQ(a,{spot:s}),QQ(b,{spot:s})]}));
+ if(lv==1)return shuf([0,1,2,3,4]).map(i=>{const[n,p,q,e]=L2[t][i],w=()=>shuf(L2[t].filter((_,k)=>k!=i).map(x=>x[0])).slice(0,3);return blank({c:[p,q].map(r=>Q('是什麼原因，讓這裡的產業遇到困難？',n,w(),e,'找一找，他的話裡提到了什麼改變？',{who:r[0],say:r[1]}))})});
+ const UN=UL[t],D=g.sim,z=D[5],s=D[0],N=LB(t),up=(j)=>z[j]>s[j],rd=(j,k)=>QN(`看長條圖，${YR[k]}的「${N[j]}」是多少？`,D[k][j],[...D.map(d=>d[j]).filter(v=>v!=D[k][j]),D[k][j]+5,D[k][j]+9,D[k][j]+14],UN[j],`找到「${YR[k]}」那一條，上面寫著 ${D[k][j]}。`,`先找下面寫「${YR[k]}」的那一條。`,{ch:[j]});
+ const df=j=>{const d=Math.abs(z[j]-s[j]),u=UN[j],r=z[j]==s[j]?'沒有改變':(up(j)?'增加 ':'減少 ')+d+u,k=d||8;return Q(`和現在比，10 年後的「${N[j]}」有什麼改變？`,r,[...new Set([`增加 ${k}${u}`,`減少 ${k}${u}`,`增加 ${k+10}${u}`,`減少 ${k+10}${u}`])].filter(x=>x!=r).slice(0,3),z[j]==s[j]?`兩次都是 ${s[j]}，沒有改變。`:`${Math.max(z[j],s[j])} 減 ${Math.min(z[j],s[j])} 等於 ${d}，所以${up(j)?'增加':'減少'} ${d}${u}。`,'用大的數字減小的數字，再看是變多還是變少。',{ch:[j]})};
+ const ex=(hi,js)=>{for(const j of js){const v=D.map(d=>d[j]),m=hi?Math.max(...v):Math.min(...v);if(v.filter(x=>x==m).length==1){const k=v.indexOf(m);return Q(`哪一年的「${N[j]}」最${hi?'高':'低'}？`,YR[k],shuf(YR.filter((_,i)=>i!=k)).slice(0,3),`${YR[k]}是 ${m}，是最${hi?'高':'低'}的。`,`比一比，哪一條最${hi?'長':'短'}？`,{ch:[j]})}}return rd(0,3)};
+ const p=shuf(g.picks),oth=(f,i)=>shuf(ACT[t].filter((_,k)=>k!=i)).slice(0,3).map(a=>a[f]);
+ const say=(j,m)=>{const a=[`${N[j]}增加`,`${N[j]}沒有增加`],b=['變好','沒有變好'],L=[0,1].flatMap(x=>[0,1].map(y=>`${a[x]}，${MI[t].env}${t==1?['變多','沒有變多'][y]:b[y]}`)),k=(up(j)?0:2)+(up(2)?0:1);return Q('把現在和 10 年後比一比，哪一句話符合圖表？',L[k],L.filter((_,i)=>i!=k),`${N[j]}從 ${s[j]} 變成 ${z[j]}，${MI[t].env}從 ${s[2]} 變成 ${z[2]}。`,'只看第一條和最後一條。',{ch:[j,2]})};
+ return[[rd(0,5),rd(1,2)],[df(1),df(2)],[ex(1,[0,2,1]),ex(0,[2,0,1])],
+  [Q(`你選了「${ACT[t][p[0]].n}」。這個做法要注意什麼？`,ACT[t][p[0]].dn,oth('dn',p[0]),`「${ACT[t][p[0]].n}」的好處是${ACT[t][p[0]].up}，但是${ACT[t][p[0]].dn}。`,'每種做法都有好處，也有要注意的地方。'),Q(`你也選了「${ACT[t][p[1]].n}」。這個做法有什麼好處？`,ACT[t][p[1]].up,oth('up',p[1]),`「${ACT[t][p[1]].n}」的好處是${ACT[t][p[1]].up}。`,'想一想，這個做法幫了誰？')],[say(0),say(1)]].map(c=>blank({c}))}
+function fresh(t){g={t,lv:0,i:0,view:'intro',items:[[],[],[]],picks:[],yr:0};g.items[0]=make(0);g.items[1]=make(1);return g}
+const pic=c=>(c.say?`<div class="say"><b>${c.who}：</b>${c.say}</div>`:'')+(c.ch?c.ch.map(j=>chart(g.t,g.sim,j,-1,c.ch.length==1)).join(''):'');
+const picker=(t,p)=>`<div class="act">${ACT[t].map((a,i)=>`<button data-a="act" data-v="${i}" aria-pressed="${p.includes(i)}"><b>${a.n}</b><span>＋ ${a.up}</span><span>－ ${a.dn}</span></button>`).join('')}</div>`;
+const slider=(k)=>`<div class="yr"><span>${YR[k]}</span><span>拖一拖，看看變化</span></div><input type="range" id="yr" min="0" max="5" step="1" value="${k}" aria-label="年份">`;
+const TIP=['一個戴斗笠的小人，代表 10 位種田的人','海裡的魚越多，代表魚群越健康','樹越多，代表山林越健康'];
+function draw(jump=1){const t=g.t;scene(t);let k=null,st=MI[t].start,ps=[];tapFn=null;
+ if(g.view=='intro'){const T0=['看看這裡的環境，想一想適合發展什麼產業。','聽居民說話，找出產業遇到困難的原因。',`你的目標：${MI[t].goal}。選三項做法，看看 10 年後的變化。`][g.lv];panel('',`<h2 style="font-size:1.7rem">${LV[g.lv]}</h2><p>${T0}</p><div class="note">${MI[t].go}</div>${nowBox(t,st)}<button class="go" data-a="${g.lv==2?'plan':'play'}">開始</button>`,TIP[t])}
+ else if(g.view=='plan'){ps=g.picks;panel(head0(),`<h2>選三項做法</h2><p>每種做法都有好處，也有代價。沒有標準答案，選哪一種都不計分。</p>${picker(t,g.picks)}<button class="go" data-a="grow" ${g.picks.length<3?'disabled':''}>${g.picks.length<3?`還要選 ${3-g.picks.length} 項`:'開始，看 10 年的變化'}</button>`,TIP[t])}
+ else if(g.view=='grow'){ps=g.picks;st=g.sim[g.yr];panel(head0(),`<h2>${g.picks.map(i=>ACT[t][i].n).join('、')}</h2>${slider(g.yr)}<div id="live">${live(t,g.sim,g.yr)}</div>${g.seen?'<button class="go" data-a="play">看懂了，回答問題</button>':'<p>拖到「10 年後」，就可以回答問題。</p>'}<button class="hint" data-a="plan">重選做法</button>`,TIP[t])}
+ else if(g.view=='end')return end();
+ else{const x=it(),c=x.c[x.s=='fix'||(x.s=='done'&&x.wrong)?1:0];k=c.spot;if(g.lv==2){ps=g.picks;st=g.sim[5]}panel(head(),mcView(x,pic),TIP[t])}
+ living(t,st[1],st[2]);build(t,ps);ask3(t,k);save();if(jump)up()}
+const head0=()=>`<div class="top"><b>${LV[2]}</b><b>${total()} 分</b></div>`;
+const live=(t,D,k)=>nowBox(t,D[k])+[0,1,2].map(j=>chart(t,D,j,k,0)).join('');
+document.querySelector('aside').addEventListener('input',e=>{if(e.target.id!='yr')return;const k=+e.target.value,o=g||free,t=o.t;o.yr=k;const D=o.sim;e.target.previousElementSibling.firstChild.textContent=YR[k];$('live').innerHTML=live(t,D,k);living(t,D[k][1],D[k][2]);if(g){save();if(k==5&&!g.seen){g.seen=1;draw(0)}}});
+Object.assign(A,{plan(){g.view='plan';g.items[2]=[];draw()},act(v){const o=g||free,p=o.picks;p.includes(v)?p.splice(p.indexOf(v),1):p.length<3&&p.push(v);g?draw(0):draw2(0)},
+ grow(){g.view='grow';g.sim=sim(g.t,g.picks);g.yr=0;g.seen=0;draw()},free(){free=free||{t:0,picks:[],yr:0};draw2()},place(v){free={t:v,picks:[],yr:0};draw2()}});
+function draw2(jump=1){g=null;const{t,picks}=free;scene(t);free.sim=sim(t,picks);const d=free.sim[free.yr];panel('',`<h2 style="font-size:1.6rem">自由調整</h2><div class="three">${MI.map((m,i)=>`<button data-a="place" data-v="${i}" aria-pressed="${i===t}">${m.n}</button>`).join('')}</div>${slider(free.yr)}<div id="live">${live(t,free.sim,free.yr)}</div><p><b>選 0～3 項做法，比較不同的結果：</b></p>${picker(t,picks)}`,TIP[t]);living(t,d[1],d[2]);build(t,picks);ask3(t,null);if(jump)up()}
+function end(){const n=total(),t=g.t,k=n>=90?'產業振興大師':n>=70?'家鄉小幫手':'產業新朋友',s=g.sim[0],z=g.sim[5];scene(t);living(t,z[1],z[2]);build(t,g.picks);ask3(t,null);save();
+ const w=j=>z[j]>s[j]?'變多了':z[j]<s[j]?'變少了':'沒有改變',en=z[2]>s[2]?(t==1?'變多了':'變好了'):z[2]<s[2]?(t==1?'變少了':'變差了'):'沒有改變';
+ const T=(i,v)=>`<p><b>想一想 ${i+1}：${THINK[i][0]}</b></p><div class="three">${THINK[i][1].map((x,j)=>`<button data-a="${i?'rb':'ra'}" data-v="${j}" aria-pressed="${v===j}">${x}</button>`).join('')}</div>`;
+ panel('',`<h2 style="font-size:1.6rem">${MI[t].n}振興報告</h2><div class="num">${n}<small style="font-size:1.2rem"> 分</small></div><h2>${k}</h2><p>你選了${g.picks.map(i=>`「${ACT[t][i].n}」`).join('')}。10 年後，收入${w(0)}，${MI[t].ppl}${w(1)}，${MI[t].env}${en}。</p>${nowBox(t,z)}${T(0,g.ra)}${T(1,g.rb)}${g.ra!=null&&g.rb!=null?'<div class="note ok">說說看，為什麼這樣選？和同學比一比，你們的結果哪裡不同。</div>':''}<div class="note"><b>三個地方比一比</b><br>農村：先把人留下來。<br>漁港：讓魚有時間長大。<br>山村：遊客不能超過山林的負擔。</div><div class="list">${[1,2].map(d=>(t+d)%3).map((v,i)=>`<button ${i?'':'class="go"'} data-a="new" data-v="${v}">換到${MI[v].n}</button>`).join('')}<button data-a="new" data-v="${t}">再玩一次${MI[t].n}</button><button data-a="free">自由調整</button></div>`,TIP[t])}
+function start(){g=null;free=null;const s=load0(),d=finished(),t=s?s.t:0;scene(t);living(t,MI[t].start[1],MI[t].start[2]);build(t,[]);ask3(t,null);
+ panel('',`<h2 style="font-size:1.7rem">家鄉的產業怎麼了？</h2><p>三個地方都遇到難題。選一個地方，幫它找到新的方向：</p><div class="pick">${MI.map((m,i)=>`<button data-a="new" data-v="${i}"><b>${m.n}</b>${m.go}${d[i]!=null?`<br>最高 ${d[i]} 分`:''}</button>`).join('')}</div>${s?`<button class="go" data-a="resume">繼續上次的${MI[s.t].n}</button>`:''}<button data-a="free" style="width:100%;margin-top:.5rem">自由調整（比較不同做法）</button><p>一個地方大約 15～20 分鐘，滿分 100 分。答錯了可以訂正。</p>`,'用手指轉動，兩指可以放大')}
+window.T={sim,ACT,MI,fresh,make,L1,L2,scene,living,build,ask3,SPOT};
+launch();
+
+</script>
+<script src="/count.js"></script>
+</body></html>
